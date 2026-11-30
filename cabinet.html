@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Личный кабинет — TAPS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased min-h-screen flex flex-col justify-between p-4 pb-8">
+
+  <div class="max-w-md w-full mx-auto space-y-4 pt-1">
+    <!-- Шапка кабинета -->
+    <header class="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-base shrink-0">
+          T
+        </div>
+        <div class="min-w-0">
+          <div id="cab-user-name" class="font-bold text-sm text-slate-900 truncate">Загрузка...</div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="cab-user-tag" class="text-[11px] font-mono font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">[USR_---]</span>
+            <span class="text-[10px] text-emerald-600 font-semibold">• Активен</span>
+          </div>
+        </div>
+      </div>
+      <a href="index.html" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900 bg-slate-100 px-2.5 py-1.5 rounded-xl shrink-0">
+        Витрина
+      </a>
+    </header>
+
+    <!-- Навигация по вкладкам -->
+    <nav class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80">
+      <button type="button" id="tab-btn-main" onclick="switchCabTab('main')"
+              class="py-2 px-3 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 transition">
+        Кабинет и запуск
+      </button>
+      <button type="button" id="tab-btn-tariffs" onclick="switchCabTab('tariffs')"
+              class="py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition">
+        Тарифы и правила
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: БАЛАНС, ОПЛАТА И ЗАПУСК -->
+    <div id="cab-tab-main" class="space-y-4">
+      <!-- Карточка баланса и оплаты -->
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Рекламный баланс</div>
+            <div id="cab-balance" class="text-2xl font-extrabold text-slate-900 mt-1">0 токенов</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">1 токен = 1 ₸ • Мин. оборот 35 000 ток./мес</div>
+          </div>
+          <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0">
+            Partnership Ads
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <!-- Кнопка самостоятельной оплаты по ссылке -->
+          <a id="cab-pay-btn" href="https://pay.kaspi.kz/pay/ТВОЯ_ССЫЛКА" target="_blank" rel="noopener noreferrer"
+             onclick="openPaymentLink(event)"
+             class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition font-semibold text-xs text-white shadow-xs flex items-center justify-center gap-1.5 text-center">
+            <span>Пополнить баланс / Оплатить тариф</span>
+            <span>↗</span>
+          </a>
+          <a id="cab-wa-btn" href="https://wa.me/77783908519" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition font-semibold text-xs text-slate-700 flex items-center justify-center gap-1.5 text-center">
+            <span>Запросить счёт для ИП / ТОО (АВР, ЭСФ)</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Форма запуска новой кампании -->
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3.5">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Запустить рекламу в 1 тап</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Без передачи паролей от Instagram. Модерация ИИ-агентом: 24–48 ч.</p>
+        </div>
+
+        <form id="cab-launch-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Партнёрский код поста/Reels (adcode)</label>
+            <input type="text" id="f-adcode" required placeholder="Вставьте код из настроек публикации Instagram"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ссылка куда вести клиентов (WhatsApp / Сайт / Kaspi)</label>
+            <input type="url" id="f-link" required placeholder="https://wa.me/77001234567"
+                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Город / Регион</label>
+              <select id="f-city" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none">
+                <option value="Весь Казахстан">Весь Казахстан</option>
+                <option value="Алматы">Алматы</option>
+                <option value="Астана">Астана</option>
+                <option value="Шымкент">Шымкент</option>
+                <option value="Другой город РК">Другой город РК</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Дневной лимит</label>
+              <select id="f-budget" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none">
+                <option value="5 000 токенов/день">5 000 ток./день</option>
+                <option value="10 000 токенов/день">10 000 ток./день</option>
+                <option value="15 000 токенов/день">15 000 ток./день</option>
+                <option value="25 000 токенов/день">25 000 ток./день</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Пол аудитории</label>
+              <select id="f-gender" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none">
+                <option value="Все (М и Ж)">Все (М и Ж)</option>
+                <option value="Женщины">Только женщины</option>
+                <option value="Мужчины">Только мужчины</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Возраст</label>
+              <select id="f-age" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 outline-none">
+                <option value="18–65+">18–65+ (Широкая)</option>
+                <option value="21–45">21–45 лет</option>
+                <option value="25–55">25–55 лет</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="cab-submit-btn"
+                  class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition font-semibold text-xs text-white shadow-sm shadow-blue-600/20">
+            Отправить ИИ-агенту на запуск →
+          </button>
+        </form>
+
+        <div id="cab-launch-status" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium leading-relaxed"></div>
+      </section>
+
+      <!-- Список кампаний -->
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">Ваши кампании</h3>
+        <div id="cab-campaigns-list" class="text-xs text-slate-500">
+          У вас пока нет активных кампаний. Запустите первую выше!
+        </div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 2: ТАРИФЫ И УСЛОВИЯ -->
+    <div id="cab-tab-tariffs" class="hidden space-y-3">
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">Условия работы TAPS</h2>
+        <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
+          <p>• <b>Базовый тариф:</b> 15 000 ₸/мес за 1 рекламную кампанию (1 креатив). Каждый дополнительный креатив — +4 000 ₸.</p>
+          <p>• <b>Минимальный оборот:</b> от 35 000 токенов в месяц (дневной лимит от 5 000 токенов/день).</p>
+          <p>• <b>Невозвратность токенов:</b> после пополнения средства резервируются в рекламном шлюзе, обратный вывод в тенге невозможен. При паузе остаток сохраняется на балансе.</p>
+          <p>• <b>Заморозка клубного статуса:</b> 5 000 ₸/мес при пропуске активного месяца (иначе повторный вход в клуб — 20 000 ₸).</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="max-w-md w-full mx-auto text-center text-[11px] text-slate-400 pt-6">
+    ИП «ҚҰСАЙЫНОВ» (The Ali Agency) • Только белые ниши
+  </footer>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDAtQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4VIky5JHgqN-Jqwlk/exec';
+    // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ НА ОПЛАТУ (Kaspi Pay / платёжный шлюз):
+    const PAYMENT_URL = 'https://pay.kaspi.kz/pay/ТВОЯ_ССЫЛКА';
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let initData = '';
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#F8FAFC');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#F8FAFC');
+      initData = tg.initData || '';
+    }
+
+    function switchCabTab(tab) {
+      const mainEl = document.getElementById('cab-tab-main');
+      const tarEl = document.getElementById('cab-tab-tariffs');
+      const btnMain = document.getElementById('tab-btn-main');
+      const btnTar = document.getElementById('tab-btn-tariffs');
+
+      if (tab === 'main') {
+        mainEl.classList.remove('hidden');
+        tarEl.classList.add('hidden');
+        btnMain.className = 'py-2 px-3 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 transition';
+        btnTar.className = 'py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition';
+      } else {
+        mainEl.classList.add('hidden');
+        tarEl.classList.remove('hidden');
+        btnTar.className = 'py-2 px-3 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 transition';
+        btnMain.className = 'py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition';
+      }
+    }
+
+    function openPaymentLink(e) {
+      if (tg && tg.openLink) {
+        e.preventDefault();
+        tg.openLink(PAYMENT_URL);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const nameEl = document.getElementById('cab-user-name');
+      const tagEl = document.getElementById('cab-user-tag');
+      const balEl = document.getElementById('cab-balance');
+      const payBtn = document.getElementById('cab-pay-btn');
+      const waBtn = document.getElementById('cab-wa-btn');
+
+      if (payBtn) payBtn.href = PAYMENT_URL;
+
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user) {
+        nameEl.innerText = user.first_name || 'Клиент';
+        tagEl.innerText = `ID: ${user.id}`;
+      } else {
+        nameEl.innerText = 'Гость (Демо-кабинет)';
+        tagEl.innerText = '[USR_DEMO]';
+      }
+
+      if (initData) {
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'auth', initData: initData })
+          });
+          const data = await res.json();
+
+          if (data.status === 'ok') {
+            if (!data.accepted_terms) {
+              window.location.href = 'register.html';
+              return;
+            }
+            nameEl.innerText = data.user.first_name || 'Клиент';
+            tagEl.innerText = data.tag;
+            balEl.innerText = `${Number(data.balance || 0).toLocaleString('ru-RU')} токенов`;
+
+            const waText = encodeURIComponent(`Здравствуйте! Нужен счёт на оплату TAPS (ИП/ТОО). Мой тег: ${data.tag}`);
+            if (waBtn) waBtn.href = `https://wa.me/77783908519?text=${waText}`;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Отправка заявки на запуск
+      document.getElementById('cab-launch-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('cab-submit-btn');
+        const statusEl = document.getElementById('cab-launch-status');
+        btn.disabled = true;
+        btn.innerText = 'Передача ИИ-агенту...';
+
+        const payload = {
+          action: 'launch',
+          initData: initData,
+          adcode: document.getElementById('f-adcode').value.trim(),
+          link: document.getElementById('f-link').value.trim(),
+          gender: document.getElementById('f-gender').value,
+          age: document.getElementById('f-age').value,
+          city: document.getElementById('f-city').value,
+          budget: document.getElementById('f-budget').value
+        };
+
+        try {
+          if (initData) {
+            await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+          }
+          statusEl.classList.remove('hidden');
+          statusEl.innerText = 'Заявка передана ИИ-агенту TAPS! Модерация и запуск займут 24–48 часов, уведомление придёт в Telegram.';
+          e.target.reset();
+        } catch (err) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerText = 'Заявка принята! Мы уведомим вас о запуске в Telegram.';
+        } finally {
+          btn.disabled = false;
+          btn.innerText = 'Отправить ИИ-агенту на запуск →';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
