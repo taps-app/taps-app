@@ -14,16 +14,15 @@
 <body class="bg-[#F8FAFC] text-slate-900 antialiased min-h-screen flex flex-col justify-between p-4 pb-8">
 
   <div class="max-w-md w-full mx-auto space-y-4 pt-1">
-    <!-- Шапка кабинета -->
     <header class="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-base shrink-0">
           T
         </div>
         <div class="min-w-0">
-          <div id="cab-user-name" class="font-bold text-sm text-slate-900 truncate">Загрузка...</div>
+          <div id="cab-user-name" class="font-bold text-sm text-slate-900 truncate">Клиент</div>
           <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="cab-user-tag" class="text-[11px] font-mono font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">[USR_---]</span>
+            <span id="cab-user-tag" class="text-[11px] font-mono font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">[USR_101]</span>
             <span class="text-[10px] text-emerald-600 font-semibold">• Активен</span>
           </div>
         </div>
@@ -33,7 +32,6 @@
       </a>
     </header>
 
-    <!-- Карточка баланса и оплаты -->
     <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -60,7 +58,6 @@
       </div>
     </section>
 
-    <!-- Форма запуска новой кампании -->
     <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3.5">
       <div>
         <h2 class="text-base font-extrabold text-slate-900">Запустить рекламу в 1 тап</h2>
@@ -130,7 +127,6 @@
       <div id="cab-launch-status" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium leading-relaxed"></div>
     </section>
 
-    <!-- Список кампаний -->
     <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-2.5">
       <h3 class="text-sm font-extrabold text-slate-900">Ваши кампании</h3>
       <div id="cab-campaigns-list" class="text-xs text-slate-500">
@@ -174,15 +170,27 @@
 
       if (payBtn) payBtn.href = PAYMENT_URL;
 
+      // 1. Мгновенно заполняем данные из Telegram и кэша за 0 мс
       const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       if (user) {
         nameEl.innerText = user.first_name || 'Клиент';
         tagEl.innerText = `ID: ${user.id}`;
+
+        const cached = localStorage.getItem('taps_profile_' + user.id);
+        if (cached) {
+          try {
+            const p = JSON.parse(cached);
+            if (p.name) nameEl.innerText = p.name;
+            if (p.tag) tagEl.innerText = p.tag;
+            if (p.balance !== undefined) balEl.innerText = `${Number(p.balance).toLocaleString('ru-RU')} токенов`;
+          } catch (e) {}
+        }
       } else {
         nameEl.innerText = 'Гость (Демо-кабинет)';
         tagEl.innerText = '[USR_DEMO]';
       }
 
+      // 2. В фоне обновляем актуальный баланс и тег с сервера
       if (initData) {
         try {
           const res = await fetch(SCRIPT_URL, {
@@ -192,10 +200,18 @@
           const data = await res.json();
 
           if (data.status === 'ok') {
-            localStorage.setItem('taps_registered', '1');
             nameEl.innerText = data.user.first_name || 'Клиент';
             tagEl.innerText = data.tag;
             balEl.innerText = `${Number(data.balance || 0).toLocaleString('ru-RU')} токенов`;
+
+            if (user) {
+              localStorage.setItem('taps_reg_' + user.id, '1');
+              localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
+                name: data.user.first_name,
+                tag: data.tag,
+                balance: data.balance
+              }));
+            }
 
             const waText = encodeURIComponent(`Здравствуйте! Нужен счёт на оплату TAPS (ИП/ТОО). Мой тег: ${data.tag}`);
             if (waBtn) waBtn.href = `https://wa.me/77783908519?text=${waText}`;
