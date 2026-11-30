@@ -4,7 +4,7 @@ const SCRIPT_URL = 'ВСТАВИМ_ПОЗЖЕ';
 const tg = window.Telegram && window.Telegram.WebApp;
 let currentInitData = '';
 
-// Состояние калькулятора (по умолчанию 1 РК и 1 креатив)
+// Состояние калькулятора (1 РК = 15 000 тг, каждый доп. креатив = +4 000 тг)
 const calcState = {
   camp: 1,
   creo: 1
@@ -20,7 +20,8 @@ function declOfNum(n, titles) {
   return titles[(n % 10 === 1 && n % 100 !== 11) ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
 }
 
-function changeStep(field, delta) {
+// Глобальная функция для кнопок + / - калькулятора (работает и на ПК, и на смартфоне)
+window.tapsStep = function(field, delta) {
   if (field === 'camp') {
     calcState.camp = Math.min(20, Math.max(1, calcState.camp + delta));
     if (calcState.creo < calcState.camp) {
@@ -30,7 +31,7 @@ function changeStep(field, delta) {
     calcState.creo = Math.min(40, Math.max(calcState.camp, calcState.creo + delta));
   }
   updateCalculator();
-}
+};
 
 function updateCalculator() {
   const campNumEl = document.getElementById('calc-camp-num');
@@ -46,7 +47,7 @@ function updateCalculator() {
   creoNumEl.innerText = creo;
 
   const extraCreos = Math.max(0, creo - camp);
-  const total = (camp * 15000) + (extraCreos * 3000);
+  const total = (camp * 15000) + (extraCreos * 4000);
 
   const campLabel = `${camp} ${declOfNum(camp, ['рекламная кампания', 'рекламные кампании', 'рекламных кампаний'])}`;
   const creoLabel = `${creo} ${declOfNum(creo, ['креатив', 'креатива', 'креативов'])}`;
@@ -56,7 +57,7 @@ function updateCalculator() {
 
   if (tgBtnEl) {
     const tgMessage = encodeURIComponent(
-      `Здравствуйте! Хочу получить индивидуальное предложение в TAPS:\n` +
+      `Здравствуйте! Хочу получить индивидуальный расчёт в TAPS:\n` +
       `• Рекламных кампаний: ${camp}\n` +
       `• Всего креативов: ${creo}\n` +
       `• Предварительный расчёт: ${total.toLocaleString('ru-RU')} ₸/мес`
@@ -64,6 +65,72 @@ function updateCalculator() {
     tgBtnEl.href = `https://t.me/gymconnect_kz?text=${tgMessage}`;
   }
 }
+
+// Аккордеон Вопросы-Ответы
+window.toggleFaq = function(btn) {
+  const card = btn.parentElement;
+  const answer = card.querySelector('.faq-answer');
+  const icon = card.querySelector('.faq-icon');
+  const isHidden = answer.classList.contains('hidden');
+
+  if (isHidden) {
+    answer.classList.remove('hidden');
+    icon.innerText = '−';
+    icon.classList.add('bg-blue-600', 'text-white');
+    icon.classList.remove('bg-slate-100', 'text-slate-600');
+  } else {
+    answer.classList.add('hidden');
+    icon.innerText = '+';
+    icon.classList.remove('bg-blue-600', 'text-white');
+    icon.classList.add('bg-slate-100', 'text-slate-600');
+  }
+};
+
+// Юридические документы (Оферта, Политики, Правила)
+const LEGAL_DOCS = {
+  offer: {
+    title: 'Договор публичной оферты',
+    body: `
+      <p><b>1. Общие положения.</b> Настоящий документ является официальным предложением (публичной офертой) ИП «ҚҰСАЙЫНОВ» (далее — Исполнитель) заключить договор на оказание услуг по автоматизации запуска рекламных кампаний через платформу TAPS.</p>
+      <p><b>2. Предмет договора.</b> Исполнитель предоставляет Заказчику доступ к программному интерфейсу TAPS для настройки и запуска рекламных объявлений в формате Partnership Ads (через партнёрский код adcode) исключительно для продвижения белых ниш, разрешённых законодательством Республики Казахстан.</p>
+      <p><b>3. Порядок расчётов.</b> Оплата тарифов и пополнения рекламного баланса производится в тенге (KZT). Акцептом оферты является регистрация в Telegram Mini App TAPS и/или оплата выбранного тарифа.</p>
+    `
+  },
+  privacy: {
+    title: 'Политика конфиденциальности',
+    body: `
+      <p><b>1. Защита данных.</b> Платформа TAPS не запрашивает, не хранит и не использует пароли от социальных сетей Instagram и Facebook Заказчика.</p>
+      <p><b>2. Передача информации.</b> Все рекламные ссылки, партнёрские коды (adcode) и платёжные реквизиты используются исключительно для запуска рекламных кампаний и оформления бухгалтерских документов (АВР, ЭСФ) и не передаются третьим лицам, за исключением платёжных и рекламных шлюзов в рамках исполнения заявки.</p>
+    `
+  },
+  pd: {
+    title: 'Политика обработки персональных данных',
+    body: `
+      <p>В соответствии с Законом Республики Казахстан «О персональных данных и их защите», регистрируясь в платформе TAPS через Telegram ID, Пользователь даёт согласие ИП «ҚҰСАЙЫНОВ» на сбор и обработку следующих данных: идентификатор Telegram ID, имя пользователя (username), контактный номер телефона и реквизиты ИП/ТОО (при выставлении счёта).</p>
+      <p>Данные используются для идентификации в личном кабинете, отправки уведомлений о статусе кампаний и формирования закрывающих документов.</p>
+    `
+  },
+  tokens: {
+    title: 'Правила использования токенов и возврата',
+    body: `
+      <p><b>1. Курс токена.</b> 1 токен TAPS эквивалентен 1 тенге (₸) при зачислении на рекламный баланс. При запуске рекламы токены конвертируются в долларовый бюджет аукциона Meta с учётом инфраструктурного и сервисного сбора платформы.</p>
+      <p><b>2. Подписка и заморозка.</b> Ежемесячная подписка оплачивается непрерывно. Для сохранения клубного статуса во время паузы доступна услуга заморозки (5 000 ₸/мес).</p>
+      <p><b>3. Возврат средств.</b> Неизрасходованный остаток рекламных токенов может быть возвращён по заявлению Заказчика за вычетом фактически понесённых комиссий платёжных шлюзов.</p>
+    `
+  }
+};
+
+window.openLegalModal = function(key) {
+  const doc = LEGAL_DOCS[key];
+  if (!doc) return;
+  document.getElementById('legal-modal-title').innerText = doc.title;
+  document.getElementById('legal-modal-body').innerHTML = doc.body;
+  document.getElementById('legal-modal').classList.remove('hidden');
+};
+
+window.closeLegalModal = function() {
+  document.getElementById('legal-modal').classList.add('hidden');
+};
 
 function enterCabinet() {
   document.getElementById('screen-onboarding').classList.add('hidden');
@@ -104,18 +171,6 @@ function escapeHtml(str) {
 }
 
 async function initCabinet() {
-  // Навешиваем обработчики кнопок калькулятора
-  const btnCampMinus = document.getElementById('btn-camp-minus');
-  const btnCampPlus = document.getElementById('btn-camp-plus');
-  const btnCreoMinus = document.getElementById('btn-creo-minus');
-  const btnCreoPlus = document.getElementById('btn-creo-plus');
-
-  if (btnCampMinus) btnCampMinus.addEventListener('click', () => changeStep('camp', -1));
-  if (btnCampPlus) btnCampPlus.addEventListener('click', () => changeStep('camp', 1));
-  if (btnCreoMinus) btnCreoMinus.addEventListener('click', () => changeStep('creo', -1));
-  if (btnCreoPlus) btnCreoPlus.addEventListener('click', () => changeStep('creo', 1));
-
-  // Навешиваем навигацию
   const obBtn = document.getElementById('btn-enter-cabinet');
   const navDash = document.getElementById('nav-dashboard');
   const navServ = document.getElementById('nav-services');
@@ -166,7 +221,7 @@ async function initCabinet() {
       balanceEl.innerText = Number(data.balance).toLocaleString('ru-RU') + ' токенов';
       if (obBtn) obBtn.querySelector('span').innerText = 'Войти в личный кабинет';
 
-      const waText = encodeURIComponent(`Здравствуйте! Хочу пополнить баланс токенов TAPS (от 5 000). Мой ID: ${data.tag}`);
+      const waText = encodeURIComponent(`Здравствуйте! Хочу пополнить баланс TAPS (от 5 000 ₸). Мой ID: ${data.tag}`);
       if (topupBtn) topupBtn.href = `https://wa.me/77783908519?text=${waText}`;
 
       if (!data.campaigns || data.campaigns.length === 0) {
