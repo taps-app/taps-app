@@ -17,6 +17,14 @@ if (tg) {
   currentInitData = tg.initData || '';
 }
 
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const userStorageKey = tgUser ? `taps_reg_${tgUser.id}` : 'taps_reg_guest';
+
+// 1. Мгновенный авто-вход в кабинет, если устройство помнит регистрацию
+if (localStorage.getItem(userStorageKey) === '1' && !window.location.search.includes('landing=1')) {
+  window.location.replace('cabinet.html');
+}
+
 function declOfNum(n, titles) {
   return titles[(n % 10 === 1 && n % 100 !== 11) ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
 }
@@ -139,31 +147,15 @@ function openCabinetView() {
   window.location.href = 'cabinet.html';
 }
 
-function setButtonAsLogin(obBtn) {
-  if (!obBtn) return;
-  const span = obBtn.querySelector('span');
-  if (span) span.innerText = 'Войти через Telegram';
-  obBtn.removeEventListener('click', goToRegister);
-  obBtn.addEventListener('click', openCabinetView);
-}
-
-async function initCabinet() {
+async function initLanding() {
   const obBtn = document.getElementById('btn-enter-cabinet');
   const obBadge = document.getElementById('ob-tg-badge');
-  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-  const userKey = user ? `taps_reg_${user.id}` : 'taps_reg_guest';
 
   if (obBtn) obBtn.addEventListener('click', goToRegister);
-
-  // Мгновенно переключаем на "Войти через Telegram", если пользователь уже регистрировался
-  if (localStorage.getItem(userKey) === '1') {
-    setButtonAsLogin(obBtn);
-  }
-
   updateCalculator();
 
-  if (user && obBadge) {
-    obBadge.innerText = `ID: ${user.id}`;
+  if (tgUser && obBadge) {
+    obBadge.innerText = `ID: ${tgUser.id}`;
   }
 
   if (!currentInitData) return;
@@ -175,20 +167,30 @@ async function initCabinet() {
     });
     const data = await res.json();
 
+    // 2. Если сервер подтвердил, что клиент уже в базе — запоминаем и сразу переводим в кабинет!
     if (data.status === 'ok' && (data.accepted_terms || (data.tag && data.tag !== 'NEW'))) {
-      localStorage.setItem(userKey, '1');
-      if (user) {
-        localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
+      localStorage.setItem(userStorageKey, '1');
+      if (tgUser) {
+        localStorage.setItem('taps_profile_' + tgUser.id, JSON.stringify({
           name: data.user.first_name,
           tag: data.tag,
           balance: data.balance
         }));
       }
-      setButtonAsLogin(obBtn);
+      if (!window.location.search.includes('landing=1')) {
+        window.location.replace('cabinet.html');
+        return;
+      }
+      if (obBtn) {
+        const span = obBtn.querySelector('span');
+        if (span) span.innerText = 'Войти в личный кабинет';
+        obBtn.removeEventListener('click', goToRegister);
+        obBtn.addEventListener('click', openCabinetView);
+      }
     }
   } catch (e) {
     console.error(e);
   }
 }
 
-document.addEventListener('DOMContentLoaded', initCabinet);
+document.addEventListener('DOMContentLoaded', initLanding);
