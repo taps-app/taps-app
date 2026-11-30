@@ -4,11 +4,10 @@ const SCRIPT_URL = 'ВСТАВИМ_ПОЗЖЕ';
 const tg = window.Telegram && window.Telegram.WebApp;
 let currentInitData = '';
 
-// Состояние калькулятора (по умолчанию 1 РК, 1 креатив, 1 месяц)
+// Состояние калькулятора (по умолчанию 1 РК и 1 креатив)
 const calcState = {
   camp: 1,
-  creo: 1,
-  months: 1
+  creo: 1
 };
 
 if (tg) {
@@ -21,62 +20,49 @@ function declOfNum(n, titles) {
   return titles[(n % 10 === 1 && n % 100 !== 11) ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
 }
 
-// Управление кнопками + / - в калькуляторе
 function changeStep(field, delta) {
   if (field === 'camp') {
     calcState.camp = Math.min(20, Math.max(1, calcState.camp + delta));
-    // Креативов не может быть меньше, чем рекламных кампаний
     if (calcState.creo < calcState.camp) {
       calcState.creo = calcState.camp;
     }
   } else if (field === 'creo') {
     calcState.creo = Math.min(40, Math.max(calcState.camp, calcState.creo + delta));
-  } else if (field === 'months') {
-    calcState.months = Math.min(12, Math.max(1, calcState.months + delta));
   }
   updateCalculator();
 }
 
 function updateCalculator() {
   const campNumEl = document.getElementById('calc-camp-num');
-  if (!campNumEl) return;
+  const creoNumEl = document.getElementById('calc-creo-num');
+  const totalEl = document.getElementById('calc-total');
+  const subEl = document.getElementById('calc-sub');
+  const tgBtnEl = document.getElementById('calc-tg-btn');
 
-  const { camp, creo, months } = calcState;
+  if (!campNumEl || !creoNumEl || !totalEl) return;
+
+  const { camp, creo } = calcState;
   campNumEl.innerText = camp;
-  document.getElementById('calc-creo-num').innerText = creo;
-  document.getElementById('calc-months-num').innerText = months;
+  creoNumEl.innerText = creo;
 
   const extraCreos = Math.max(0, creo - camp);
-  const monthlyBase = (camp * 15000) + (extraCreos * 3000);
+  const total = (camp * 15000) + (extraCreos * 3000);
 
-  let discount = 0;
-  let hintText = 'Базовый тариф (от 3 мес. скидка до 15%)';
-  if (months >= 6) {
-    discount = 0.15;
-    hintText = 'Применена скидка 15% за период от 6 мес.';
-  } else if (months >= 3) {
-    discount = 0.10;
-    hintText = 'Применена скидка 10% за период от 3 мес.';
-  }
-
-  document.getElementById('calc-discount-hint').innerText = hintText;
-
-  const total = Math.round(monthlyBase * months * (1 - discount));
-  const campLabel = `${camp} РК`;
+  const campLabel = `${camp} ${declOfNum(camp, ['рекламная кампания', 'рекламные кампании', 'рекламных кампаний'])}`;
   const creoLabel = `${creo} ${declOfNum(creo, ['креатив', 'креатива', 'креативов'])}`;
-  const monthLabel = `${months} ${declOfNum(months, ['месяц', 'месяца', 'месяцев'])}`;
 
-  document.getElementById('calc-total').innerText = `${total.toLocaleString('ru-RU')} ₸`;
-  document.getElementById('calc-sub').innerText = `${campLabel} • ${creoLabel} • ${monthLabel}`;
+  totalEl.innerText = `${total.toLocaleString('ru-RU')} ₸`;
+  if (subEl) subEl.innerText = `${campLabel} • ${creoLabel}`;
 
-  const tgMessage = encodeURIComponent(
-    `Здравствуйте! Хочу получить индивидуальное предложение в TAPS:\n` +
-    `• Рекламных кампаний: ${camp}\n` +
-    `• Всего креативов: ${creo}\n` +
-    `• Период подписки: ${monthLabel}\n` +
-    `• Предварительный расчёт: ${total.toLocaleString('ru-RU')} ₸`
-  );
-  document.getElementById('calc-tg-btn').href = `https://t.me/gymconnect_kz?text=${tgMessage}`;
+  if (tgBtnEl) {
+    const tgMessage = encodeURIComponent(
+      `Здравствуйте! Хочу получить индивидуальное предложение в TAPS:\n` +
+      `• Рекламных кампаний: ${camp}\n` +
+      `• Всего креативов: ${creo}\n` +
+      `• Предварительный расчёт: ${total.toLocaleString('ru-RU')} ₸/мес`
+    );
+    tgBtnEl.href = `https://t.me/gymconnect_kz?text=${tgMessage}`;
+  }
 }
 
 function enterCabinet() {
@@ -111,7 +97,35 @@ function switchTab(tab) {
   window.scrollTo(0, 0);
 }
 
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
 async function initCabinet() {
+  // Навешиваем обработчики кнопок калькулятора
+  const btnCampMinus = document.getElementById('btn-camp-minus');
+  const btnCampPlus = document.getElementById('btn-camp-plus');
+  const btnCreoMinus = document.getElementById('btn-creo-minus');
+  const btnCreoPlus = document.getElementById('btn-creo-plus');
+
+  if (btnCampMinus) btnCampMinus.addEventListener('click', () => changeStep('camp', -1));
+  if (btnCampPlus) btnCampPlus.addEventListener('click', () => changeStep('camp', 1));
+  if (btnCreoMinus) btnCreoMinus.addEventListener('click', () => changeStep('creo', -1));
+  if (btnCreoPlus) btnCreoPlus.addEventListener('click', () => changeStep('creo', 1));
+
+  // Навешиваем навигацию
+  const obBtn = document.getElementById('btn-enter-cabinet');
+  const navDash = document.getElementById('nav-dashboard');
+  const navServ = document.getElementById('nav-services');
+  const navOnb = document.getElementById('nav-onboarding');
+
+  if (obBtn) obBtn.addEventListener('click', enterCabinet);
+  if (navDash) navDash.addEventListener('click', () => switchTab('dashboard'));
+  if (navServ) navServ.addEventListener('click', () => switchTab('services'));
+  if (navOnb) navOnb.addEventListener('click', showOnboarding);
+
   updateCalculator();
 
   const nameEl = document.getElementById('user-name');
@@ -120,25 +134,22 @@ async function initCabinet() {
   const listEl = document.getElementById('campaigns-list');
   const topupBtn = document.getElementById('topup-btn');
   const obBadge = document.getElementById('ob-tg-badge');
-  const obBtn = document.getElementById('btn-enter-cabinet');
-
-  obBtn.addEventListener('click', enterCabinet);
 
   if (!currentInitData) {
-    nameEl.innerText = 'Гость (Демо-режим)';
-    listEl.innerText = 'Откройте приложение через кнопку в Telegram-боте для автоматической привязки Telegram ID.';
+    if (nameEl) nameEl.innerText = 'Гость (Демо-режим)';
+    if (listEl) listEl.innerText = 'Откройте приложение через кнопку в Telegram-боте для автоматической привязки Telegram ID.';
     return;
   }
 
   const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (user) {
-    obBadge.innerText = `ID: ${user.id}`;
-    nameEl.innerText = user.first_name || 'Селлер';
-    tagEl.innerText = `TG: ${user.id}`;
+    if (obBadge) obBadge.innerText = `ID: ${user.id}`;
+    if (nameEl) nameEl.innerText = user.first_name || 'Селлер';
+    if (tagEl) tagEl.innerText = `TG: ${user.id}`;
   }
 
   if (SCRIPT_URL === 'ВСТАВИМ_ПОЗЖЕ') {
-    listEl.innerText = 'Фронтенд готов. Ожидает подключения Google Apps Script.';
+    if (listEl) listEl.innerText = 'Фронтенд готов. Ожидает подключения Google Apps Script.';
     return;
   }
 
@@ -153,10 +164,10 @@ async function initCabinet() {
       nameEl.innerText = data.user.first_name || 'Селлер';
       tagEl.innerText = data.tag;
       balanceEl.innerText = Number(data.balance).toLocaleString('ru-RU') + ' токенов';
-      obBtn.querySelector('span').innerText = 'Войти в личный кабинет';
+      if (obBtn) obBtn.querySelector('span').innerText = 'Войти в личный кабинет';
 
       const waText = encodeURIComponent(`Здравствуйте! Хочу пополнить баланс токенов TAPS (от 5 000). Мой ID: ${data.tag}`);
-      topupBtn.href = `https://wa.me/77783908519?text=${waText}`;
+      if (topupBtn) topupBtn.href = `https://wa.me/77783908519?text=${waText}`;
 
       if (!data.campaigns || data.campaigns.length === 0) {
         listEl.innerText = 'У вас пока нет активных кампаний. Запустите первую выше!';
@@ -173,48 +184,47 @@ async function initCabinet() {
       }
     }
   } catch (e) {
-    listEl.innerText = 'Ошибка соединения с сервером.';
+    if (listEl) listEl.innerText = 'Ошибка соединения с сервером.';
   }
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[m]);
-}
+document.addEventListener('DOMContentLoaded', () => {
+  initCabinet();
 
-document.getElementById('launch-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('submit-btn');
-  const statusEl = document.getElementById('launch-status');
-  btn.disabled = true;
-  btn.innerText = 'Отправка на модерацию...';
+  const launchForm = document.getElementById('launch-form');
+  if (launchForm) {
+    launchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const statusEl = document.getElementById('launch-status');
+      btn.disabled = true;
+      btn.innerText = 'Отправка на модерацию...';
 
-  const payload = {
-    action: 'launch',
-    initData: currentInitData,
-    adcode: document.getElementById('f-adcode').value.trim(),
-    link: document.getElementById('f-link').value.trim(),
-    gender: document.getElementById('f-gender').value,
-    age: document.getElementById('f-age').value,
-    city: document.getElementById('f-city').value,
-    budget: document.getElementById('f-budget').value
-  };
+      const payload = {
+        action: 'launch',
+        initData: currentInitData,
+        adcode: document.getElementById('f-adcode').value.trim(),
+        link: document.getElementById('f-link').value.trim(),
+        gender: document.getElementById('f-gender').value,
+        age: document.getElementById('f-age').value,
+        city: document.getElementById('f-city').value,
+        budget: document.getElementById('f-budget').value
+      };
 
-  try {
-    if (SCRIPT_URL !== 'ВСТАВИМ_ПОЗЖЕ') {
-      await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
-    }
-    statusEl.classList.remove('hidden');
-    statusEl.innerText = 'Заявка принята! Реклама отправлена на проверку, мы сообщим о запуске.';
-    document.getElementById('launch-form').reset();
-  } catch (err) {
-    statusEl.classList.remove('hidden');
-    statusEl.innerText = 'Заявка отправлена! Мы скоро свяжемся.';
-  } finally {
-    btn.disabled = false;
-    btn.innerText = 'Запустить рекламу';
+      try {
+        if (SCRIPT_URL !== 'ВСТАВИМ_ПОЗЖЕ') {
+          await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        }
+        statusEl.classList.remove('hidden');
+        statusEl.innerText = 'Заявка принята! Реклама отправлена на проверку, мы сообщим о запуске.';
+        launchForm.reset();
+      } catch (err) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerText = 'Заявка отправлена! Мы скоро свяжемся.';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Запустить рекламу';
+      }
+    });
   }
 });
-
-initCabinet();
