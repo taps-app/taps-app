@@ -1,5 +1,5 @@
-// СЮДА ВСТАВИМ ССЫЛКУ НА GOOGLE APPS SCRIPT НА СЛЕДУЮЩЕМ ШАГЕ
-const SCRIPT_URL = 'ВСТАВИМ_ПОЗЖЕ';
+// ССЫЛКА НА ЗАЩИЩЁННЫЙ БЭКЕНД GOOGLE APPS SCRIPT -> SUPABASE
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDAtQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4VIky5JHgqN-Jqwlk/exec';
 
 const tg = window.Telegram && window.Telegram.WebApp;
 let currentInitData = '';
