@@ -184,7 +184,7 @@
           msgEl.className = 'p-3.5 rounded-xl text-xs font-medium bg-amber-50 border border-amber-200 text-amber-800';
           msgEl.innerText = 'Открыто вне Telegram (демо-режим). Переходим в кабинет...';
           msgEl.classList.remove('hidden');
-          setTimeout(() => { window.location.href = 'index.html?cabinet=1'; }, 1200);
+          setTimeout(() => { window.location.href = 'cabinet.html'; }, 1200);
           return;
         }
 
@@ -204,7 +204,7 @@
             msgEl.className = 'p-3.5 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800';
             msgEl.innerText = `Регистрация завершена! Ваш тег: ${data.tag}. Открываем личный кабинет...`;
             msgEl.classList.remove('hidden');
-            setTimeout(() => { window.location.href = 'index.html?cabinet=1'; }, 1000);
+            setTimeout(() => { window.location.href = 'cabinet.html'; }, 1000);
           } else {
             throw new Error(data.message || 'Ошибка сервера');
           }
