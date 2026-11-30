@@ -24,7 +24,7 @@
           <div class="text-[11px] text-slate-400 mt-0.5">by The Ali Agency</div>
         </div>
       </div>
-      <a href="index.html" class="text-xs font-semibold text-slate-500 hover:text-slate-900 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+      <a href="index.html?landing=1" class="text-xs font-semibold text-slate-500 hover:text-slate-900 bg-white border border-slate-200 px-3 py-2 rounded-xl">
         ← На главную
       </a>
     </header>
@@ -124,15 +124,34 @@
     const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     const userKey = user ? `taps_reg_${user.id}` : 'taps_reg_guest';
 
-    // Если на устройстве уже есть отметка о регистрации — сразу перекидываем в кабинет
+    function saveRegistrationFlag(profileData) {
+      localStorage.setItem(userKey, '1');
+      if (user && profileData) {
+        localStorage.setItem('taps_profile_' + user.id, JSON.stringify(profileData));
+      }
+      if (tg && tg.CloudStorage) {
+        tg.CloudStorage.setItem('taps_registered', '1');
+        if (profileData && profileData.name) {
+          tg.CloudStorage.setItem('taps_name', String(profileData.name));
+        }
+      }
+    }
+
     if (localStorage.getItem(userKey) === '1') {
       window.location.replace('cabinet.html');
+    } else if (tg && tg.CloudStorage) {
+      tg.CloudStorage.getItem('taps_registered', (err, val) => {
+        if (!err && val === '1') {
+          localStorage.setItem(userKey, '1');
+          window.location.replace('cabinet.html');
+        }
+      });
     }
 
     const DOCS = {
       offer: {
         title: 'Договор публичной оферты',
-        body: '<p><b>1. Предмет.</b> ИП «ҚҰСАЙЫНОВ» (БИН/ИИН 990625301378) предоставляет доступ к ИИ-платформе TAPS для запуска рекламы Partnership Ads (через код adcode) исключительно для белых ниш, разрешённых законодательством РК и правилами Meta.</p><p><b>2. Сроки.</b> Модерация и запуск ИИ-агентом занимают от 24 до 48 часов. Платформа обеспечивает техническую трансляцию трафика, но не гарантирует объём продаж на стороне Заказчика.</p>'
+        body: '<p><b>1. Предмет.</b> ИП «ҚҰСАЙЫНОВ» (БИН/ИИН 990625301378) предоставляет доступ к ИИ-платформе TAPS для запуска рекламы Partnership Ads (через код adcode) исключительно для белых ниш, разрешённых законодательством РК и правилами Meta.</p><p><b>2. Сроки.</b> Модерация и запуск ИИ-агентом занимают от 24 до 48 часов.</p>'
       },
       privacy: {
         title: 'Политика конфиденциальности',
@@ -144,7 +163,7 @@
       },
       tokens: {
         title: 'Правила использования токенов и невозврата',
-        body: '<p><b>1. Лимиты.</b> 1 токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальный оборот подписки — 35 000 токенов/мес.</p><p><b>2. Невозвратность.</b> После пополнения средства резервируются в международном рекламном шлюзе — <b>обратный вывод токенов в тенге невозможен</b>. При истечении подписки остаток токенов не сгорает, а замораживается до её продления. При пропуске месяца без заморозки (5 000 ₸/мес) сгорает подарочный клубный статус.</p>'
+        body: '<p><b>1. Лимиты.</b> 1 токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальный оборот подписки — 35 000 токенов/мес.</p><p><b>2. Невозвратность.</b> После пополнения средства резервируются в международном рекламном шлюзе — <b>обратный вывод токенов в тенге невозможен</b>.</p>'
       }
     };
 
@@ -158,7 +177,7 @@
       document.getElementById('doc-modal').classList.add('hidden');
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
       const nameBadge = document.getElementById('tg-user-name');
       const idBadge = document.getElementById('tg-user-id');
       const nameInput = document.getElementById('reg-name');
@@ -172,38 +191,20 @@
         idBadge.innerText = 'Без TG ID';
       }
 
-      // Фоновая проверка в базе: если аккаунт уже зарегистрирован — сразу переводим в кабинет
-      if (initData) {
-        fetch(SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'auth', initData: initData })
-        })
-          .then(r => r.json())
-          .then(d => {
-            if (d.status === 'ok' && d.accepted_terms) {
-              localStorage.setItem(userKey, '1');
-              localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
-                name: d.user.first_name,
-                tag: d.tag,
-                balance: d.balance
-              }));
-              window.location.replace('cabinet.html');
-            }
-          })
-          .catch(() => {});
-      }
-
       document.getElementById('register-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('reg-submit-btn');
         const msgEl = document.getElementById('reg-message');
+        const customName = nameInput.value.trim();
 
         btn.disabled = true;
         btn.innerText = 'Сохраняем согласие и создаём кабинет...';
         msgEl.classList.add('hidden');
 
+        // Сохраняем флаг в Telegram CloudStorage сразу, чтобы он никогда не сбрасывался
+        saveRegistrationFlag({ name: customName, balance: 0 });
+
         if (!initData) {
-          localStorage.setItem(userKey, '1');
           window.location.replace('cabinet.html');
           return;
         }
@@ -214,21 +215,17 @@
             body: JSON.stringify({
               action: 'register',
               initData: initData,
-              custom_name: nameInput.value.trim(),
+              custom_name: customName,
               accepted_terms: true
             })
           });
           const data = await res.json();
 
           if (data.status === 'ok') {
-            localStorage.setItem(userKey, '1');
-            if (user) {
-              localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
-                name: data.user.first_name,
-                tag: data.tag,
-                balance: data.balance
-              }));
-            }
+            saveRegistrationFlag({
+              name: data.user.first_name || customName,
+              balance: data.balance || 0
+            });
             window.location.replace('cabinet.html');
           } else {
             throw new Error(data.message || 'Ошибка сервера');
