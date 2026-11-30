@@ -255,9 +255,9 @@
         <div>
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900">Калькулятор своей сборки</h3>
-            <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Конструктор</span>
+            <span class="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">На 1 месяц</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-0.5">Соберите нужный объём кампаний, креативов и&nbsp;срок подписки</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Выберите количество рекламных кампаний и&nbsp;креативов</p>
         </div>
 
         <div class="space-y-2.5">
@@ -265,14 +265,14 @@
           <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
             <div>
               <div class="text-xs font-bold text-slate-900">Рекламные кампании</div>
-              <div class="text-[10px] text-slate-500">15 000 ₸/мес за&nbsp;1&nbsp;РК</div>
+              <div class="text-[10px] text-slate-500">15 000 ₸/мес за&nbsp;1&nbsp;РК (включает 1&nbsp;креатив)</div>
             </div>
             <div class="flex items-center gap-2.5">
-              <button type="button" onclick="changeStep('camp', -1)"
-                      class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-base flex items-center justify-center hover:bg-slate-100 active:scale-95 transition">−</button>
+              <button type="button" id="btn-camp-minus"
+                      class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center hover:bg-slate-100 active:scale-95 transition select-none">−</button>
               <span id="calc-camp-num" class="w-6 text-center text-sm font-extrabold text-slate-900">1</span>
-              <button type="button" onclick="changeStep('camp', 1)"
-                      class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-base flex items-center justify-center hover:bg-blue-700 active:scale-95 transition">+</button>
+              <button type="button" id="btn-camp-plus"
+                      class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center hover:bg-blue-700 active:scale-95 transition select-none">+</button>
             </div>
           </div>
 
@@ -280,29 +280,14 @@
           <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
             <div>
               <div class="text-xs font-bold text-slate-900">Всего креативов</div>
-              <div class="text-[10px] text-slate-500">1&nbsp;включён в&nbsp;РК, доп. +3&nbsp;000&nbsp;₸</div>
+              <div class="text-[10px] text-slate-500">Каждый доп. креатив внутри РК: +3 000 ₸</div>
             </div>
             <div class="flex items-center gap-2.5">
-              <button type="button" onclick="changeStep('creo', -1)"
-                      class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-base flex items-center justify-center hover:bg-slate-100 active:scale-95 transition">−</button>
+              <button type="button" id="btn-creo-minus"
+                      class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-lg flex items-center justify-center hover:bg-slate-100 active:scale-95 transition select-none">−</button>
               <span id="calc-creo-num" class="w-6 text-center text-sm font-extrabold text-slate-900">1</span>
-              <button type="button" onclick="changeStep('creo', 1)"
-                      class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-base flex items-center justify-center hover:bg-blue-700 active:scale-95 transition">+</button>
-            </div>
-          </div>
-
-          <!-- Счётчик 3: Срок подписки -->
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div>
-              <div class="text-xs font-bold text-slate-900">Период подписки (мес.)</div>
-              <div id="calc-discount-hint" class="text-[10px] text-emerald-600 font-medium">Базовый тариф (от 3 мес. скидка до 15%)</div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" onclick="changeStep('months', -1)"
-                      class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-base flex items-center justify-center hover:bg-slate-100 active:scale-95 transition">−</button>
-              <span id="calc-months-num" class="w-6 text-center text-sm font-extrabold text-slate-900">1</span>
-              <button type="button" onclick="changeStep('months', 1)"
-                      class="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-base flex items-center justify-center hover:bg-blue-700 active:scale-95 transition">+</button>
+              <button type="button" id="btn-creo-plus"
+                      class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-lg flex items-center justify-center hover:bg-blue-700 active:scale-95 transition select-none">+</button>
             </div>
           </div>
         </div>
@@ -311,9 +296,9 @@
         <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[11px] text-slate-400">Предварительный расчёт:</div>
+              <div class="text-[11px] text-slate-400">Предварительный расчёт за месяц:</div>
               <div id="calc-total" class="text-2xl font-extrabold text-white mt-0.5">15 000 ₸</div>
-              <div id="calc-sub" class="text-[11px] text-slate-400 mt-0.5">1 РК • 1 креатив • 1 месяц</div>
+              <div id="calc-sub" class="text-[11px] text-slate-400 mt-0.5">1 рекламная кампания • 1 креатив</div>
             </div>
           </div>
           <a id="calc-tg-btn" href="https://t.me/gymconnect_kz" target="_blank"
@@ -327,23 +312,23 @@
       <div class="space-y-2.5">
         <div class="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">Условия подписки и&nbsp;токенов</div>
 
-        <!-- Карточка 1: Как работают 5 000 токенов в день -->
+        <!-- Карточка 1: Как работают токены -->
         <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900">Минимум — 5 000 токенов/день</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 shrink-0">~$6/день в Meta</span>
+            <span class="text-xs font-bold text-slate-900">1 токен TAPS = 1 ₸</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 shrink-0">Мин. 5 000 ток./день</span>
           </div>
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            Показ рекламы в&nbsp;Instagram идёт в&nbsp;долларах США. Для защиты от&nbsp;колебаний валюты в&nbsp;системе действует фиксированный курс платформы (рыночный курс +50&nbsp;₸). Из&nbsp;5&nbsp;000 токенов (5&nbsp;000&nbsp;₸):
+            Вы пополняете баланс в&nbsp;тенге (1&nbsp;токен = 1&nbsp;₸). Поскольку открутка рекламы в&nbsp;Instagram идёт в&nbsp;долларах США, система автоматически конвертирует токены в&nbsp;долларовый бюджет аукциона Meta. При минимальном пополнении <b>5&nbsp;000 токенов/день</b>:
           </p>
           <div class="grid grid-cols-2 gap-2 pt-0.5">
             <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/60">
               <div class="text-xs font-extrabold text-emerald-700">3 180 токенов (~$6)</div>
-              <div class="text-[10px] text-emerald-800/80 leading-tight mt-0.5">Чистый рекламный бюджет в&nbsp;аукцион Meta</div>
+              <div class="text-[10px] text-emerald-800/80 leading-tight mt-0.5">Конвертируется в&nbsp;доллары и&nbsp;уходит в&nbsp;показ рекламы</div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
               <div class="text-xs font-extrabold text-slate-700">1 820 токенов</div>
-              <div class="text-[10px] text-slate-500 leading-tight mt-0.5">Работа сервиса, налоговые сборы, шлюз и&nbsp;эквайринг</div>
+              <div class="text-[10px] text-slate-500 leading-tight mt-0.5">Инфраструктура сервиса, налоги, платёжный шлюз и&nbsp;конвертация</div>
             </div>
           </div>
         </div>
@@ -441,7 +426,7 @@
           + Пополнить токены (от 5 000)
         </a>
         <div class="text-[11px] text-slate-400 mt-2.5 text-center leading-relaxed">
-          Из&nbsp;5&nbsp;000 токенов 3&nbsp;180 (~$6) уходит в&nbsp;аукцион Meta, 1&nbsp;820 — обслуживание сервиса и&nbsp;платёжных шлюзов.
+          Из&nbsp;5&nbsp;000 токенов 3&nbsp;180 (~$6) конвертируется в&nbsp;бюджет Meta, 1&nbsp;820 — обслуживание сервиса и&nbsp;платёжных шлюзов.
         </div>
       </div>
 
@@ -584,13 +569,13 @@
     <!-- НИЖНЕЕ СВЕТЛОЕ МЕНЮ НАВИГАЦИИ -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 z-50">
       <div class="max-w-md mx-auto grid grid-cols-3 gap-2 text-center">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="py-2 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 transition">
+        <button id="nav-dashboard" class="py-2 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 transition">
           Кабинет
         </button>
-        <button onclick="switchTab('services')" id="nav-services" class="py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition">
+        <button id="nav-services" class="py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition">
           Услуги и&nbsp;B2B
         </button>
-        <button onclick="showOnboarding()" class="py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition">
+        <button id="nav-onboarding" class="py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-900 transition">
           Тарифы и&nbsp;инфо
         </button>
       </div>
