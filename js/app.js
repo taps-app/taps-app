@@ -140,11 +140,9 @@ function goToRegister() {
   window.location.href = 'register.html';
 }
 
-// Открытие рабочего кабинета (для уже зарегистрированных пользователей)
+// Переход на отдельную страницу рабочего кабинета (для зарегистрированных пользователей)
 function openCabinetView() {
-  document.getElementById('screen-onboarding').classList.add('hidden');
-  document.getElementById('screen-app').classList.remove('hidden');
-  window.scrollTo(0, 0);
+  window.location.href = 'cabinet.html';
 }
 
 function showOnboarding() {
@@ -200,7 +198,7 @@ async function initCabinet() {
   const topupBtn = document.getElementById('topup-btn');
   const obBadge = document.getElementById('ob-tg-badge');
 
-  // Если открыто в демо-режиме вне Telegram с ?cabinet=1 — показываем кабинет
+  // Если открыто в демо-режиме вне Telegram с ?cabinet=1 — переходим в кабинет
   if (!currentInitData) {
     if (nameEl) nameEl.innerText = 'Гость (Демо-режим)';
     if (listEl) listEl.innerText = 'Откройте приложение через кнопку в Telegram-боте для автоматической привязки Telegram ID.';
@@ -225,14 +223,14 @@ async function initCabinet() {
     const data = await res.json();
 
     if (data.status === 'ok') {
-      nameEl.innerText = data.user.first_name || 'Клиент';
-      tagEl.innerText = data.tag;
-      balanceEl.innerText = Number(data.balance).toLocaleString('ru-RU') + ' токенов';
+      if (nameEl) nameEl.innerText = data.user.first_name || 'Клиент';
+      if (tagEl) tagEl.innerText = data.tag;
+      if (balanceEl) balanceEl.innerText = Number(data.balance).toLocaleString('ru-RU') + ' токенов';
 
       const waText = encodeURIComponent(`Здравствуйте! Хочу пополнить баланс TAPS (от 5 000 ₸). Мой ID: ${data.tag}`);
       if (topupBtn) topupBtn.href = `https://wa.me/77783908519?text=${waText}`;
 
-      // Если пользователь уже прошёл регистрацию и принял оферту — меняем кнопку на вход в кабинет
+      // Если пользователь уже прошёл регистрацию и принял оферту — меняем кнопку на переход в cabinet.html
       if (data.accepted_terms) {
         if (obBtn) {
           obBtn.querySelector('span').innerText = 'Войти в личный кабинет';
@@ -244,18 +242,20 @@ async function initCabinet() {
         }
       }
 
-      if (!data.campaigns || data.campaigns.length === 0) {
-        listEl.innerText = 'У вас пока нет активных кампаний. Запустите первую выше!';
-      } else {
-        listEl.innerHTML = data.campaigns.map(c => `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 mb-2">
-            <div class="font-semibold text-slate-900">${escapeHtml(c.name)}</div>
-            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-              <span>Клики: <b class="text-slate-900">${c.clicks}</b></span>
-              <span>Расход: <b class="text-blue-600">${c.spend_kzt} ток.</b></span>
+      if (listEl) {
+        if (!data.campaigns || data.campaigns.length === 0) {
+          listEl.innerText = 'У вас пока нет активных кампаний. Запустите первую выше!';
+        } else {
+          listEl.innerHTML = data.campaigns.map(c => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 mb-2">
+              <div class="font-semibold text-slate-900">${escapeHtml(c.name)}</div>
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                <span>Клики: <b class="text-slate-900">${c.clicks}</b></span>
+                <span>Расход: <b class="text-blue-600">${c.spend_kzt} ток.</b></span>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `).join('');
+        }
       }
     }
   } catch (e) {
