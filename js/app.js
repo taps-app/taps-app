@@ -150,18 +150,18 @@ function setButtonAsLogin(obBtn) {
 async function initCabinet() {
   const obBtn = document.getElementById('btn-enter-cabinet');
   const obBadge = document.getElementById('ob-tg-badge');
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  const userKey = user ? `taps_reg_${user.id}` : 'taps_reg_guest';
 
-  // По умолчанию ведём на первичную регистрацию
   if (obBtn) obBtn.addEventListener('click', goToRegister);
 
-  // Если на этом устройстве уже проходили регистрацию — сразу ставим "Войти через Telegram"
-  if (localStorage.getItem('taps_registered') === '1') {
+  // Мгновенно переключаем на "Войти через Telegram", если пользователь уже регистрировался
+  if (localStorage.getItem(userKey) === '1') {
     setButtonAsLogin(obBtn);
   }
 
   updateCalculator();
 
-  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (user && obBadge) {
     obBadge.innerText = `ID: ${user.id}`;
   }
@@ -176,7 +176,14 @@ async function initCabinet() {
     const data = await res.json();
 
     if (data.status === 'ok' && (data.accepted_terms || (data.tag && data.tag !== 'NEW'))) {
-      localStorage.setItem('taps_registered', '1');
+      localStorage.setItem(userKey, '1');
+      if (user) {
+        localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
+          name: data.user.first_name,
+          tag: data.tag,
+          balance: data.balance
+        }));
+      }
       setButtonAsLogin(obBtn);
     }
   } catch (e) {
