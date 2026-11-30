@@ -13,7 +13,7 @@
 </head>
 <body class="bg-[#F8FAFC] text-slate-900 antialiased min-h-screen flex flex-col pb-10">
 
-  <!-- Боковое выезжающее бургер-меню (увеличенное и крупное) -->
+  <!-- Боковое выезжающее бургер-меню -->
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
     <div class="space-y-5">
@@ -126,7 +126,7 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Блок 1: Рекламный баланс (чисто, без лишних бейджей, подпись в две аккуратные строки) -->
+      <!-- Блок 1: Рекламный баланс -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
         <div>
           <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Рекламный баланс</div>
@@ -157,7 +157,7 @@
             Подписка: <span id="sub-status-text" class="text-amber-700">Не активна</span>
           </div>
         </div>
-        <button type="button" id="sub-pay-btn" onclick="openTopupModal(15000)"
+        <button type="button" id="sub-pay-btn" onclick="openTopupModal(15000, 35000)"
                 class="text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 px-3.5 py-1.5 rounded-xl shrink-0 transition">
           Оплатить
         </button>
@@ -332,7 +332,7 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 3: МОИ КАМПАНИИ (ОТДЕЛЬНЫЙ РАЗДЕЛ ИЗ БОКОВОГО МЕНЮ) -->
+    <!-- ЭКРАН 3: МОИ КАМПАНИИ -->
     <div id="view-campaigns" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
@@ -608,53 +608,78 @@
 
   </main>
 
-  <!-- МОДАЛЬНОЕ ОКНО 1: ПОПОЛНЕНИЕ ЧЕРЕЗ KASPI PAY -->
+  <!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ПОПОЛНЕНИЯ + KASPI PAY -->
   <div id="topup-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-sm font-semibold text-slate-900">Пополнение через Kaspi Pay</h3>
+        <h3 class="text-sm font-semibold text-slate-900">Расчёт и оплата через Kaspi</h3>
         <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3">
+        <!-- 1. Выбор подписки -->
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Сумма оплаты (₸)</label>
-          <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="5000" step="1000" value="50000"
+          <label class="block text-xs font-medium text-slate-700 mb-1">1. Выберите подписку (доступ к платформе)</label>
+          <select id="topup-sub-select" onchange="updateTopupCalc()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 outline-none focus:bg-white focus:border-blue-600">
+            <option value="0">Без подписки (только пополнение баланса) — 0 ₸</option>
+            <option value="15000" selected>Базовая подписка (1 РК) — 15 000 ₸</option>
+            <option value="30000">Подписка на 2 РК — 30 000 ₸</option>
+            <option value="45000">Подписка на 3 РК — 45 000 ₸</option>
+          </select>
+        </div>
+
+        <!-- 2. Сумма пополнения баланса токенов -->
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">2. Сумма пополнения рекламного баланса (₸)</label>
+          <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1000" value="35000"
                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-blue-600">
           <div class="flex gap-1.5 mt-2">
-            <button type="button" onclick="setTopupPreset(15000)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-700 hover:bg-slate-200">15 000 ₸</button>
             <button type="button" onclick="setTopupPreset(35000)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-700 hover:bg-slate-200">35 000 ₸</button>
             <button type="button" onclick="setTopupPreset(50000)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-700 hover:bg-slate-200">50 000 ₸</button>
             <button type="button" onclick="setTopupPreset(100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-700 hover:bg-slate-200">100 000 ₸</button>
+            <button type="button" onclick="setTopupPreset(200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-medium text-slate-700 hover:bg-slate-200">200 000 ₸</button>
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1.5">
-          <div class="flex justify-between gap-2">
-            <span class="text-slate-500 shrink-0">Получатель:</span>
-            <span class="font-medium text-slate-800 text-right">TAPS by The Ali Agency</span>
-          </div>
-          <div class="flex justify-between gap-2">
-            <span class="text-slate-500 shrink-0">В чеке:</span>
-            <span class="font-medium text-slate-800 text-right">Доступ к сервису и кредитам TAPS</span>
+        <!-- Итоговая сводка и сумма для ручного ввода -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Подписка:</span>
+            <span id="calc-sub-display" class="font-medium text-slate-800">15 000 ₸</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">К зачислению:</span>
-            <span id="topup-tokens-preview" class="font-semibold text-blue-600">50 000 токенов</span>
+            <span class="text-slate-500">На рекламный баланс:</span>
+            <span id="calc-bal-display" class="font-medium text-slate-800">35 000 токенов</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+            <span class="font-semibold text-slate-900">Итого к оплате в Kaspi:</span>
+            <div class="flex items-center gap-2">
+              <span id="calc-total-display" class="text-base font-semibold text-blue-600">50 000 ₸</span>
+              <button type="button" id="copy-total-btn" onclick="copyTopupTotal()"
+                      class="text-[11px] font-medium text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100">
+                Копия
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="space-y-2 pt-1">
+        <!-- Важное предупреждение про ручной ввод суммы в Kaspi -->
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
+          Перейдите по ссылке в Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную (по ссылке сумма не подставляется автоматически).
+        </div>
+
+        <div class="space-y-2 pt-0.5">
           <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
              onclick="openKaspiPay(event)"
              class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
-            <span>1. Перейти к оплате в Kaspi Pay</span>
-            <span>↗</span>
+            <span>Перейти в Kaspi для оплаты</span>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
 
           <button type="button" id="confirm-paid-btn" onclick="confirmTopupPaid()"
                   class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 transition font-medium text-xs text-white">
-            2. Я оплатил(а) — уведомить о зачислении
+            Я оплатил(а) — уведомить о зачислении
           </button>
         </div>
 
@@ -775,9 +800,13 @@
       document.getElementById('adcode-modal').classList.toggle('hidden', !open);
     }
 
-    function openTopupModal(presetAmount) {
-      if (presetAmount) {
-        document.getElementById('topup-amount-input').value = presetAmount;
+    // Калькулятор подписки + пополнения баланса
+    function openTopupModal(subPreset, balPreset) {
+      if (typeof subPreset === 'number') {
+        document.getElementById('topup-sub-select').value = String(subPreset);
+      }
+      if (typeof balPreset === 'number') {
+        document.getElementById('topup-amount-input').value = balPreset;
       }
       updateTopupCalc();
       document.getElementById('topup-feedback').classList.add('hidden');
@@ -790,20 +819,43 @@
       document.getElementById('topup-amount-input').value = val;
       updateTopupCalc();
     }
+    function getTopupTotals() {
+      const subCost = Math.max(0, Number(document.getElementById('topup-sub-select').value) || 0);
+      const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
+      return { subCost, balAmount, total: subCost + balAmount };
+    }
     function updateTopupCalc() {
-      const amount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
-      document.getElementById('topup-tokens-preview').innerText = `${amount.toLocaleString('ru-RU')} токенов`;
+      const { subCost, balAmount, total } = getTopupTotals();
+      document.getElementById('calc-sub-display').innerText = `${subCost.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('calc-bal-display').innerText = `${balAmount.toLocaleString('ru-RU')} токенов`;
+      document.getElementById('calc-total-display').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('calc-manual-hint').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+    }
+    function copyTopupTotal() {
+      const { total } = getTopupTotals();
+      const btn = document.getElementById('copy-total-btn');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(String(total)).catch(() => {});
+      }
+      btn.innerText = 'Готово ✓';
+      setTimeout(() => { btn.innerText = 'Копия'; }, 1500);
     }
     function openKaspiPay(e) {
+      const { total } = getTopupTotals();
+      if (total <= 0) {
+        e.preventDefault();
+        alert('Выберите подписку или укажите сумму пополнения баланса.');
+        return;
+      }
       if (tg && tg.openLink) {
         e.preventDefault();
         tg.openLink(PAYMENT_URL);
       }
     }
     async function confirmTopupPaid() {
-      const amount = Number(document.getElementById('topup-amount-input').value) || 0;
-      if (amount < 5000) {
-        alert('Минимальная сумма пополнения — 5 000 ₸.');
+      const { subCost, balAmount, total } = getTopupTotals();
+      if (total < 5000) {
+        alert('Минимальная сумма оплаты — 5 000 ₸.');
         return;
       }
       const btn = document.getElementById('confirm-paid-btn');
@@ -811,11 +863,16 @@
       btn.disabled = true;
       btn.innerText = 'Отправляем уведомление...';
 
+      const breakdown = subCost > 0
+        ? `Подписка ${subCost.toLocaleString('ru-RU')} ₸ + Баланс ${balAmount.toLocaleString('ru-RU')} ток.`
+        : `Пополнение баланса ${balAmount.toLocaleString('ru-RU')} ток.`;
+
       const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       const uid = user ? user.id : 'guest';
       const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
       localTopups.unshift({
-        amount: amount,
+        amount: total,
+        breakdown: breakdown,
         date: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
         status: 'Ожидает подтверждения'
       });
@@ -829,16 +886,18 @@
             body: JSON.stringify({
               action: 'topup_request',
               initData: initData,
-              amount: amount
+              amount: total,
+              subscription_amount: subCost,
+              balance_amount: balAmount
             })
           });
         }
       } catch (e) {}
 
       fb.classList.remove('hidden');
-      fb.innerText = `Заявка на зачисление ${amount.toLocaleString('ru-RU')} токенов отправлена. После проверки платежа баланс обновится автоматически.`;
+      fb.innerText = `Заявка на сумму ${total.toLocaleString('ru-RU')} ₸ (${breakdown}) отправлена. После проверки платежа статус обновится.`;
       btn.disabled = false;
-      btn.innerText = '2. Я оплатил(а) — уведомить о зачислении';
+      btn.innerText = 'Я оплатил(а) — уведомить о зачислении';
     }
 
     function renderTopupHistory(list) {
@@ -849,11 +908,11 @@
       }
       container.innerHTML = list.map(item => `
         <div class="py-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-medium text-slate-800">Пополнение Kaspi Pay</div>
+          <div class="min-w-0">
+            <div class="font-medium text-slate-800 truncate">${escapeHtml(item.breakdown || 'Оплата Kaspi')}</div>
             <div class="text-[11px] text-slate-400">${escapeHtml(item.date)} • ${escapeHtml(item.status)}</div>
           </div>
-          <span class="font-semibold text-blue-600">+${Number(item.amount).toLocaleString('ru-RU')} ток.</span>
+          <span class="font-semibold text-blue-600 shrink-0">${Number(item.amount).toLocaleString('ru-RU')} ₸</span>
         </div>
       `).join('');
     }
@@ -922,10 +981,8 @@
       }
     }
 
-    // Исправленная маска казахстанского номера (+7 уже зафиксировано слева, вводятся 10 цифр: 777 123-45-67)
     function handleWaPhoneMask(input) {
       let digits = input.value.replace(/\D/g, '');
-      // Если пользователь вставил 11-значный номер с 8 или 7 в начале — отрезаем только 11-ю лишнюю цифру
       if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
         digits = digits.slice(1);
       }
@@ -956,7 +1013,6 @@
         return;
       }
 
-      // Ссылка генерируется строго без знака "+": https://wa.me/77771234567
       const fullPhone = '7' + raw;
       generatedWaUrl = text
         ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
