@@ -3,104 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TAPS — Traffic Automation Platform</title>
+  <title>TAPS — Платформа автоматизации трафика</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="container">
-    <!-- Шапка профиля -->
-    <header class="header">
-      <div>
-        <div class="brand-tag">TAPS // CABINET</div>
-        <h1 id="user-name" class="user-name">Подключение к Telegram...</h1>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-blue-600 selection:text-white pb-24">
+
+  <!-- ЭКРАН 1: ОНБОРДИНГ И РЕГИСТРАЦИЯ ЧЕРЕЗ TELEGRAM ID -->
+  <div id="screen-onboarding" class="max-w-md mx-auto px-4 pt-6">
+    <!-- Верхняя шапка -->
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-base shadow-sm">T</div>
+        <div>
+          <div class="font-bold tracking-tight text-base text-slate-900 leading-none">TAPS</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">by The Ali Agency</div>
+        </div>
       </div>
-      <div id="user-tag" class="user-badge">ID: ---</div>
-    </header>
+      <span class="text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+        ● Работает без банов
+      </span>
+    </div>
 
-    <!-- Карточка баланса -->
-    <section class="card balance-card">
-      <div class="label-muted">Доступный рекламный баланс</div>
-      <div id="user-balance" class="balance-value">0 ₸</div>
-      <a id="topup-btn"
-         href="https://wa.me/77783908519?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BF%D0%BE%D0%BF%D0%BE%D0%BB%D0%BD%D0%B8%D1%82%D1%8C%20%D0%B1%D0%B0%D0%BB%D0%B0%D0%BD%D1%81%20%D0%B2%20TAPS"
-         target="_blank"
-         class="btn-primary">
-        + Пополнить баланс
-      </a>
-      <p class="hint">
-        Kaspi Pay / Kaspi Red или счёт для ИП/ТОО с закрывающими документами (АВР, ЭСФ).
+    <!-- Главный оффер -->
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 mb-4">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 leading-snug mb-2.5">
+        Таргет в Instagram на ваш Kaspi — <span class="text-blue-600">в 1 клик со смартфона</span>
+      </h1>
+      <p class="text-sm text-slate-500 leading-relaxed mb-5">
+        Без привязки Facebook, валютных карт и таргетолога за 200 000 ₸. Вставьте партнерский код из Reels, выберите город и запустите покупателей за 2 минуты.
       </p>
-    </section>
 
-    <!-- Форма запуска рекламы -->
-    <section class="card">
-      <h2 class="card-title">Запустить рекламу в 1 клик</h2>
-      <p class="label-muted subtitle">Без привязки Facebook и банов — через партнерский код Reels</p>
-
-      <form id="launch-form">
-        <div class="form-group">
-          <label class="form-label" for="f-adcode">Партнерский код Instagram (adcode-...)</label>
-          <input type="text" id="f-adcode" required placeholder="Например: adcode-849201...">
+      <!-- Блок быстрой регистрации по Telegram ID -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Авторизация в 1 тап</span>
+          <span id="ob-tg-badge" class="text-xs font-mono font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">TG ID: ...</span>
         </div>
+        <p id="ob-user-preview" class="text-xs text-slate-600 mb-3.5 leading-relaxed">
+          Кабинет создаётся автоматически и привязывается к вашему Telegram ID без логинов и паролей.
+        </p>
+        <button id="btn-enter-cabinet"
+                class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition font-semibold text-sm text-white shadow-md shadow-blue-600/20">
+          Войти в кабинет через Telegram →
+        </button>
+      </div>
+    </div>
 
-        <div class="form-group">
-          <label class="form-label" for="f-link">Ссылка на товар (Kaspi / WhatsApp / Сайт)</label>
-          <input type="url" id="f-link" required placeholder="https://kaspi.kz/shop/p/...">
+    <!-- Две карточки преимуществ -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div class="text-blue-600 font-bold text-sm mb-1">Без Facebook</div>
+        <div class="text-xs text-slate-500 leading-snug">Запуск через официальный код adcode без передачи паролей</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+        <div class="text-emerald-600 font-bold text-sm mb-1">Kaspi Pay / Red</div>
+        <div class="text-xs text-slate-500 leading-snug">Оплата в тенге, рассрочка и закрывающие АВР / ЭСФ</div>
+      </div>
+    </div>
+
+    <!-- Витрина возможностей и допуслуг -->
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Возможности платформы</div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex justify-between items-center">
+        <div>
+          <div class="text-sm font-semibold text-slate-900">Автозапуск рекламы</div>
+          <div class="text-xs text-slate-500">От 15 000 ₸/мес по клубной подписке</div>
         </div>
+        <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Трафик</span>
+      </div>
 
-        <div class="grid-2 form-group">
-          <div>
-            <label class="form-label" for="f-gender">Пол аудитории</label>
-            <select id="f-gender">
-              <option value="Все">Все (М и Ж)</option>
-              <option value="Женщины">Только женщины</option>
-              <option value="Мужчины">Только мужчины</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" for="f-age">Возраст</label>
-            <select id="f-age">
-              <option value="21-55">21–55 лет</option>
-              <option value="18-35">18–35 лет</option>
-              <option value="25-45">25–45 лет</option>
-              <option value="35-65">35–65 лет</option>
-            </select>
-          </div>
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex justify-between items-center">
+        <div>
+          <div class="text-sm font-semibold text-slate-900">Статичные карточки 5000 px</div>
+          <div class="text-xs text-slate-500">Акция 1+1: 10 слайдов за 9 990 ₸</div>
         </div>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Дизайн</span>
+      </div>
 
-        <div class="grid-2 form-group">
-          <div>
-            <label class="form-label" for="f-city">Город / Гео</label>
-            <select id="f-city">
-              <option value="Весь Казахстан">Весь Казахстан</option>
-              <option value="Алматы">Алматы</option>
-              <option value="Астана">Астана</option>
-              <option value="Шымкент">Шымкент</option>
-            </select>
-          </div>
-          <div>
-            <label class="form-label" for="f-budget">Дневной бюджет</label>
-            <select id="f-budget">
-              <option value="3 000 ₸ / день">3 000 ₸ / день</option>
-              <option value="5 000 ₸ / день">5 000 ₸ / день</option>
-              <option value="10 000 ₸ / день">10 000 ₸ / день</option>
-            </select>
-          </div>
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex justify-between items-center">
+        <div>
+          <div class="text-sm font-semibold text-slate-900">Видеокреативы Reels / TikTok</div>
+          <div class="text-xs text-slate-500">Телефон 25 000 ₸ • Камера 35 000 ₸</div>
         </div>
-
-        <button type="submit" id="submit-btn" class="btn-white">Запустить рекламу</button>
-      </form>
-      <div id="launch-status" class="status-box"></div>
-    </section>
-
-    <!-- Активные кампании -->
-    <section class="card">
-      <h2 class="card-title small-title">Активные кампании</h2>
-      <div id="campaigns-list" class="label-muted">Загрузка статистики...</div>
-    </section>
+        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Съемка</span>
+      </div>
+    </div>
   </div>
 
-  <script src="js/app.js"></script>
-</body>
-</html>
+  <!-- ЭКРАН 2 И 3: РАБОЧЕЕ ПРИЛОЖЕНИЕ (ОТКРЫВАЕТСЯ ПОСЛЕ ВХОДА) -->
+  <div id="screen-app" class="hidden max-w-md mx-auto px-4 pt-5">
+    
+    <!-- Верхняя шапка кабинета -->
+    <header class="flex items-center justify-between mb-5">
+      <div>
+        <div class="text-[11px] font-bold tracking-wider text-blue-600 uppercase">TAPS // Кабинет</div>
+        <div id="user-name" class="text-lg font-bold text-slate-900">Загрузка...</div>
+      </div>
+      <div id="user-tag" class="text-xs font-mono font-medium px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 shadow-sm">
+        ID: ---
+      </div>
+    </header>
+
+    <!-- ВКЛАДКА 1: КАБИНЕТ И ЗАПУСК -->
+    <div id="tab-dashboard" class="space-y-4">
+      <!-- Карточка баланса -->
+      <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-xs font-medium text-slate-500">Рекламный баланс</span>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Автосписание
+          </span>
+        </div>
+        <div id="user-balance" class="text-3xl font-extrabold tracking-tight text-slate-900 my-2">0 ₸</div>
+        <a id="topup-btn" href="https://wa.me/77783908519" target="_blank"
+           class="block w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-center text-sm font-semibold text-white shadow-sm transition">
+          + Пополнить баланс
+        </a>
+        <div class="text-[11px] text-slate-400 mt-2.5 text-center">
+          Kaspi Pay / Kaspi Red
