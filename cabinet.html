@@ -16,7 +16,7 @@
   <!-- Боковое выезжающее бургер-меню -->
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
-    <div class="space-y-5">
+    <div class="space-y-4">
       <!-- Профиль пользователя из Telegram -->
       <div class="flex items-center justify-between border-b border-slate-100 pb-4 gap-2.5">
         <div class="flex items-center gap-3 min-w-0">
@@ -34,60 +34,72 @@
         </button>
       </div>
 
-      <!-- Крупные пункты навигации -->
-      <nav class="space-y-1.5">
+      <!-- Навигация (Данные аккаунта подняты наверх + добавлены разделы) -->
+      <nav class="space-y-1">
         <button type="button" id="menu-btn-dashboard" onclick="selectMenu('dashboard')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
           <span>Главная</span>
         </button>
 
+        <button type="button" id="menu-btn-profile" onclick="selectMenu('profile')"
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Данные аккаунта</span>
+        </button>
+
         <button type="button" id="menu-btn-launch" onclick="selectMenu('launch')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           <span>Запуск рекламы</span>
         </button>
 
         <button type="button" id="menu-btn-campaigns" onclick="selectMenu('campaigns')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span>Мои кампании</span>
         </button>
 
+        <button type="button" id="menu-btn-calculator" onclick="selectMenu('calculator')"
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>Калькулятор тарифов</span>
+        </button>
+
         <button type="button" id="menu-btn-creatives" onclick="selectMenu('creatives')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
           <span>Креативы и дизайн</span>
         </button>
 
         <button type="button" id="menu-btn-finance" onclick="selectMenu('finance')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           <span>Подписка и финансы</span>
         </button>
 
         <button type="button" id="menu-btn-billing" onclick="selectMenu('billing')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>Счёт и закрывающие</span>
         </button>
 
-        <button type="button" id="menu-btn-faq" onclick="selectMenu('faq')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>Частые вопросы</span>
+        <button type="button" id="menu-btn-rules" onclick="selectMenu('rules')"
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Правила и оферта</span>
         </button>
 
-        <button type="button" id="menu-btn-profile" onclick="selectMenu('profile')"
-                class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span>Данные аккаунта</span>
+        <button type="button" id="menu-btn-faq" onclick="selectMenu('faq')"
+                class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Частые вопросы</span>
         </button>
       </nav>
     </div>
 
     <!-- Служба заботы и бренд из чека -->
-    <div class="border-t border-slate-100 pt-4 space-y-2.5 mt-6">
+    <div class="border-t border-slate-100 pt-4 space-y-2.5 mt-5">
       <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer"
          class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-medium text-slate-800 flex items-center justify-center gap-2 transition">
         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -149,7 +161,7 @@
         </div>
       </section>
 
-      <!-- Блок 2: Лаконичный статус подписки -->
+      <!-- Блок 2: Статус подписки -->
       <section class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="sub-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
@@ -193,7 +205,6 @@
         </div>
 
         <form id="cab-launch-form" class="space-y-4">
-          <!-- Партнёрский код -->
           <div>
             <div class="flex items-center justify-between gap-2 mb-1">
               <label class="text-xs font-medium text-slate-700">Партнёрский код поста или Reels (adcode)</label>
@@ -205,7 +216,7 @@
                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 outline-none">
           </div>
 
-          <!-- Куда вести клиентов: WhatsApp с исправленной маской +7 или Сайт/Kaspi -->
+          <!-- Куда вести клиентов -->
           <div class="space-y-2.5 pt-1 border-t border-slate-100">
             <label class="block text-xs font-medium text-slate-700">Куда вести клиентов с рекламы?</label>
             <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
@@ -234,7 +245,6 @@
                        class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:border-blue-600 outline-none">
               </div>
 
-              <!-- Готовая ссылка и проверка строго в одну строку -->
               <div class="pt-1 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">Готовая ссылка WhatsApp:</span>
@@ -347,7 +357,47 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 4: КРЕАТИВЫ И ДИЗАЙН -->
+    <!-- ЭКРАН 4: КАЛЬКУЛЯТОР ТАРИФОВ -->
+    <div id="view-calculator" class="hidden space-y-4">
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Калькулятор тарифов TAPS</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Рассчитайте стоимость подписки под количество кампаний и креативов.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-900">Тариф «Старт»</div>
+              <div class="text-[11px] text-slate-500">1 рекламная кампания • 1 креатив</div>
+            </div>
+            <button type="button" onclick="openTopupModal(15000, 35000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">15 000 ₸</button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-900">Тариф «Рост»</div>
+              <div class="text-[11px] text-slate-500">1 рекламная кампания • 2 креатива</div>
+            </div>
+            <button type="button" onclick="openTopupModal(19000, 35000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">19 000 ₸</button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-900">Тариф «Бизнес»</div>
+              <div class="text-[11px] text-slate-500">2 рекламные кампании • до 4 креативов</div>
+            </div>
+            <button type="button" onclick="openTopupModal(38000, 70000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">38 000 ₸</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
+          К любому тарифу пополняется рекламный баланс токенов (минимум <span class="font-semibold text-slate-900">35 000 ₸</span> на 1 кампанию в месяц).
+        </div>
+      </section>
+    </div>
+
+    <!-- ЭКРАН 5: КРЕАТИВЫ И ДИЗАЙН -->
     <div id="view-creatives" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
         <div>
@@ -397,7 +447,7 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 5: ПОДПИСКА И ФИНАНСЫ -->
+    <!-- ЭКРАН 6: ПОДПИСКА И ФИНАНСЫ -->
     <div id="view-finance" class="hidden space-y-4">
       <section class="grid grid-cols-3 gap-2">
         <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs">
@@ -429,12 +479,12 @@
             <span id="fin-sub-status" class="font-medium text-amber-700">Не активна</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Тариф доступа:</span>
-            <span class="font-medium text-slate-900">15 000 ₸ / мес (1 РК)</span>
+            <span class="text-slate-500">Тарифы подписки:</span>
+            <span class="font-medium text-slate-900">15 000 / 19 000 / 38 000 ₸</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Минимальный оборот:</span>
-            <span class="font-medium text-slate-900">от 35 000 токенов / мес</span>
+            <span class="text-slate-500">Мин. пополнение баланса:</span>
+            <span class="font-medium text-slate-900">от 35 000 токенов</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Курс баланса:</span>
@@ -469,7 +519,7 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 6: СЧЁТ И ЗАКРЫВАЮЩИЕ ДОКУМЕНТЫ -->
+    <!-- ЭКРАН 7: СЧЁТ И ЗАКРЫВАЮЩИЕ ДОКУМЕНТЫ -->
     <div id="view-billing" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
         <div>
@@ -521,7 +571,32 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 7: ЧАСТЫЕ ВОПРОСЫ (FAQ) -->
+    <!-- ЭКРАН 8: ПРАВИЛА И ОФЕРТА -->
+    <div id="view-rules" class="hidden space-y-4">
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-2">
+        <h2 class="text-base font-semibold text-slate-900">Правила и документы платформы</h2>
+        <div class="divide-y divide-slate-100 text-xs">
+          <button type="button" onclick="openCabDoc('offer')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
+            <span>Договор публичной оферты</span>
+            <span class="text-slate-400">→</span>
+          </button>
+          <button type="button" onclick="openCabDoc('privacy')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
+            <span>Политика конфиденциальности</span>
+            <span class="text-slate-400">→</span>
+          </button>
+          <button type="button" onclick="openCabDoc('pd')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
+            <span>Политика обработки персональных данных</span>
+            <span class="text-slate-400">→</span>
+          </button>
+          <button type="button" onclick="openCabDoc('tokens')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
+            <span>Правила использования токенов и невозврата</span>
+            <span class="text-slate-400">→</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ЭКРАН 9: ЧАСТЫЕ ВОПРОСЫ (FAQ) -->
     <div id="view-faq" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
         <h2 class="text-base font-semibold text-slate-900">Частые вопросы</h2>
@@ -536,7 +611,7 @@
           </div>
           <div class="py-3 space-y-1">
             <div class="font-semibold text-slate-900">Как работают токены TAPS?</div>
-            <p class="text-slate-500 leading-relaxed">1 токен TAPS = 1 ₸. Минимальный дневной лимит открутки — от 5 000 токенов/день, минимальный оборот подписки — от 35 000 токенов в месяц.</p>
+            <p class="text-slate-500 leading-relaxed">1 токен TAPS = 1 ₸. Минимальный дневной лимит открутки — от 5 000 токенов/день, минимальное пополнение рекламного баланса — от 35 000 токенов.</p>
           </div>
           <div class="py-3 space-y-1">
             <div class="font-semibold text-slate-900">Какие ниши допускаются к запуску?</div>
@@ -546,7 +621,7 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 8: ДАННЫЕ АККАУНТА И ДОКУМЕНТЫ -->
+    <!-- ЭКРАН 10: ДАННЫЕ АККАУНТА -->
     <div id="view-profile" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
         <div class="flex items-center gap-3.5 pb-3 border-b border-slate-100">
@@ -582,56 +657,34 @@
           </div>
         </div>
       </section>
-
-      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-2">
-        <h3 class="text-sm font-semibold text-slate-900">Документы и правила платформы</h3>
-        <div class="divide-y divide-slate-100 text-xs">
-          <button type="button" onclick="openCabDoc('offer')" class="w-full py-3 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
-            <span>Договор публичной оферты</span>
-            <span class="text-slate-400">→</span>
-          </button>
-          <button type="button" onclick="openCabDoc('privacy')" class="w-full py-3 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
-            <span>Политика конфиденциальности</span>
-            <span class="text-slate-400">→</span>
-          </button>
-          <button type="button" onclick="openCabDoc('pd')" class="w-full py-3 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
-            <span>Политика обработки персональных данных</span>
-            <span class="text-slate-400">→</span>
-          </button>
-          <button type="button" onclick="openCabDoc('tokens')" class="w-full py-3 flex items-center justify-between text-left font-normal text-slate-700 hover:text-blue-600">
-            <span>Правила использования токенов и невозврата</span>
-            <span class="text-slate-400">→</span>
-          </button>
-        </div>
-      </section>
     </div>
 
   </main>
 
-  <!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ПОПОЛНЕНИЯ + KASPI PAY -->
+  <!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ТАРИФОВ И БАЛАНСА + ОТПРАВКА ЧЕКА -->
   <div id="topup-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-sm font-semibold text-slate-900">Расчёт и оплата через Kaspi</h3>
         <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3">
-        <!-- 1. Выбор подписки -->
+        <!-- 1. Выбор из 3 наших тарифов подписки -->
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">1. Выберите подписку (доступ к платформе)</label>
+          <label class="block text-xs font-medium text-slate-700 mb-1">1. Выберите тариф подписки</label>
           <select id="topup-sub-select" onchange="updateTopupCalc()"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 outline-none focus:bg-white focus:border-blue-600">
-            <option value="0">Без подписки (только пополнение баланса) — 0 ₸</option>
-            <option value="15000" selected>Базовая подписка (1 РК) — 15 000 ₸</option>
-            <option value="30000">Подписка на 2 РК — 30 000 ₸</option>
-            <option value="45000">Подписка на 3 РК — 45 000 ₸</option>
+            <option value="0" data-label="Без подписки">Без подписки (только пополнение баланса) — 0 ₸</option>
+            <option value="15000" data-label="Тариф «Старт» (1 РК, 1 креатив)" selected>Тариф «Старт» (1 РК, 1 креатив) — 15 000 ₸</option>
+            <option value="19000" data-label="Тариф «Рост» (1 РК, 2 креатива)">Тариф «Рост» (1 РК, 2 креатива) — 19 000 ₸</option>
+            <option value="38000" data-label="Тариф «Бизнес» (2 РК, до 4 креативов)">Тариф «Бизнес» (2 РК, до 4 креативов) — 38 000 ₸</option>
           </select>
         </div>
 
-        <!-- 2. Сумма пополнения баланса токенов -->
+        <!-- 2. Сумма пополнения рекламного баланса (минимум 35 000 ₸) -->
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">2. Сумма пополнения рекламного баланса (₸)</label>
+          <label class="block text-xs font-medium text-slate-700 mb-1">2. Пополнение рекламного баланса (минимум 35 000 ₸)</label>
           <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1000" value="35000"
                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-blue-600">
           <div class="flex gap-1.5 mt-2">
@@ -642,10 +695,10 @@
           </div>
         </div>
 
-        <!-- Итоговая сводка и сумма для ручного ввода -->
+        <!-- Итоговый расчёт -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs space-y-1.5">
           <div class="flex justify-between">
-            <span class="text-slate-500">Подписка:</span>
+            <span class="text-slate-500">Тариф подписки:</span>
             <span id="calc-sub-display" class="font-medium text-slate-800">15 000 ₸</span>
           </div>
           <div class="flex justify-between">
@@ -653,7 +706,7 @@
             <span id="calc-bal-display" class="font-medium text-slate-800">35 000 токенов</span>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
-            <span class="font-semibold text-slate-900">Итого к оплате в Kaspi:</span>
+            <span class="font-semibold text-slate-900">Итого к оплате:</span>
             <div class="flex items-center gap-2">
               <span id="calc-total-display" class="text-base font-semibold text-blue-600">50 000 ₸</span>
               <button type="button" id="copy-total-btn" onclick="copyTopupTotal()"
@@ -664,22 +717,27 @@
           </div>
         </div>
 
-        <!-- Важное предупреждение про ручной ввод суммы в Kaspi -->
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
           Перейдите по ссылке в Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную (по ссылке сумма не подставляется автоматически).
         </div>
 
+        <!-- Кнопки оплаты и отправки чека в Telegram / WhatsApp -->
         <div class="space-y-2 pt-0.5">
           <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
              onclick="openKaspiPay(event)"
              class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
-            <span>Перейти в Kaspi для оплаты</span>
+            <span>1. Перейти в Kaspi для оплаты</span>
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
 
-          <button type="button" id="confirm-paid-btn" onclick="confirmTopupPaid()"
-                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 transition font-medium text-xs text-white">
-            Я оплатил(а) — уведомить о зачислении
+          <button type="button" onclick="sendReceipt('tg')"
+                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 transition font-medium text-xs text-white flex items-center justify-center gap-1.5">
+            <span>2. Я оплатил(а) — отправить чек в Telegram</span>
+          </button>
+
+          <button type="button" onclick="sendReceipt('wa')"
+                  class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition font-medium text-xs text-slate-700 flex items-center justify-center gap-1.5">
+            <span>Отправить чек в WhatsApp</span>
           </button>
         </div>
 
@@ -776,7 +834,7 @@
       },
       tokens: {
         title: 'Правила использования токенов и невозврата',
-        body: '<p>1 токен TAPS = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальный оборот подписки — 35 000 токенов/мес. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>'
+        body: '<p>1 токен TAPS = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальное пополнение рекламного баланса — 35 000 токенов. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>'
       }
     };
 
@@ -800,7 +858,7 @@
       document.getElementById('adcode-modal').classList.toggle('hidden', !open);
     }
 
-    // Калькулятор подписки + пополнения баланса
+    // Калькулятор тарифов + пополнения баланса (минимум 35 000 ₸)
     function openTopupModal(subPreset, balPreset) {
       if (typeof subPreset === 'number') {
         document.getElementById('topup-sub-select').value = String(subPreset);
@@ -820,9 +878,11 @@
       updateTopupCalc();
     }
     function getTopupTotals() {
-      const subCost = Math.max(0, Number(document.getElementById('topup-sub-select').value) || 0);
+      const subSelect = document.getElementById('topup-sub-select');
+      const subCost = Math.max(0, Number(subSelect.value) || 0);
+      const subLabel = subSelect.options[subSelect.selectedIndex].getAttribute('data-label') || 'Подписка';
       const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
-      return { subCost, balAmount, total: subCost + balAmount };
+      return { subCost, subLabel, balAmount, total: subCost + balAmount };
     }
     function updateTopupCalc() {
       const { subCost, balAmount, total } = getTopupTotals();
@@ -840,11 +900,21 @@
       btn.innerText = 'Готово ✓';
       setTimeout(() => { btn.innerText = 'Копия'; }, 1500);
     }
-    function openKaspiPay(e) {
-      const { total } = getTopupTotals();
+    function validateTopupAmounts() {
+      const { subCost, balAmount, total } = getTopupTotals();
+      if (balAmount > 0 && balAmount < 35000) {
+        alert('Минимальная сумма пополнения рекламного баланса составляет 35 000 ₸.');
+        return false;
+      }
       if (total <= 0) {
+        alert('Выберите тариф подписки или укажите сумму пополнения баланса от 35 000 ₸.');
+        return false;
+      }
+      return true;
+    }
+    function openKaspiPay(e) {
+      if (!validateTopupAmounts()) {
         e.preventDefault();
-        alert('Выберите подписку или укажите сумму пополнения баланса.');
         return;
       }
       if (tg && tg.openLink) {
@@ -852,52 +922,63 @@
         tg.openLink(PAYMENT_URL);
       }
     }
-    async function confirmTopupPaid() {
-      const { subCost, balAmount, total } = getTopupTotals();
-      if (total < 5000) {
-        alert('Минимальная сумма оплаты — 5 000 ₸.');
-        return;
-      }
-      const btn = document.getElementById('confirm-paid-btn');
-      const fb = document.getElementById('topup-feedback');
-      btn.disabled = true;
-      btn.innerText = 'Отправляем уведомление...';
+
+    // Отправка чека в Telegram или WhatsApp + фиксация заявки
+    async function sendReceipt(channel) {
+      if (!validateTopupAmounts()) return;
+      const { subCost, subLabel, balAmount, total } = getTopupTotals();
 
       const breakdown = subCost > 0
-        ? `Подписка ${subCost.toLocaleString('ru-RU')} ₸ + Баланс ${balAmount.toLocaleString('ru-RU')} ток.`
+        ? `${subLabel} (${subCost.toLocaleString('ru-RU')} ₸) + Баланс ${balAmount.toLocaleString('ru-RU')} ток.`
         : `Пополнение баланса ${balAmount.toLocaleString('ru-RU')} ток.`;
 
       const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      const uid = user ? user.id : 'guest';
+      const uid = user ? user.id : 'не указан';
+      const userName = user ? (user.first_name || 'Клиент') : 'Клиент';
+
       const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
       localTopups.unshift({
         amount: total,
         breakdown: breakdown,
         date: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-        status: 'Ожидает подтверждения'
+        status: 'Ожидает проверки чека'
       });
       localStorage.setItem('taps_topups_' + uid, JSON.stringify(localTopups));
       renderTopupHistory(localTopups);
 
-      try {
-        if (initData) {
-          await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'topup_request',
-              initData: initData,
-              amount: total,
-              subscription_amount: subCost,
-              balance_amount: balAmount
-            })
-          });
-        }
-      } catch (e) {}
+      if (initData) {
+        fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'topup_request',
+            initData: initData,
+            amount: total,
+            subscription_amount: subCost,
+            balance_amount: balAmount
+          })
+        }).catch(() => {});
+      }
 
+      const textMsg = encodeURIComponent(
+        `Здравствуйте! Оплатил(а) через Kaspi Pay (TAPS by The Ali Agency), прикрепляю чек для подтверждения:\n` +
+        `• Клиент: ${userName} (ID: ${uid})\n` +
+        `• Состав: ${breakdown}\n` +
+        `• Итого оплачено: ${total.toLocaleString('ru-RU')} ₸`
+      );
+
+      const targetUrl = channel === 'wa'
+        ? `https://wa.me/77783908519?text=${textMsg}`
+        : `https://t.me/gymconnect_kz?text=${textMsg}`;
+
+      const fb = document.getElementById('topup-feedback');
       fb.classList.remove('hidden');
-      fb.innerText = `Заявка на сумму ${total.toLocaleString('ru-RU')} ₸ (${breakdown}) отправлена. После проверки платежа статус обновится.`;
-      btn.disabled = false;
-      btn.innerText = 'Я оплатил(а) — уведомить о зачислении';
+      fb.innerText = 'Заявка зафиксирована! Прикрепите файл или скриншот чека Kaspi в открывшемся чате.';
+
+      if (tg && tg.openLink) {
+        tg.openLink(targetUrl);
+      } else {
+        window.open(targetUrl, '_blank');
+      }
     }
 
     function renderTopupHistory(list) {
@@ -931,15 +1012,15 @@
 
     function selectMenu(view) {
       currentView = view;
-      ['dashboard', 'launch', 'campaigns', 'creatives', 'finance', 'billing', 'faq', 'profile'].forEach(v => {
+      ['dashboard', 'profile', 'launch', 'campaigns', 'calculator', 'creatives', 'finance', 'billing', 'rules', 'faq'].forEach(v => {
         const viewEl = document.getElementById('view-' + v);
         const btnEl = document.getElementById('menu-btn-' + v);
         if (v === view) {
           if (viewEl) viewEl.classList.remove('hidden');
-          if (btnEl) btnEl.className = 'w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 text-left transition';
+          if (btnEl) btnEl.className = 'w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 text-left transition';
         } else {
           if (viewEl) viewEl.classList.add('hidden');
-          if (btnEl) btnEl.className = 'w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition';
+          if (btnEl) btnEl.className = 'w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 text-left transition';
         }
       });
 
