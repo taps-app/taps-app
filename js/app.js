@@ -4,7 +4,6 @@ const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDAtQtTFYHq8--wn9
 const tg = window.Telegram && window.Telegram.WebApp;
 let currentInitData = '';
 
-// Состояние калькулятора (1 РК = 15 000 тг, каждый доп. креатив = +4 000 тг)
 const calcState = {
   camp: 1,
   creo: 1
@@ -22,7 +21,6 @@ function declOfNum(n, titles) {
   return titles[(n % 10 === 1 && n % 100 !== 11) ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
 }
 
-// Глобальная функция для кнопок + / - калькулятора (работает и на ПК, и на смартфоне)
 window.tapsStep = function(field, delta) {
   if (field === 'camp') {
     calcState.camp = Math.min(20, Math.max(1, calcState.camp + delta));
@@ -68,7 +66,6 @@ function updateCalculator() {
   }
 }
 
-// Аккордеон Вопросы-Ответы
 window.toggleFaq = function(btn) {
   const card = btn.parentElement;
   const answer = card.querySelector('.faq-answer');
@@ -88,7 +85,6 @@ window.toggleFaq = function(btn) {
   }
 };
 
-// Юридические документы (Оферта, Политики, Правила токенов и невозврата)
 const LEGAL_DOCS = {
   offer: {
     title: 'Договор публичной оферты',
@@ -135,85 +131,42 @@ window.closeLegalModal = function() {
   document.getElementById('legal-modal').classList.add('hidden');
 };
 
-// Переход на страницу регистрации с галочками (для новых пользователей)
 function goToRegister() {
   window.location.href = 'register.html';
 }
 
-// Переход на отдельную страницу рабочего кабинета (для зарегистрированных пользователей)
 function openCabinetView() {
   window.location.href = 'cabinet.html';
 }
 
-function showOnboarding() {
-  document.getElementById('screen-app').classList.add('hidden');
-  document.getElementById('screen-onboarding').classList.remove('hidden');
-  window.scrollTo(0, 0);
-}
-
-function switchTab(tab) {
-  const dashEl = document.getElementById('tab-dashboard');
-  const servEl = document.getElementById('tab-services');
-  const navDash = document.getElementById('nav-dashboard');
-  const navServ = document.getElementById('nav-services');
-
-  if (tab === 'dashboard') {
-    dashEl.classList.remove('hidden');
-    servEl.classList.add('hidden');
-    navDash.className = 'py-2 px-1 rounded-xl text-[11px] font-semibold text-blue-600 bg-blue-50 transition';
-    navServ.className = 'py-2 px-1 rounded-xl text-[11px] font-medium text-slate-500 hover:text-slate-900 transition';
-  } else {
-    dashEl.classList.add('hidden');
-    servEl.classList.remove('hidden');
-    navServ.className = 'py-2 px-1 rounded-xl text-[11px] font-semibold text-blue-600 bg-blue-50 transition';
-    navDash.className = 'py-2 px-1 rounded-xl text-[11px] font-medium text-slate-500 hover:text-slate-900 transition';
-  }
-  window.scrollTo(0, 0);
-}
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[m]);
+function setButtonAsLogin(obBtn) {
+  if (!obBtn) return;
+  const span = obBtn.querySelector('span');
+  if (span) span.innerText = 'Войти через Telegram';
+  obBtn.removeEventListener('click', goToRegister);
+  obBtn.addEventListener('click', openCabinetView);
 }
 
 async function initCabinet() {
   const obBtn = document.getElementById('btn-enter-cabinet');
-  const navDash = document.getElementById('nav-dashboard');
-  const navServ = document.getElementById('nav-services');
-  const navOnb = document.getElementById('nav-onboarding');
+  const obBadge = document.getElementById('ob-tg-badge');
 
-  // По умолчанию ведём на страницу регистрации с галочками
+  // По умолчанию ведём на первичную регистрацию
   if (obBtn) obBtn.addEventListener('click', goToRegister);
-  if (navDash) navDash.addEventListener('click', () => switchTab('dashboard'));
-  if (navServ) navServ.addEventListener('click', () => switchTab('services'));
-  if (navOnb) navOnb.addEventListener('click', showOnboarding);
+
+  // Если на этом устройстве уже проходили регистрацию — сразу ставим "Войти через Telegram"
+  if (localStorage.getItem('taps_registered') === '1') {
+    setButtonAsLogin(obBtn);
+  }
 
   updateCalculator();
 
-  const nameEl = document.getElementById('user-name');
-  const tagEl = document.getElementById('user-tag');
-  const balanceEl = document.getElementById('user-balance');
-  const listEl = document.getElementById('campaigns-list');
-  const topupBtn = document.getElementById('topup-btn');
-  const obBadge = document.getElementById('ob-tg-badge');
-
-  // Если открыто в демо-режиме вне Telegram с ?cabinet=1 — переходим в кабинет
-  if (!currentInitData) {
-    if (nameEl) nameEl.innerText = 'Гость (Демо-режим)';
-    if (listEl) listEl.innerText = 'Откройте приложение через кнопку в Telegram-боте для автоматической привязки Telegram ID.';
-    if (window.location.search.includes('cabinet=1')) {
-      openCabinetView();
-    }
-    return;
+  const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user && obBadge) {
+    obBadge.innerText = `ID: ${user.id}`;
   }
 
-  const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (user) {
-    if (obBadge) obBadge.innerText = `ID: ${user.id}`;
-    if (nameEl) nameEl.innerText = user.first_name || 'Клиент';
-    if (tagEl) tagEl.innerText = `TG: ${user.id}`;
-  }
+  if (!currentInitData) return;
 
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -222,82 +175,13 @@ async function initCabinet() {
     });
     const data = await res.json();
 
-    if (data.status === 'ok') {
-      if (nameEl) nameEl.innerText = data.user.first_name || 'Клиент';
-      if (tagEl) tagEl.innerText = data.tag;
-      if (balanceEl) balanceEl.innerText = Number(data.balance).toLocaleString('ru-RU') + ' токенов';
-
-      const waText = encodeURIComponent(`Здравствуйте! Хочу пополнить баланс TAPS (от 5 000 ₸). Мой ID: ${data.tag}`);
-      if (topupBtn) topupBtn.href = `https://wa.me/77783908519?text=${waText}`;
-
-      // Если пользователь уже прошёл регистрацию и принял оферту — меняем кнопку на переход в cabinet.html
-      if (data.accepted_terms) {
-        if (obBtn) {
-          obBtn.querySelector('span').innerText = 'Войти в личный кабинет';
-          obBtn.removeEventListener('click', goToRegister);
-          obBtn.addEventListener('click', openCabinetView);
-        }
-        if (window.location.search.includes('cabinet=1')) {
-          openCabinetView();
-        }
-      }
-
-      if (listEl) {
-        if (!data.campaigns || data.campaigns.length === 0) {
-          listEl.innerText = 'У вас пока нет активных кампаний. Запустите первую выше!';
-        } else {
-          listEl.innerHTML = data.campaigns.map(c => `
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 mb-2">
-              <div class="font-semibold text-slate-900">${escapeHtml(c.name)}</div>
-              <div class="flex justify-between text-[11px] text-slate-500 mt-1">
-                <span>Клики: <b class="text-slate-900">${c.clicks}</b></span>
-                <span>Расход: <b class="text-blue-600">${c.spend_kzt} ток.</b></span>
-              </div>
-            </div>
-          `).join('');
-        }
-      }
+    if (data.status === 'ok' && (data.accepted_terms || (data.tag && data.tag !== 'NEW'))) {
+      localStorage.setItem('taps_registered', '1');
+      setButtonAsLogin(obBtn);
     }
   } catch (e) {
-    if (listEl) listEl.innerText = 'Ошибка соединения с сервером.';
+    console.error(e);
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  initCabinet();
-
-  const launchForm = document.getElementById('launch-form');
-  if (launchForm) {
-    launchForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submit-btn');
-      const statusEl = document.getElementById('launch-status');
-      btn.disabled = true;
-      btn.innerText = 'Передача ИИ-агенту...';
-
-      const payload = {
-        action: 'launch',
-        initData: currentInitData,
-        adcode: document.getElementById('f-adcode').value.trim(),
-        link: document.getElementById('f-link').value.trim(),
-        gender: document.getElementById('f-gender').value,
-        age: document.getElementById('f-age').value,
-        city: document.getElementById('f-city').value,
-        budget: document.getElementById('f-budget').value
-      };
-
-      try {
-        await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
-        statusEl.classList.remove('hidden');
-        statusEl.innerText = 'Заявка передана ИИ-агенту TAPS! Модерация и запуск займут от 24 до 48 часов, уведомление придёт в Telegram.';
-        launchForm.reset();
-      } catch (err) {
-        statusEl.classList.remove('hidden');
-        statusEl.innerText = 'Заявка передана ИИ-агенту TAPS! Мы уведомим вас о запуске в Telegram.';
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Отправить ИИ-агенту на запуск';
-      }
-    });
-  }
-});
+document.addEventListener('DOMContentLoaded', initCabinet);
