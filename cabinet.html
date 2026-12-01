@@ -13,7 +13,7 @@
 </head>
 <body class="bg-[#F8FAFC] text-slate-900 antialiased min-h-screen flex flex-col pb-10">
 
-  <!-- Боковое выезжающее бургер-меню -->
+  <!-- Боковое выезжающее бургер-меню (данные аккаунта сверху) -->
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
     <div class="space-y-4">
@@ -34,7 +34,7 @@
         </button>
       </div>
 
-      <!-- Навигация (Данные аккаунта подняты наверх + добавлены разделы) -->
+      <!-- Навигация (Данные аккаунта на первом месте) -->
       <nav class="space-y-1">
         <button type="button" id="menu-btn-dashboard" onclick="selectMenu('dashboard')"
                 class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 text-left transition">
@@ -98,7 +98,7 @@
       </nav>
     </div>
 
-    <!-- Служба заботы и бренд из чека -->
+    <!-- Служба заботы и бренд -->
     <div class="border-t border-slate-100 pt-4 space-y-2.5 mt-5">
       <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer"
          class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-medium text-slate-800 flex items-center justify-center gap-2 transition">
@@ -138,8 +138,29 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Блок 1: Рекламный баланс -->
-      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+      <!-- Слайдер объявлений и акций на главном экране -->
+      <section class="relative bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-5 text-white shadow-xs overflow-hidden">
+        <div id="slider-track" class="transition-transform duration-300 ease-out flex">
+          <div class="w-full shrink-0 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">Новость недели</span>
+            <h3 class="text-sm font-semibold pt-1">Запуск бесшовных связок Meta Ads</h3>
+            <p class="text-xs text-blue-100 leading-relaxed">Теперь модерация ИИ-агентом проходит в два раза быстрее — за 12–24 часа.</p>
+          </div>
+          <div class="w-full shrink-0 space-y-1">
+            <span class="text-[10px] font-semibold uppercase tracking-wider bg-amber-500/90 px-2 py-0.5 rounded-md">Акция 1+1</span>
+            <h3 class="text-sm font-semibold pt-1">Второй креатив в подарок</h3>
+            <p class="text-xs text-blue-100 leading-relaxed">При заказе видео-продакшна до конца недели получаете статичный баннер бесплатно.</p>
+          </div>
+        </div>
+        <!-- Точки слайдера -->
+        <div class="flex items-center justify-center gap-1.5 mt-3 pt-2 border-t border-white/10">
+          <button type="button" onclick="setSlide(0)" id="slide-dot-0" class="w-2 h-2 rounded-full bg-white transition"></button>
+          <button type="button" onclick="setSlide(1)" id="slide-dot-1" class="w-2 h-2 rounded-full bg-white/40 transition"></button>
+        </div>
+      </section>
+
+      <!-- Блок 1: Рекламный баланс (кнопка креативов вынесена в отдельную плашку ниже) -->
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
         <div>
           <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Рекламный баланс</div>
           <div id="cab-balance" class="text-3xl font-semibold text-slate-900 tracking-tight mt-1">0 токенов</div>
@@ -149,16 +170,27 @@
           </div>
         </div>
 
-        <div class="space-y-2">
-          <button type="button" onclick="openTopupModal()"
-                  class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition font-medium text-xs text-white flex items-center justify-center">
-            Пополнить баланс
-          </button>
-          <button type="button" onclick="selectMenu('creatives')"
-                  class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition font-medium text-xs text-slate-800 flex items-center justify-center">
-            Заказать креативы
-          </button>
+        <button type="button" onclick="openTopupModal()"
+                class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition font-medium text-xs text-white flex items-center justify-center">
+          Пополнить баланс
+        </button>
+      </section>
+
+      <!-- Отдельная плашка: Заказ креативов -->
+      <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 font-bold text-sm">
+            ✦
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-900">Заказать креативы и дизайн</div>
+            <div class="text-[11px] text-slate-400 truncate">Видео Reels, статика под таргет</div>
+          </div>
         </div>
+        <button type="button" onclick="selectMenu('creatives')"
+                class="text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl shrink-0 transition">
+          Заказать
+        </button>
       </section>
 
       <!-- Блок 2: Статус подписки -->
@@ -357,42 +389,59 @@
       </section>
     </div>
 
-    <!-- ЭКРАН 4: КАЛЬКУЛЯТОР ТАРИФОВ -->
+    <!-- ЭКРАН 4: КАЛЬКУЛЯТОР ТАРИФОВ (СОГЛАСНО СКРИНШОТУ) -->
     <div id="view-calculator" class="hidden space-y-4">
       <section class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">Калькулятор тарифов TAPS</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Рассчитайте стоимость подписки под количество кампаний и креативов.</p>
+          <h2 class="text-base font-semibold text-slate-900">Тарифы платформы TAPS</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Выберите подходящий пакет под ваши задачи продвижения.</p>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-900">Тариф «Старт»</div>
-              <div class="text-[11px] text-slate-500">1 рекламная кампания • 1 креатив</div>
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">Базовый // START</span>
+                <div class="text-sm font-semibold text-slate-900 mt-1">1 рекламная кампания</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-slate-900">15 000 ₸</div>
+                <div class="text-[10px] text-slate-400">/ мес</div>
+              </div>
             </div>
-            <button type="button" onclick="openTopupModal(15000, 35000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">15 000 ₸</button>
+            <p class="text-[11px] text-slate-500">1 рекламная кампания на 30 дней • 1 группа объявлений и 1 креатив • Мин. оборот: 35 000 токенов/мес.</p>
+            <button type="button" onclick="openTopupModal(15000, 35000)" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-medium mt-1">Выбрать тариф</button>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-900">Тариф «Рост»</div>
-              <div class="text-[11px] text-slate-500">1 рекламная кампания • 2 креатива</div>
+          <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">Выбор клиентов</span>
+                <div class="text-sm font-semibold text-slate-900 mt-1">Пакет Optimal</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-blue-600">39 000 ₸</div>
+                <div class="text-[10px] text-slate-400 line-through">57 000 ₸ / мес</div>
+              </div>
             </div>
-            <button type="button" onclick="openTopupModal(19000, 35000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">19 000 ₸</button>
+            <p class="text-[11px] text-slate-600">3 рекламные кампании на 30 дней (выгода 18 000 ₸) • До 2 креативов в каждой кампании.</p>
+            <button type="button" onclick="openTopupModal(39000, 105000)" class="w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-medium mt-1">Выбрать Optimal</button>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-900">Тариф «Бизнес»</div>
-              <div class="text-[11px] text-slate-500">2 рекламные кампании • до 4 креативов</div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">Максимум // Scale</span>
+                <div class="text-sm font-semibold text-slate-900 mt-1">Пакет Scale</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-slate-900">69 000 ₸</div>
+                <div class="text-[10px] text-slate-400 line-through">114 000 ₸ / мес</div>
+              </div>
             </div>
-            <button type="button" onclick="openTopupModal(38000, 70000)" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">38 000 ₸</button>
+            <p class="text-[11px] text-slate-500">6 рекламных кампаний на 30 дней (выгода 45 000 ₸) • По 2 креатива внутри каждой компании.</p>
+            <button type="button" onclick="openTopupModal(69000, 210000)" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium mt-1">Выбрать Scale</button>
           </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
-          К любому тарифу пополняется рекламный баланс токенов (минимум <span class="font-semibold text-slate-900">35 000 ₸</span> на 1 кампанию в месяц).
         </div>
       </section>
     </div>
@@ -479,8 +528,8 @@
             <span id="fin-sub-status" class="font-medium text-amber-700">Не активна</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-500">Тарифы подписки:</span>
-            <span class="font-medium text-slate-900">15 000 / 19 000 / 38 000 ₸</span>
+            <span class="text-slate-500">Тарифы:</span>
+            <span class="font-medium text-slate-900">Старт (15k) / Optimal (39k) / Scale (69k)</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Мин. пополнение баланса:</span>
@@ -670,21 +719,21 @@
       </div>
 
       <div class="space-y-3">
-        <!-- 1. Выбор из 3 наших тарифов подписки -->
+        <!-- 1. Выбор тарифов согласно скриншоту -->
         <div>
           <label class="block text-xs font-medium text-slate-700 mb-1">1. Выберите тариф подписки</label>
           <select id="topup-sub-select" onchange="updateTopupCalc()"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 outline-none focus:bg-white focus:border-blue-600">
             <option value="0" data-label="Без подписки">Без подписки (только пополнение баланса) — 0 ₸</option>
-            <option value="15000" data-label="Тариф «Старт» (1 РК, 1 креатив)" selected>Тариф «Старт» (1 РК, 1 креатив) — 15 000 ₸</option>
-            <option value="19000" data-label="Тариф «Рост» (1 РК, 2 креатива)">Тариф «Рост» (1 РК, 2 креатива) — 19 000 ₸</option>
-            <option value="38000" data-label="Тариф «Бизнес» (2 РК, до 4 креативов)">Тариф «Бизнес» (2 РК, до 4 креативов) — 38 000 ₸</option>
+            <option value="15000" data-label="Базовый // START (15 000 ₸/мес)" selected>Базовый // START (1 РК) — 15 000 ₸/мес</option>
+            <option value="39000" data-label="Пакет Optimal (39 000 ₸/мес)">Пакет Optimal (3 РК) — 39 000 ₸/мес</option>
+            <option value="69000" data-label="Пакет Scale (69 000 ₸/мес)">Пакет Scale (6 РК) — 69 000 ₸/мес</option>
           </select>
         </div>
 
         <!-- 2. Сумма пополнения рекламного баланса (минимум 35 000 ₸) -->
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">2. Пополнение рекламного баланса (минимум 35 000 ₸)</label>
+          <label class="block text-xs font-medium text-slate-700 mb-1">2. Рекламный баланс (минимум 35 000 ₸)</label>
           <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1000" value="35000"
                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 outline-none focus:bg-white focus:border-blue-600">
           <div class="flex gap-1.5 mt-2">
@@ -718,27 +767,29 @@
         </div>
 
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
-          Перейдите по ссылке в Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную (по ссылке сумма не подставляется автоматически).
+          Перейдите по ссылке Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
         </div>
 
-        <!-- Кнопки оплаты и отправки чека в Telegram / WhatsApp -->
+        <!-- Кнопка перехода в Kaspi + Две параллельные кнопки отправки чека в одну строку -->
         <div class="space-y-2 pt-0.5">
           <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
              onclick="openKaspiPay(event)"
              class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
-            <span>1. Перейти в Kaspi для оплаты</span>
+            <span>Перейти к оплате в Kaspi</span>
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
 
-          <button type="button" onclick="sendReceipt('tg')"
-                  class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 transition font-medium text-xs text-white flex items-center justify-center gap-1.5">
-            <span>2. Я оплатил(а) — отправить чек в Telegram</span>
-          </button>
-
-          <button type="button" onclick="sendReceipt('wa')"
-                  class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition font-medium text-xs text-slate-700 flex items-center justify-center gap-1.5">
-            <span>Отправить чек в WhatsApp</span>
-          </button>
+          <!-- Две кнопки в одну строку -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="sendReceipt('tg')"
+                    class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 transition font-medium text-xs text-white text-center">
+              Чек в Telegram
+            </button>
+            <button type="button" onclick="sendReceipt('wa')"
+                    class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition font-medium text-xs text-slate-800 text-center">
+              Чек в WhatsApp
+            </button>
+          </div>
         </div>
 
         <div id="topup-feedback" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 leading-relaxed"></div>
@@ -786,6 +837,7 @@
     let destMode = 'wa';
     let generatedWaUrl = '';
     let selectedGeo = new Set(['Весь Казахстан']);
+    let currentSlide = 0;
 
     if (tg) {
       tg.ready();
@@ -794,6 +846,22 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#F8FAFC');
       initData = tg.initData || '';
     }
+
+    // Авто-слайдер на главном экране
+    function setSlide(index) {
+      currentSlide = index;
+      const track = document.getElementById('slider-track');
+      if (track) {
+        track.style.transform = `translateX(-${index * 100}%)`;
+      }
+      document.getElementById('slide-dot-0').className = index === 0 ? 'w-2 h-2 rounded-full bg-white transition' : 'w-2 h-2 rounded-full bg-white/40 transition';
+      document.getElementById('slide-dot-1').className = index === 1 ? 'w-2 h-2 rounded-full bg-white transition' : 'w-2 h-2 rounded-full bg-white/40 transition';
+    }
+
+    setInterval(() => {
+      currentSlide = (currentSlide + 1) % 2;
+      setSlide(currentSlide);
+    }, 5000);
 
     const GEO_GROUPS = [
       { title: 'Вся страна', items: ['Весь Казахстан'] },
@@ -858,7 +926,6 @@
       document.getElementById('adcode-modal').classList.toggle('hidden', !open);
     }
 
-    // Калькулятор тарифов + пополнения баланса (минимум 35 000 ₸)
     function openTopupModal(subPreset, balPreset) {
       if (typeof subPreset === 'number') {
         document.getElementById('topup-sub-select').value = String(subPreset);
@@ -923,8 +990,7 @@
       }
     }
 
-    // Отправка чека в Telegram или WhatsApp + фиксация заявки
-    async function sendReceipt(channel) {
+    function sendReceipt(channel) {
       if (!validateTopupAmounts()) return;
       const { subCost, subLabel, balAmount, total } = getTopupTotals();
 
