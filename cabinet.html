@@ -24,7 +24,6 @@
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-[#0A0A0B]/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200/80 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
     <div class="space-y-4">
-      <!-- Фирменный логотип taps + расшифровка Traffic Automation Platform Systems -->
       <div class="flex items-start justify-between gap-2 pb-1">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
@@ -45,7 +44,6 @@
         </button>
       </div>
 
-      <!-- Профиль пользователя из Telegram -->
       <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#F2F4F7]">
         <div id="drawer-avatar-wrap" class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center font-semibold text-white text-sm shrink-0 overflow-hidden">
           <span id="drawer-avatar-letter">T</span>
@@ -57,7 +55,6 @@
         </div>
       </div>
 
-      <!-- Навигация -->
       <nav class="space-y-1">
         <button type="button" id="menu-btn-dashboard" onclick="selectMenu('dashboard')"
                 class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#1877F2] bg-[#1877F2]/10 text-left transition">
@@ -121,7 +118,6 @@
       </nav>
     </div>
 
-    <!-- Служба заботы и бренд -->
     <div class="border-t border-slate-100 pt-4 space-y-2.5 mt-5">
       <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer"
          class="w-full py-3 px-4 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-xs font-medium text-[#0A0A0B] flex items-center justify-center gap-2 transition">
@@ -133,7 +129,7 @@
     </div>
   </aside>
 
-  <!-- Верхняя панель: слева меню и профиль, справа только переключатель языка RU / KZ -->
+  <!-- Верхняя панель -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/70 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -149,7 +145,6 @@
         </div>
       </div>
 
-      <!-- Единый переключатель языка RU / KZ -->
       <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5 shrink-0">
         <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
                 class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition">
@@ -168,7 +163,7 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Новостной слайдер: обе карточки в фирменном синем градиенте, чётко разделены -->
+      <!-- Новостной слайдер -->
       <section class="overflow-hidden">
         <div id="slider-track" class="flex gap-3 transition-transform duration-300 ease-out">
           <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
@@ -190,7 +185,7 @@
         </div>
       </section>
 
-      <!-- Блок 1: Рекламный баланс + две ключевые кнопки действия -->
+      <!-- Блок 1: Рекламный баланс -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3.5">
         <div>
           <div class="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="bal_title">Рекламный баланс</div>
@@ -213,7 +208,7 @@
         </div>
       </section>
 
-      <!-- Блок 2: Компактная сводка (мини-аналитика кабинета) -->
+      <!-- Блок 2: Компактная сводка -->
       <section class="grid grid-cols-3 gap-2">
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
           <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_active">Активных РК</div>
@@ -545,7 +540,7 @@
         </div>
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
           <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_in">Пополнено</div>
-          <div id="fin-kpi-in" class="text-sm font-semibold text-[#10B981] mt-0.5">0 ток.</div>
+          <div id="fin-kpi-in" class="text-sm font-semibold text-[#10B981] mt-0.5">0 ₸</div>
         </div>
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
           <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_out">Потрачено</div>
@@ -1949,18 +1944,21 @@
         renderGeoOptions();
         updateGeoSummary();
         initAgeSelectors();
-        window.setCabLang(currentLang);
 
         const balEl = document.getElementById('cab-balance');
         const finBalEl = document.getElementById('fin-kpi-bal');
         const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
         const uid = user ? user.id : 'guest';
 
+        // Автоочистка старых тестовых моков (85 000 ₸) из локального хранилища
+        let localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
+        if (Array.isArray(localTopups)) {
+          localTopups = localTopups.filter(item => Number(item.amount) !== 85000);
+          localStorage.setItem('taps_topups_' + uid, JSON.stringify(localTopups));
+        }
+
         const localCampaigns = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
-        const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
-        renderCampaigns(localCampaigns);
-        renderTopupHistory(localTopups);
-        updateDashboardStats(localCampaigns, localTopups);
+        window.setCabLang(currentLang);
 
         if (user) {
           applyTelegramProfile(user);
