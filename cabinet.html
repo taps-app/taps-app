@@ -24,34 +24,25 @@
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-[#0A0A0B]/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200/80 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
     <div class="space-y-4">
-      <!-- Фирменный логотип taps + переключатель языка в боковом меню -->
-      <div class="flex items-center justify-between gap-2 pb-1">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
+      <!-- Фирменный логотип taps + расшифровка Traffic Automation Platform Systems -->
+      <div class="flex items-start justify-between gap-2 pb-1">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
               <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
               <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
               <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
             </svg>
           </div>
-          <span class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps</span>
+          <div class="min-w-0">
+            <div class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps</div>
+            <div class="text-[10px] font-medium text-[#6B7280] leading-tight mt-1">Traffic Automation Platform Systems</div>
+          </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5">
-            <button type="button" id="drawer-lang-ru" onclick="setCabLang('ru')"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition">
-              RU
-            </button>
-            <button type="button" id="drawer-lang-kz" onclick="setCabLang('kz')"
-                    class="px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
-              KZ
-            </button>
-          </div>
-          <button type="button" onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-[#F2F4F7] text-[#6B7280] flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
+        <button type="button" onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-[#F2F4F7] text-[#6B7280] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <!-- Профиль пользователя из Telegram -->
@@ -142,7 +133,7 @@
     </div>
   </aside>
 
-  <!-- Верхняя панель с переключателем языка RU / KZ -->
+  <!-- Верхняя панель: слева меню и профиль, справа только переключатель языка RU / KZ -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/70 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -158,21 +149,15 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5">
-          <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
-                  class="px-2 py-1 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition">
-            RU
-          </button>
-          <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
-                  class="px-2 py-1 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
-            KZ
-          </button>
-        </div>
-
-        <button type="button" id="header-action-btn" onclick="toggleLaunchScreen()"
-                class="text-xs font-medium text-white bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 px-3 py-2 rounded-xl shrink-0 transition shadow-xs">
-          + Запуск
+      <!-- Единый переключатель языка RU / KZ -->
+      <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5 shrink-0">
+        <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
+                class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition">
+          RU
+        </button>
+        <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
+                class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+          KZ
         </button>
       </div>
     </div>
@@ -183,7 +168,7 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Новостной слайдер: две чётко разделённые самостоятельные карточки -->
+      <!-- Новостной слайдер: обе карточки в фирменном синем градиенте, чётко разделены -->
       <section class="overflow-hidden">
         <div id="slider-track" class="flex gap-3 transition-transform duration-300 ease-out">
           <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
@@ -192,10 +177,10 @@
             <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.</p>
           </div>
 
-          <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-br from-[#0A0A0B] to-slate-800 text-white shadow-sm border border-slate-700/60 space-y-1.5">
-            <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-[#1877F2] px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">Быстрый старт</span>
+          <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
+            <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">Быстрый старт</span>
             <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide2_title">Запуск рекламы за 24–48 часов</h3>
-            <p class="text-xs text-slate-300 leading-relaxed" data-i18n="slide2_desc">На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.</p>
+            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide2_desc">На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.</p>
           </div>
         </div>
 
@@ -205,7 +190,7 @@
         </div>
       </section>
 
-      <!-- Блок 1: Рекламный баланс -->
+      <!-- Блок 1: Рекламный баланс + две ключевые кнопки действия -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3.5">
         <div>
           <div class="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="bal_title">Рекламный баланс</div>
@@ -216,10 +201,32 @@
           </div>
         </div>
 
-        <button type="button" onclick="openTopupModal()"
-                class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-medium text-xs text-white flex items-center justify-center shadow-xs" data-i18n="btn_topup">
-          Пополнить баланс
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openTopupModal()"
+                  class="py-3 px-3 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-medium text-xs text-white flex items-center justify-center shadow-xs" data-i18n="btn_topup">
+            Пополнить баланс
+          </button>
+          <button type="button" onclick="selectMenu('launch')"
+                  class="py-3 px-3 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/80 active:scale-[0.99] transition font-semibold text-xs text-[#0A0A0B] flex items-center justify-center" data-i18n="btn_launch_main">
+            + Запустить РК
+          </button>
+        </div>
+      </section>
+
+      <!-- Блок 2: Компактная сводка (мини-аналитика кабинета) -->
+      <section class="grid grid-cols-3 gap-2">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
+          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_active">Активных РК</div>
+          <div id="dash-kpi-active" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
+          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_topup">Пополнено</div>
+          <div id="dash-kpi-topup" class="text-sm font-semibold text-[#10B981] mt-0.5">0 ₸</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
+          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_spend">Потрачено</div>
+          <div id="dash-kpi-spend" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
+        </div>
       </section>
 
       <!-- Отдельная плашка: Заказ креативов -->
@@ -239,7 +246,7 @@
         </button>
       </section>
 
-      <!-- Блок 2: Статус подписки -->
+      <!-- Блок 3: Статус подписки -->
       <section class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="sub-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
@@ -253,7 +260,7 @@
         </button>
       </section>
 
-      <!-- Блок 3: Активные рекламные кампании -->
+      <!-- Блок 4: Активные рекламные кампании -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="active_rk_title">Активные рекламные кампании</h2>
@@ -927,8 +934,6 @@
         nav_faq: `Частые вопросы`,
         care_btn: `Служба заботы`,
         care_hours: `Пн–Пт с 09:00 до 18:00`,
-        hdr_launch: `+ Запуск`,
-        hdr_back: `← Назад`,
         slide1_tag: `Акция до конца декабря`,
         slide1_title: `Годовой клубный статус — в подарок`,
         slide1_desc: `Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.`,
@@ -938,6 +943,10 @@
         bal_title: `Рекламный баланс`,
         bal_sub: `Бюджет рекламного кабинета`,
         btn_topup: `Пополнить баланс`,
+        btn_launch_main: `+ Запустить РК`,
+        dash_stat_active: `Активных РК`,
+        dash_stat_topup: `Пополнено`,
+        dash_stat_spend: `Потрачено`,
         creo_card_title: `Заказать креативы и дизайн`,
         creo_card_sub: `Видео Reels, статика под таргет`,
         creo_card_btn: `Заказать`,
@@ -1103,8 +1112,6 @@
         nav_faq: `Жиі қойылатын сұрақтар`,
         care_btn: `Қолдау қызметі`,
         care_hours: `Дс–Жм 09:00-ден 18:00-ге дейін`,
-        hdr_launch: `+ Қосу`,
-        hdr_back: `← Артқа`,
         slide1_tag: `Желтоқсан соңына дейін акция`,
         slide1_title: `Жылдық клубтық мәртебе — сыйлыққа`,
         slide1_desc: `Осы айда рәсімдегенде Start, Optimal және Scale тарифтерінің барлығына беріледі.`,
@@ -1114,6 +1121,10 @@
         bal_title: `Жарнама балансы`,
         bal_sub: `Жарнама кабинетінің бюджеті`,
         btn_topup: `Балансты толықтыру`,
+        btn_launch_main: `+ Жарнама қосу`,
+        dash_stat_active: `Белсенді ЖК`,
+        dash_stat_topup: `Толықтырылды`,
+        dash_stat_spend: `Жұмсалды`,
         creo_card_title: `Креатив пен дизайнға тапсырыс`,
         creo_card_sub: `Таргетке арналған Reels видео, статика`,
         creo_card_btn: `Тапсырыс беру`,
@@ -1268,25 +1279,21 @@
       }
     };
 
-    function syncLangButtons(ruId, kzId) {
-      const btnRu = document.getElementById(ruId);
-      const btnKz = document.getElementById(kzId);
-      if (!btnRu || !btnKz) return;
-      btnRu.className = currentLang === 'ru'
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-      btnKz.className = currentLang === 'kz'
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-    }
-
     window.setCabLang = function(lang) {
       currentLang = lang === 'kz' ? 'kz' : 'ru';
       localStorage.setItem('taps_lang', currentLang);
       document.documentElement.lang = currentLang === 'kz' ? 'kk' : 'ru';
 
-      syncLangButtons('lang-btn-ru', 'lang-btn-kz');
-      syncLangButtons('drawer-lang-ru', 'drawer-lang-kz');
+      const btnRu = document.getElementById('lang-btn-ru');
+      const btnKz = document.getElementById('lang-btn-kz');
+      if (btnRu && btnKz) {
+        btnRu.className = currentLang === 'ru'
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+        btnKz.className = currentLang === 'kz'
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+      }
 
       const dict = I18N_CAB[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1311,19 +1318,30 @@
           : `Перейдите по ссылке Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.`;
       }
 
-      const headerBtn = document.getElementById('header-action-btn');
-      if (headerBtn) {
-        headerBtn.innerText = currentView === 'launch' ? dict.hdr_back : dict.hdr_launch;
-      }
-
       updateSubscriptionUI(isSubActiveState);
       buildWaLink();
 
       const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       const uid = user ? user.id : 'guest';
-      renderCampaigns(JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]'));
-      renderTopupHistory(JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]'));
+      const launches = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
+      const topups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
+      renderCampaigns(launches);
+      renderTopupHistory(topups);
+      updateDashboardStats(launches, topups);
     };
+
+    function updateDashboardStats(launches, topups) {
+      const activeEl = document.getElementById('dash-kpi-active');
+      const topupEl = document.getElementById('dash-kpi-topup');
+      const finInEl = document.getElementById('fin-kpi-in');
+      if (activeEl) activeEl.innerText = String(Array.isArray(launches) ? launches.length : 0);
+
+      const totalTopup = Array.isArray(topups)
+        ? topups.reduce((acc, item) => acc + (Number(item.amount) || 0), 0)
+        : 0;
+      if (topupEl) topupEl.innerText = `${totalTopup.toLocaleString('ru-RU')} ₸`;
+      if (finInEl) finInEl.innerText = `${totalTopup.toLocaleString('ru-RU')} ₸`;
+    }
 
     window.setSlide = function(index) {
       currentSlide = index;
@@ -1506,6 +1524,7 @@
       });
       localStorage.setItem('taps_topups_' + uid, JSON.stringify(localTopups));
       renderTopupHistory(localTopups);
+      updateDashboardStats(JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]'), localTopups);
 
       if (initData) {
         fetch(SCRIPT_URL, {
@@ -1593,24 +1612,8 @@
         }
       });
 
-      const dict = I18N_CAB[currentLang];
-      const headerBtn = document.getElementById('header-action-btn');
-      if (headerBtn) {
-        if (view === 'launch') {
-          headerBtn.innerText = dict.hdr_back;
-          headerBtn.className = 'text-xs font-medium text-[#0A0A0B] bg-[#F2F4F7] hover:bg-slate-200 px-3 py-2 rounded-xl shrink-0 transition';
-        } else {
-          headerBtn.innerText = dict.hdr_launch;
-          headerBtn.className = 'text-xs font-medium text-white bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 px-3 py-2 rounded-xl shrink-0 transition shadow-xs';
-        }
-      }
-
       window.toggleDrawer(false);
       window.scrollTo(0, 0);
-    };
-
-    window.toggleLaunchScreen = function() {
-      window.selectMenu(currentView === 'launch' ? 'dashboard' : 'launch');
     };
 
     window.switchHistoryTab = function(tab) {
@@ -1957,6 +1960,7 @@
         const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
         renderCampaigns(localCampaigns);
         renderTopupHistory(localTopups);
+        updateDashboardStats(localCampaigns, localTopups);
 
         if (user) {
           applyTelegramProfile(user);
@@ -1990,6 +1994,7 @@
 
               if (Array.isArray(data.campaigns) && data.campaigns.length > 0) {
                 renderCampaigns(data.campaigns);
+                updateDashboardStats(data.campaigns, localTopups);
               }
 
               if (user) {
@@ -2074,6 +2079,7 @@
               });
               localStorage.setItem('taps_launches_' + uid, JSON.stringify(updatedLaunches));
               renderCampaigns(updatedLaunches);
+              updateDashboardStats(updatedLaunches, JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]'));
 
               statusEl.classList.remove('hidden');
               statusEl.innerText = currentLang === 'kz'
