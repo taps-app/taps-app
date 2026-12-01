@@ -3,30 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>taps — Запуск таргета в Instagram в один тап</title>
+  <title>TAPS — Запуск таргета в Instagram в один тап</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
+    /* Анимированный световой градиент на фоне */
+    @keyframes bgMeshMove {
+      0%, 100% {
+        background-position: 0% 0%, 100% 15%, 50% 60%;
+      }
+      50% {
+        background-position: 25% 12%, 75% 5%, 50% 50%;
+      }
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #F2F4F7;
       background-image:
-        radial-gradient(circle at 12% 5%, rgba(43, 139, 255, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(24, 119, 242, 0.13) 0%, transparent 42%),
-        radial-gradient(circle at 50% 65%, rgba(255, 255, 255, 0.92) 0%, transparent 65%);
+        radial-gradient(circle at 12% 6%, rgba(43, 139, 255, 0.18) 0%, transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(24, 119, 242, 0.15) 0%, transparent 44%),
+        radial-gradient(circle at 50% 65%, rgba(255, 255, 255, 0.94) 0%, transparent 68%);
+      background-size: 130% 130%;
+      animation: bgMeshMove 12s ease-in-out infinite;
       color: #0A0A0B;
       overflow-x: hidden;
     }
 
     .taps-glass {
-      background: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow:
-        0 20px 44px -16px rgba(24, 119, 242, 0.13),
+        0 20px 44px -16px rgba(24, 119, 242, 0.14),
         0 4px 14px -2px rgba(10, 10, 11, 0.04);
     }
 
@@ -65,6 +77,16 @@
     .taps-ripple-a { transform-origin: 80px 80px; animation: rippleOut 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
     .taps-ripple-b { transform-origin: 80px 80px; animation: rippleOut 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.3s infinite; }
 
+    /* Анимация поочерёдного появления 4 шагов */
+    @keyframes stepHighlight {
+      0%, 100% { border-color: rgba(226, 232, 240, 0.8); background-color: #F8FAFC; }
+      25% { border-color: rgba(24, 119, 242, 0.45); background-color: rgba(24, 119, 242, 0.05); }
+    }
+    .step-anim-1 { animation: stepHighlight 8s ease-in-out 0s infinite; }
+    .step-anim-2 { animation: stepHighlight 8s ease-in-out 2s infinite; }
+    .step-anim-3 { animation: stepHighlight 8s ease-in-out 4s infinite; }
+    .step-anim-4 { animation: stepHighlight 8s ease-in-out 6s infinite; }
+
     @keyframes btnShimmer {
       0% { transform: translateX(-130%) skewX(-20deg); }
       45%, 100% { transform: translateX(260%) skewX(-20deg); }
@@ -87,7 +109,7 @@
 
   <div id="screen-onboarding" class="max-w-md mx-auto px-4 pt-5 space-y-5">
 
-    <!-- 1. ФИРМЕННАЯ ШАПКА С ТОЧНЫМ ЛОГОТИПОМ TAPS -->
+    <!-- 1. ФИРМЕННАЯ ШАПКА -->
     <header class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-[12px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-md shadow-[#1877F2]/25 shrink-0">
@@ -110,15 +132,15 @@
       </a>
     </header>
 
-    <!-- 2. HERO-СЦЕНА: ЗАПУСК ТАРГЕТА В INSTAGRAM В ОДИН ТАП -->
+    <!-- 2. HERO-СЦЕНА -->
     <section class="space-y-4">
       <div class="space-y-2 text-center px-1">
-        <h1 class="text-[25px] sm:text-[27px] font-semibold tracking-[-0.03em] text-[#0A0A0B] leading-[1.18]">
+        <h1 class="text-[24px] sm:text-[26px] font-semibold tracking-[-0.03em] text-[#0A0A0B] leading-[1.2]">
           Запуск таргета в&nbsp;Instagram в&nbsp;один тап.<br>
-          <span class="text-[#1877F2]">Без кабинетов и&nbsp;посредников.</span>
+          <span class="text-[#1877F2]">На&nbsp;наших кабинетах и&nbsp;без таргетологов.</span>
         </h1>
-        <p class="text-[13px] text-[#6B7280] max-w-xs mx-auto">
-          Вставьте ссылку, выберите города РК и&nbsp;оплатите в&nbsp;тенге.
+        <p class="text-[13px] text-[#6B7280] leading-relaxed max-w-sm mx-auto">
+          Экономьте на&nbsp;услугах таргетолога в&nbsp;среднем до&nbsp;<span class="font-semibold text-[#0A0A0B]">300&nbsp;000&nbsp;₸/мес</span> и&nbsp;направляйте этот бюджет напрямую в&nbsp;рекламу.
         </p>
       </div>
 
@@ -128,7 +150,7 @@
           <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#2B8BFF]/15 blur-2xl pointer-events-none"></div>
           <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-[#1877F2]/15 blur-2xl pointer-events-none"></div>
 
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
               <span class="relative flex h-2 w-2">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
@@ -137,11 +159,11 @@
               <span class="text-xs font-medium text-[#0A0A0B]">ИИ-агент онлайн</span>
             </div>
             <span class="text-[11px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-0.5 rounded-full">
-              Безопасный вход
+              Без доступа к аккаунту
             </span>
           </div>
 
-          <!-- Точный знак из taps-mark.svg с живой анимацией -->
+          <!-- Центральный анимированный логотип TAPS -->
           <div class="relative flex items-center justify-center py-2">
             <svg class="w-40 h-40" viewBox="0 0 160 160" fill="none">
               <circle cx="80" cy="80" r="68" stroke="rgba(24, 119, 242, 0.14)" stroke-width="1" stroke-dasharray="4 4"/>
@@ -171,7 +193,7 @@
             </svg>
 
             <div class="absolute top-2 left-0 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl border border-slate-200/70 shadow-xs text-[11px] font-medium text-[#0A0A0B]">
-              1 токен = 1 ₸
+              1 TAPS токен = 1 ₸
             </div>
             <div class="absolute bottom-2 right-0 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl border border-slate-200/70 shadow-xs text-[11px] font-medium text-[#10B981]">
               Только белые ниши
@@ -185,7 +207,7 @@
             </div>
             <div class="border-x border-slate-200/60">
               <div class="text-xs font-semibold text-[#0A0A0B]">24–48 ч</div>
-              <div class="text-[10px] text-[#6B7280] mt-0.5">старт РК</div>
+              <div class="text-[10px] text-[#6B7280] mt-0.5">запуск (обычно быстрее)</div>
             </div>
             <div>
               <div class="text-xs font-semibold text-[#0A0A0B]">В тенге</div>
@@ -202,93 +224,112 @@
           <span>Запустить рекламу через Telegram</span>
           <span>→</span>
         </button>
-        <div class="flex items-center justify-center gap-2 text-[11px] text-[#6B7280]">
-          <span id="ob-tg-badge" class="font-mono text-[#1877F2] font-medium">Telegram ID</span>
-          <span>•</span>
-          <span>Вход без пароля</span>
+        <div class="text-center text-[11px] text-[#6B7280]">
+          Авторизация в&nbsp;1&nbsp;клик • Без пароля от&nbsp;Instagram
         </div>
       </div>
 
-      <!-- ЮРИДИЧЕСКАЯ СНОСКА-ДИСКЛЕЙМЕР О РАЗГРАНИЧЕНИИ ОТВЕТСТВЕННОСТИ -->
+      <!-- Тактичная и юридически точная сноска о работе платформы -->
       <div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80 text-[11px] text-[#6B7280] leading-relaxed">
-        <span class="font-semibold text-[#0A0A0B]">Важно:</span> платформа <span class="font-medium text-[#0A0A0B]">taps</span> обеспечивает технический запуск рекламы и&nbsp;показы объявлений (привлечение трафика на&nbsp;ваш WhatsApp, сайт или магазин). Мы не&nbsp;гарантируем переходы, заявки и&nbsp;продажи — за&nbsp;конверсию, качество продукта и&nbsp;обработку клиентов отвечает рекламодатель.
+        <span class="font-semibold text-[#0A0A0B]">Как устроен сервис:</span> <span class="font-medium text-[#0A0A0B]">TAPS</span> — это удобная платформа для автоматического запуска рекламы. Вы получаете тот&nbsp;же официальный таргет, что и&nbsp;через таргетолога или самостоятельную настройку, но&nbsp;без сложностей с&nbsp;кабинетами и&nbsp;оплатой. Платформа отвечает за&nbsp;запуск и&nbsp;показы объявлений, а&nbsp;результат в&nbsp;виде заявок и&nbsp;продаж зависит от&nbsp;вашего предложения и&nbsp;обработки обращений.
       </div>
     </section>
 
     <!-- 3. ПРЕИМУЩЕСТВА ПЛАТФОРМЫ -->
     <section class="taps-glass rounded-3xl p-5 space-y-3.5 relative overflow-hidden">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-[#0A0A0B]">Почему выбирают taps</span>
+        <span class="text-xs font-semibold text-[#0A0A0B]">Почему выбирают TAPS</span>
         <span class="text-[10px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-0.5 rounded-full">Скорость • Простота</span>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1">
-          <div class="text-xs font-semibold text-[#0A0A0B] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#1877F2]"></span>
-            <span>Без паролей</span>
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1.5">
+          <div class="w-7 h-7 rounded-lg bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
           </div>
-          <div class="text-[11px] text-[#6B7280]">Доступ к&nbsp;аккаунту не&nbsp;нужен</div>
+          <div class="text-xs font-semibold text-[#0A0A0B]">Наши кабинеты</div>
+          <div class="text-[11px] text-[#6B7280]">Не&nbsp;нужно привязывать свои карты и&nbsp;Facebook</div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1">
-          <div class="text-xs font-semibold text-[#0A0A0B] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-            <span>Kaspi Gold / Red</span>
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1.5">
+          <div class="w-7 h-7 rounded-lg bg-[#10B981]/10 text-[#10B981] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           </div>
-          <div class="text-[11px] text-[#6B7280]">Оплата в&nbsp;тенге за&nbsp;1&nbsp;минуту</div>
+          <div class="text-xs font-semibold text-[#0A0A0B]">Kaspi Gold / Red</div>
+          <div class="text-[11px] text-[#6B7280]">Пополнение в&nbsp;тенге с&nbsp;фискальным чеком</div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1">
-          <div class="text-xs font-semibold text-[#0A0A0B] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#1877F2]"></span>
-            <span>Для ИП и&nbsp;ТОО</span>
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1.5">
+          <div class="w-7 h-7 rounded-lg bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           </div>
-          <div class="text-[11px] text-[#6B7280]">АВР и&nbsp;ЭСФ от&nbsp;200&nbsp;000&nbsp;₸</div>
+          <div class="text-xs font-semibold text-[#0A0A0B]">Для ИП и&nbsp;ТОО</div>
+          <div class="text-[11px] text-[#6B7280]">Счёт, АВР и&nbsp;ЭСФ от&nbsp;200&nbsp;000&nbsp;₸</div>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1">
-          <div class="text-xs font-semibold text-[#0A0A0B] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>Всё в&nbsp;телефоне</span>
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-100 space-y-1.5">
+          <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </div>
-          <div class="text-[11px] text-[#6B7280]">Запуск и&nbsp;креативы в&nbsp;1&nbsp;окне</div>
+          <div class="text-xs font-semibold text-[#0A0A0B]">Без переплат</div>
+          <div class="text-[11px] text-[#6B7280]">Экономия до&nbsp;300&nbsp;000&nbsp;₸ на&nbsp;таргетологе</div>
         </div>
       </div>
     </section>
 
-    <!-- 4. КОМПАКТНЫЙ СТЕППЕР ЗАПУСКА -->
-    <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-200/70 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-[#0A0A0B]">4 шага до запуска рекламы</h2>
-        <span class="text-[11px] font-medium text-[#10B981] bg-[#10B981]/10 px-2.5 py-0.5 rounded-full">24–48 ч</span>
+    <!-- 4. АНИМИРОВАННЫЕ 4 ЭТАПА ЗАПУСКА С ПОЯСНЕНИЕМ -->
+    <section class="bg-white rounded-3xl p-5 shadow-2xs border border-slate-200/70 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-[#0A0A0B]">Этапы запуска рекламы</h2>
+        <span class="text-[11px] font-medium text-[#10B981] bg-[#10B981]/10 px-2.5 py-0.5 rounded-full shrink-0">24–48 ч (с запасом)</span>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
-        <div class="p-2.5 rounded-2xl bg-[#F2F4F7] space-y-1">
-          <div class="w-6 h-6 mx-auto rounded-lg bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center">1</div>
-          <div class="text-[10px] font-medium text-[#0A0A0B] leading-tight">Вход в&nbsp;1&nbsp;тап</div>
+      <div class="space-y-2.5">
+        <div class="step-anim-1 flex items-start gap-3 p-3 rounded-2xl border transition">
+          <div class="w-7 h-7 rounded-xl bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+          <div>
+            <div class="text-xs font-semibold text-[#0A0A0B]">Вход в&nbsp;кабинет в&nbsp;один тап</div>
+            <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Авторизуетесь через Telegram за&nbsp;секунду — без регистрации логинов и&nbsp;паролей.</div>
+          </div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-[#F2F4F7] space-y-1">
-          <div class="w-6 h-6 mx-auto rounded-lg bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center">2</div>
-          <div class="text-[10px] font-medium text-[#0A0A0B] leading-tight">Код поста</div>
+
+        <div class="step-anim-2 flex items-start gap-3 p-3 rounded-2xl border transition">
+          <div class="w-7 h-7 rounded-xl bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+          <div>
+            <div class="text-xs font-semibold text-[#0A0A0B]">Выбор тарифа и&nbsp;пополнение в&nbsp;₸</div>
+            <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Оплачиваете подписку и&nbsp;рекламный баланс через Kaspi Pay (1&nbsp;TAPS токен = 1&nbsp;₸).</div>
+          </div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-[#F2F4F7] space-y-1">
-          <div class="w-6 h-6 mx-auto rounded-lg bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center">3</div>
-          <div class="text-[10px] font-medium text-[#0A0A0B] leading-tight">Оплата в&nbsp;₸</div>
+
+        <div class="step-anim-3 flex items-start gap-3 p-3 rounded-2xl border transition">
+          <div class="w-7 h-7 rounded-xl bg-[#1877F2] text-white font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+          <div>
+            <div class="text-xs font-semibold text-[#0A0A0B]">Параметры кампании и&nbsp;код поста</div>
+            <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Вставляете партнёрский код публикации, выбираете города Казахстана, возраст и&nbsp;ссылку на&nbsp;WhatsApp.</div>
+          </div>
         </div>
-        <div class="p-2.5 rounded-2xl bg-[#F2F4F7] space-y-1">
-          <div class="w-6 h-6 mx-auto rounded-lg bg-[#10B981] text-white font-semibold text-xs flex items-center justify-center">4</div>
-          <div class="text-[10px] font-medium text-[#0A0A0B] leading-tight">Показы и&nbsp;трафик</div>
+
+        <div class="step-anim-4 flex items-start gap-3 p-3 rounded-2xl border transition">
+          <div class="w-7 h-7 rounded-xl bg-[#10B981] text-white font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">4</div>
+          <div>
+            <div class="text-xs font-semibold text-[#0A0A0B]">Модерация и&nbsp;старт трафика</div>
+            <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">Среднее время запуска — 24–48 часов (указываем с&nbsp;запасом, обычно реклама стартует раньше).</div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. ГОРИЗОНТАЛЬНАЯ СВАЙП-КАРУСЕЛЬ ТАРИФОВ -->
+    <!-- 5. ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ ТАРИФОВ + АКЦИЯ ДО КОНЦА ДЕКАБРЯ -->
     <section class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <span class="text-xs font-semibold text-[#0A0A0B]">Тарифы подписки</span>
         <span class="text-[11px] text-[#6B7280]">Листайте влево →</span>
+      </div>
+
+      <!-- Сноска об акции до конца декабря -->
+      <div class="px-3.5 py-2.5 rounded-2xl bg-[#1877F2]/10 border border-[#1877F2]/20 flex items-center gap-2.5 text-[11px] text-[#0A0A0B]">
+        <svg class="w-4 h-4 text-[#1877F2] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span><span class="font-semibold text-[#1877F2]">Акция до конца декабря:</span> годовой клубный доступ (обычно 20&nbsp;000&nbsp;₸) идёт в&nbsp;подарок ко&nbsp;всем тарифам.</span>
       </div>
 
       <div id="tariffs-carousel" onscroll="updateTariffDots()"
@@ -297,9 +338,9 @@
         <!-- Карточка 1: Start -->
         <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-[#F2F4F7] text-[#6B7280]">Базовый // Start</span>
-              <span class="text-[11px] font-medium text-[#10B981]">Клуб в подарок</span>
+              <span class="text-[10px] font-semibold text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-md">Клуб в подарок</span>
             </div>
             <div class="text-2xl font-semibold text-[#0A0A0B]">15 000 ₸<span class="text-xs font-normal text-[#6B7280]"> / мес</span></div>
             <div class="text-xs text-[#6B7280] space-y-1 pt-1">
@@ -317,11 +358,14 @@
         <!-- Карточка 2: Optimal -->
         <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-md shadow-[#1877F2]/25 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-white/20 text-white">Выбор клиентов</span>
-              <span class="text-[11px] text-blue-100 line-through">57 000 ₸</span>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-white/20 text-white">Optimal</span>
+              <span class="text-[10px] font-semibold bg-white text-[#1877F2] px-2 py-0.5 rounded-md">Клуб в подарок</span>
             </div>
-            <div class="text-2xl font-semibold">39 000 ₸<span class="text-xs font-normal text-blue-100"> / мес</span></div>
+            <div class="flex items-baseline gap-2">
+              <div class="text-2xl font-semibold">39 000 ₸<span class="text-xs font-normal text-blue-100"> / мес</span></div>
+              <span class="text-xs text-blue-100 line-through">57 000 ₸</span>
+            </div>
             <div class="text-xs text-blue-50 space-y-1 pt-1">
               <div>• 3&nbsp;рекламные кампании</div>
               <div>• До&nbsp;2&nbsp;креативов в&nbsp;каждой</div>
@@ -337,11 +381,14 @@
         <!-- Карточка 3: Scale -->
         <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2]">Максимум // Scale</span>
-              <span class="text-[11px] text-[#6B7280] line-through">114 000 ₸</span>
+              <span class="text-[10px] font-semibold text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-md">Клуб в подарок</span>
             </div>
-            <div class="text-2xl font-semibold text-[#0A0A0B]">69 000 ₸<span class="text-xs font-normal text-[#6B7280]"> / мес</span></div>
+            <div class="flex items-baseline gap-2">
+              <div class="text-2xl font-semibold text-[#0A0A0B]">69 000 ₸<span class="text-xs font-normal text-[#6B7280]"> / мес</span></div>
+              <span class="text-xs text-[#6B7280] line-through">114 000 ₸</span>
+            </div>
             <div class="text-xs text-[#6B7280] space-y-1 pt-1">
               <div>• 6&nbsp;рекламных кампаний</div>
               <div>• По&nbsp;2&nbsp;креатива в&nbsp;каждой</div>
@@ -370,11 +417,11 @@
       <div class="rounded-2xl bg-white border border-slate-200/70 shadow-2xs overflow-hidden">
         <button type="button" onclick="window.toggleFaq(this)"
                 class="w-full p-4 text-left flex items-center justify-between gap-3">
-          <span class="text-xs font-semibold text-[#0A0A0B]">Гарантируете&nbsp;ли вы продажи и&nbsp;заявки?</span>
+          <span class="text-xs font-semibold text-[#0A0A0B]">Чем запуск через TAPS отличается от&nbsp;работы с&nbsp;таргетологом?</span>
           <span class="faq-icon w-6 h-6 rounded-lg bg-[#F2F4F7] text-[#6B7280] font-semibold text-sm flex items-center justify-center shrink-0 transition">+</span>
         </button>
         <div class="faq-answer hidden px-4 pb-4 text-[11px] text-[#6B7280] leading-relaxed border-t border-slate-100 pt-2.5">
-          Нет. Платформа <span class="font-medium text-[#0A0A0B]">taps</span> отвечает только за&nbsp;технический запуск рекламы и&nbsp;обеспечение показов объявлений на&nbsp;указанную вами ссылку (WhatsApp, сайт или магазин). Решение о&nbsp;переходе по&nbsp;рекламе и&nbsp;покупке принимают пользователи, поэтому за&nbsp;продажи и&nbsp;конверсию отвечает рекламодатель.
+          Вы используете те&nbsp;же официальные рекламные инструменты Meta, но&nbsp;не&nbsp;переплачиваете за&nbsp;ведение специалисту (экономия до&nbsp;300&nbsp;000&nbsp;₸/мес), не&nbsp;привязываете свои карты и&nbsp;пополняете баланс в&nbsp;тенге через Kaspi. При этом за&nbsp;конверсию в&nbsp;продажи и&nbsp;обработку заявок отвечает сам рекламодатель.
         </div>
       </div>
 
@@ -385,7 +432,7 @@
           <span class="faq-icon w-6 h-6 rounded-lg bg-[#F2F4F7] text-[#6B7280] font-semibold text-sm flex items-center justify-center shrink-0 transition">+</span>
         </button>
         <div class="faq-answer hidden px-4 pb-4 text-[11px] text-[#6B7280] leading-relaxed border-t border-slate-100 pt-2.5">
-          Нет. Запуск идёт через официальный код продвижения публикации без передачи паролей.
+          Нет. Запуск идёт через официальный партнёрский код публикации без передачи паролей.
         </div>
       </div>
 
@@ -412,21 +459,71 @@
       </div>
     </section>
 
-    <!-- 7. ЛАКОНИЧНЫЙ ФУТЕР С ПРАВОВОЙ ОГОВОРКОЙ -->
-    <footer class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-2.5 text-[11px] text-[#6B7280]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <span class="font-semibold text-[#0A0A0B] text-xs">taps • Powered by The.Ali.Agency</span>
-        <span class="text-[10px] font-mono bg-[#F2F4F7] px-2 py-0.5 rounded">ИИН 990625301378</span>
+    <!-- 7. ПОЛНЫЙ ФИРМЕННЫЙ ФУТЕР (КРУПНЫЙ TAPS, РЕКВИЗИТЫ, ДОКУМЕНТЫ 1-4, СОЦСЕТИ И KASPI PAY) -->
+    <footer class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-4 text-[11px] text-[#6B7280]">
+      <!-- Крупный заголовок TAPS + иконки соцсетей -->
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+        <div>
+          <div class="text-2xl font-bold tracking-tight text-[#0A0A0B] leading-none">TAPS</div>
+          <div class="text-[11px] text-[#6B7280] mt-1">Powered by The.Ali.Agency</div>
+        </div>
+
+        <!-- Иконки Instagram агентства, Telegram и WhatsApp -->
+        <div class="flex items-center gap-2">
+          <!-- Instagram агентства -->
+          <a href="https://instagram.com/the.ali.agency" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+             class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B] flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <!-- Telegram -->
+          <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer" aria-label="Telegram"
+             class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#1877F2] flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </a>
+          <!-- WhatsApp -->
+          <a href="https://wa.me/77783908519" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+             class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#10B981] flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          </a>
+        </div>
       </div>
-      <div>ИП «ҚҰСАЙЫНОВ» • АО «Kaspi Bank» • Счёт: <span class="font-mono text-[#0A0A0B]">KZ52722S000015674591</span></div>
-      <div class="text-[10px] text-[#6B7280] leading-relaxed">
-        Сервис оказывает исключительно услуги технического размещения и&nbsp;показа рекламных материалов (привлечения трафика) и&nbsp;не&nbsp;несёт ответственности за&nbsp;коммерческий результат, переходы и&nbsp;объём продаж рекламодателя.
+
+      <!-- Способы оплаты: Kaspi Pay -->
+      <div class="p-3 rounded-2xl bg-[#F2F4F7] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#F14635] text-white font-bold text-xs flex items-center justify-center shrink-0">
+            K
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-[#0A0A0B]">Оплата через Kaspi Pay</div>
+            <div class="text-[10px] text-[#6B7280]">Kaspi Gold • Kaspi Red • Счёт для ИП/ТОО</div>
+          </div>
+        </div>
+        <span class="text-[10px] font-medium text-[#10B981] bg-white px-2 py-1 rounded-lg border border-slate-200/70 shrink-0">Фиск. чек</span>
       </div>
-      <div class="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-[#1877F2]">
-        <button type="button" onclick="window.openLegalModal('offer')" class="underline">Оферта</button>
-        <button type="button" onclick="window.openLegalModal('privacy')" class="underline">Конфиденциальность</button>
-        <button type="button" onclick="window.openLegalModal('pd')" class="underline">Персональные данные</button>
-        <button type="button" onclick="window.openLegalModal('tokens')" class="underline">Правила токенов</button>
+
+      <!-- Юридические реквизиты -->
+      <div class="space-y-1 text-[11px] text-[#6B7280]">
+        <div class="font-semibold text-[#0A0A0B]">ИП «ҚҰСАЙЫНОВ»</div>
+        <div>• ИИН / БИН: <span class="font-mono text-[#0A0A0B]">990625301378</span> • КБе: 19</div>
+        <div>• Юр. адрес: Алматинская обл., Талгарский р-н, с. Еламан, ул. Нурпейіс, 4/1</div>
+        <div>• Банк: АО «Kaspi Bank» • БИК: CASPKZKA</div>
+        <div>• Счёт (IBAN): <span class="font-mono text-[#0A0A0B]">KZ52722S000015674591</span></div>
+      </div>
+
+      <!-- Правовые документы столбиком (1, 2, 3, 4 друг под другом) -->
+      <div class="pt-2.5 border-t border-slate-100 space-y-2">
+        <div class="text-[11px] font-semibold text-[#0A0A0B]">Правовая документация:</div>
+        <div class="flex flex-col items-start space-y-2 text-xs text-[#1877F2]">
+          <button type="button" onclick="window.openLegalModal('offer')" class="hover:underline text-left">1. Договор публичной оферты</button>
+          <button type="button" onclick="window.openLegalModal('privacy')" class="hover:underline text-left">2. Политика конфиденциальности</button>
+          <button type="button" onclick="window.openLegalModal('pd')" class="hover:underline text-left">3. Политика обработки персональных данных</button>
+          <button type="button" onclick="window.openLegalModal('tokens')" class="hover:underline text-left">4. Правила использования токенов и&nbsp;невозврата</button>
+        </div>
+      </div>
+
+      <div class="text-[10px] text-[#6B7280] pt-1 border-t border-slate-100 leading-relaxed">
+        © 2026 TAPS by The Ali Agency. Сервис оказывает услуги технического размещения и&nbsp;показа рекламных объявлений.
       </div>
     </footer>
 
