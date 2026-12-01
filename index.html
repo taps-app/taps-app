@@ -126,7 +126,7 @@
       </a>
     </header>
 
-    <!-- 2. HERO-СЦЕНА (АККУРАТНОЕ ВЫРАВНИВАНИЕ ПО ЛЕВОМУ КРАЮ) -->
+    <!-- 2. HERO-СЦЕНА -->
     <section class="space-y-4">
       <div class="space-y-2 text-left px-0.5">
         <h1 class="text-[24px] sm:text-[26px] font-semibold tracking-[-0.03em] text-[#0A0A0B] leading-[1.2]">
@@ -223,7 +223,7 @@
         </div>
       </div>
 
-      <!-- Наглядный визуальный блок «Как устроен сервис» с SVG-схемой и читаемым шрифтом -->
+      <!-- Наглядный визуальный блок «Как устроен сервис» -->
       <div class="taps-glass rounded-3xl p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -241,7 +241,6 @@
           <span class="font-semibold text-[#0A0A0B]">TAPS</span> — платформа автоматического запуска рекламы. Вы получаете тот&nbsp;же официальный таргет, что и&nbsp;через таргетолога или самостоятельную настройку, но&nbsp;без сложностей с&nbsp;кабинетами и&nbsp;валютными картами.
         </p>
 
-        <!-- Визуальное разделение зон: Трафик vs Продажи -->
         <div class="grid grid-cols-2 gap-2.5 pt-0.5">
           <div class="p-3 rounded-2xl bg-[#1877F2]/5 border border-[#1877F2]/15 space-y-1.5">
             <div class="flex items-center gap-1.5 text-xs font-semibold text-[#1877F2]">
@@ -350,7 +349,7 @@
       </div>
     </section>
 
-    <!-- 5. ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ ТАРИФОВ + АКЦИЯ ДО КОНЦА ДЕКАБРЯ -->
+    <!-- 5. ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ ТАРИФОВ + КАЛЬКУЛЯТОР СВОЕЙ СБОРКИ -->
     <section class="space-y-3">
       <div class="flex items-center justify-between px-1">
         <span class="text-sm font-semibold text-[#0A0A0B]">Тарифы подписки</span>
@@ -438,6 +437,65 @@
         <span id="tdot-1" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></span>
         <span id="tdot-2" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></span>
       </div>
+
+      <!-- КАЛЬКУЛЯТОР СВОЕЙ СБОРКИ -->
+      <div class="p-5 rounded-3xl bg-white border border-slate-200/70 shadow-2xs space-y-4 mt-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-[#0A0A0B]">Собрать свой тариф</h3>
+            <p class="text-[11px] text-[#6B7280] mt-0.5">Индивидуальный расчёт кампаний и&nbsp;креативов</p>
+          </div>
+          <span class="text-[10px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-1 rounded-full shrink-0">Калькулятор</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Счётчик 1: Рекламные кампании -->
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F2F4F7]">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#0A0A0B]">Рекламные кампании</div>
+              <div class="text-[10px] text-[#6B7280]">15 000 ₸/мес за&nbsp;1&nbsp;РК</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="stepCustomTariff('camp', -1)"
+                      class="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-[#0A0A0B] font-semibold text-base flex items-center justify-center hover:bg-slate-50 active:scale-95 transition select-none">−</button>
+              <span id="calc-camp-num" class="w-6 text-center text-sm font-semibold text-[#0A0A0B]">1</span>
+              <button type="button" onclick="stepCustomTariff('camp', 1)"
+                      class="w-8 h-8 rounded-xl bg-[#1877F2] text-white font-semibold text-base flex items-center justify-center hover:opacity-90 active:scale-95 transition select-none">+</button>
+            </div>
+          </div>
+
+          <!-- Счётчик 2: Креативы внутри -->
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F2F4F7]">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#0A0A0B]">Всего креативов</div>
+              <div class="text-[10px] text-[#6B7280]">Доп. креатив внутри РК: +4 000 ₸</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="stepCustomTariff('creo', -1)"
+                      class="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-[#0A0A0B] font-semibold text-base flex items-center justify-center hover:bg-slate-50 active:scale-95 transition select-none">−</button>
+              <span id="calc-creo-num" class="w-6 text-center text-sm font-semibold text-[#0A0A0B]">1</span>
+              <button type="button" onclick="stepCustomTariff('creo', 1)"
+                      class="w-8 h-8 rounded-xl bg-[#1877F2] text-white font-semibold text-base flex items-center justify-center hover:opacity-90 active:scale-95 transition select-none">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Подсказка выгоды пакета (появляется при 3+ кампаниях) -->
+        <div id="calc-bundle-hint" class="hidden p-2.5 rounded-xl bg-[#10B981]/10 border border-[#10B981]/25 text-[11px] text-emerald-900"></div>
+
+        <!-- Итоговая плашка -->
+        <div class="p-4 rounded-2xl bg-[#1877F2]/5 border border-[#1877F2]/15 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-medium uppercase tracking-wider text-[#6B7280]">Итого за месяц</div>
+            <div id="calc-total" class="text-xl font-semibold text-[#0A0A0B] mt-0.5">15 000 ₸</div>
+            <div id="calc-sub" class="text-[11px] text-[#6B7280]">1 РК • 1 креатив</div>
+          </div>
+          <a id="calc-tg-btn" href="https://t.me/gymconnect_kz" target="_blank"
+             class="px-4 py-2.5 rounded-xl bg-[#1877F2] hover:opacity-95 text-white text-xs font-semibold shrink-0 transition">
+            Оформить →
+          </a>
+        </div>
+      </div>
     </section>
 
     <!-- 6. КОМПАКТНЫЙ FAQ -->
@@ -489,9 +547,8 @@
       </div>
     </section>
 
-    <!-- 7. ПОЛНЫЙ ФИРМЕННЫЙ ФУТЕР (ЛОГОТИП TAPS + ЕДИНЫЕ КОНТУРНЫЕ ИКОНКИ СОЦСЕТЕЙ + РЕКВИЗИТЫ) -->
+    <!-- 7. ПОЛНЫЙ ФИРМЕННЫЙ ФУТЕР -->
     <footer class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-4 text-[11px] text-[#6B7280]">
-      <!-- Логотип TAPS + 3 одинаковые полупрозрачные контурные иконки соцсетей -->
       <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
@@ -509,7 +566,6 @@
 
         <!-- Единые контурные полупрозрачные иконки одинакового размера -->
         <div class="flex items-center gap-2">
-          <!-- Instagram агентства -->
           <a href="https://instagram.com/the.ali.agency" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
              class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -518,14 +574,12 @@
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
             </svg>
           </a>
-          <!-- Telegram -->
           <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer" aria-label="Telegram"
              class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
               <path d="M21 5L2 12.5l7 2.5M21 5l-3 15-9-5M21 5L9 15m0 0v5l3.5-3.5"/>
             </svg>
           </a>
-          <!-- WhatsApp -->
           <a href="https://wa.me/77783908519" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
              class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -545,7 +599,7 @@
         <div>• Счёт (IBAN): <span class="font-mono text-[#0A0A0B]">KZ52722S000015674591</span></div>
       </div>
 
-      <!-- Правовые документы столбиком (1, 2, 3, 4 друг под другом) -->
+      <!-- Правовые документы столбиком (1, 2, 3, 4) -->
       <div class="pt-2.5 border-t border-slate-100 space-y-2">
         <div class="text-[11px] font-semibold text-[#0A0A0B]">Правовая документация:</div>
         <div class="flex flex-col items-start space-y-2 text-xs text-[#1877F2]">
@@ -588,6 +642,49 @@
             : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
         }
       });
+    }
+
+    // Логика калькулятора своей сборки
+    let customCamp = 1;
+    let customCreo = 1;
+
+    function stepCustomTariff(type, delta) {
+      if (type === 'camp') {
+        customCamp = Math.max(1, Math.min(20, customCamp + delta));
+        if (customCreo < customCamp) customCreo = customCamp;
+      } else {
+        customCreo = Math.max(customCamp, Math.min(40, customCreo + delta));
+      }
+
+      const extraCreo = Math.max(0, customCreo - customCamp);
+      const total = customCamp * 15000 + extraCreo * 4000;
+
+      document.getElementById('calc-camp-num').innerText = String(customCamp);
+      document.getElementById('calc-creo-num').innerText = String(customCreo);
+      document.getElementById('calc-total').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+      document.getElementById('calc-sub').innerText = `${customCamp} РК • ${customCreo} креат.`;
+
+      const hintEl = document.getElementById('calc-bundle-hint');
+      if (customCamp >= 3 && customCamp < 6 && total > 39000) {
+        hintEl.classList.remove('hidden');
+        hintEl.innerHTML = `Пакет <b>Optimal (39 000 ₸)</b> на 3 РК выгоднее на ${(total - 39000).toLocaleString('ru-RU')} ₸`;
+      } else if (customCamp >= 6 && total > 69000) {
+        hintEl.classList.remove('hidden');
+        hintEl.innerHTML = `Пакет <b>Scale (69 000 ₸)</b> на 6 РК выгоднее на ${(total - 69000).toLocaleString('ru-RU')} ₸`;
+      } else {
+        hintEl.classList.add('hidden');
+      }
+
+      const tgBtn = document.getElementById('calc-tg-btn');
+      if (tgBtn) {
+        const msg = encodeURIComponent(
+          `Здравствуйте! Хочу оформить индивидуальную сборку тарифа TAPS:\n` +
+          `• Рекламных кампаний: ${customCamp}\n` +
+          `• Креативов: ${customCreo}\n` +
+          `• Расчёт: ${total.toLocaleString('ru-RU')} ₸/мес`
+        );
+        tgBtn.href = `https://t.me/gymconnect_kz?text=${msg}`;
+      }
     }
   </script>
   <script src="js/app.js"></script>
