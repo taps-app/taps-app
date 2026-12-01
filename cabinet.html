@@ -24,8 +24,8 @@
   <div id="side-drawer-overlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-[#0A0A0B]/40 backdrop-blur-xs z-50 transition-opacity"></div>
   <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white border-r border-slate-200/80 z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col justify-between p-5 overflow-y-auto">
     <div class="space-y-4">
-      <!-- Фирменный логотип taps в меню -->
-      <div class="flex items-center justify-between pb-1">
+      <!-- Фирменный логотип taps + переключатель языка в боковом меню -->
+      <div class="flex items-center justify-between gap-2 pb-1">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
@@ -36,9 +36,22 @@
           </div>
           <span class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps</span>
         </div>
-        <button type="button" onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-[#F2F4F7] text-[#6B7280] flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+
+        <div class="flex items-center gap-1.5">
+          <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5">
+            <button type="button" id="drawer-lang-ru" onclick="setCabLang('ru')"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition">
+              RU
+            </button>
+            <button type="button" id="drawer-lang-kz" onclick="setCabLang('kz')"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+              KZ
+            </button>
+          </div>
+          <button type="button" onclick="toggleDrawer(false)" class="w-8 h-8 rounded-xl bg-[#F2F4F7] text-[#6B7280] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Профиль пользователя из Telegram -->
@@ -129,7 +142,7 @@
     </div>
   </aside>
 
-  <!-- Верхняя панель + переключатель RU / KZ -->
+  <!-- Верхняя панель с переключателем языка RU / KZ -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/70 px-4 py-3">
     <div class="max-w-md mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -170,23 +183,25 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Слайдер объявлений и акций -->
-      <section class="relative bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] rounded-3xl p-5 text-white shadow-sm shadow-[#1877F2]/20 overflow-hidden">
-        <div id="slider-track" class="transition-transform duration-300 ease-out flex">
-          <div class="w-full shrink-0 space-y-1">
-            <span class="text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide1_tag">Акция до конца декабря</span>
-            <h3 class="text-sm font-semibold pt-1" data-i18n="slide1_title">Годовой клубный статус — в подарок</h3>
+      <!-- Новостной слайдер: две чётко разделённые самостоятельные карточки -->
+      <section class="overflow-hidden">
+        <div id="slider-track" class="flex gap-3 transition-transform duration-300 ease-out">
+          <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
+            <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide1_tag">Акция до конца декабря</span>
+            <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide1_title">Годовой клубный статус — в подарок</h3>
             <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.</p>
           </div>
-          <div class="w-full shrink-0 space-y-1">
-            <span class="text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">Быстрый старт</span>
-            <h3 class="text-sm font-semibold pt-1" data-i18n="slide2_title">Запуск рекламы за 24–48 часов</h3>
-            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide2_desc">На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.</p>
+
+          <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-br from-[#0A0A0B] to-slate-800 text-white shadow-sm border border-slate-700/60 space-y-1.5">
+            <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-[#1877F2] px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">Быстрый старт</span>
+            <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide2_title">Запуск рекламы за 24–48 часов</h3>
+            <p class="text-xs text-slate-300 leading-relaxed" data-i18n="slide2_desc">На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.</p>
           </div>
         </div>
-        <div class="flex items-center justify-center gap-1.5 mt-3 pt-2 border-t border-white/15">
-          <button type="button" onclick="setSlide(0)" id="slide-dot-0" class="w-4 h-1.5 rounded-full bg-white transition-all"></button>
-          <button type="button" onclick="setSlide(1)" id="slide-dot-1" class="w-1.5 h-1.5 rounded-full bg-white/40 transition-all"></button>
+
+        <div class="flex items-center justify-center gap-1.5 mt-2.5">
+          <button type="button" onclick="setSlide(0)" id="slide-dot-0" class="w-4 h-1.5 rounded-full bg-[#1877F2] transition-all"></button>
+          <button type="button" onclick="setSlide(1)" id="slide-dot-1" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></button>
         </div>
       </section>
 
@@ -274,7 +289,6 @@
                    class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-xs text-[#0A0A0B] placeholder-[#6B7280] focus:bg-white focus:border-[#1877F2] outline-none">
           </div>
 
-          <!-- Куда вести клиентов -->
           <div class="space-y-2.5 pt-1 border-t border-slate-100">
             <label class="block text-xs font-medium text-[#0A0A0B]" data-i18n="lbl_dest">Куда вести трафик с рекламы?</label>
             <div class="grid grid-cols-2 gap-1.5 bg-[#F2F4F7] p-1 rounded-xl">
@@ -325,7 +339,6 @@
             </div>
           </div>
 
-          <!-- Выпадающий список городов и областей РК -->
           <div class="space-y-2 pt-1 border-t border-slate-100 relative">
             <label class="block text-xs font-medium text-[#0A0A0B]" data-i18n="lbl_geo">География показа (города и области РК)</label>
 
@@ -351,7 +364,6 @@
             </div>
           </div>
 
-          <!-- Пол и Возраст (От — До) -->
           <div class="space-y-3 pt-1 border-t border-slate-100">
             <div>
               <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="lbl_gender">Пол аудитории</label>
@@ -377,7 +389,6 @@
             </div>
           </div>
 
-          <!-- Дневной лимит -->
           <div class="pt-1 border-t border-slate-100">
             <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="lbl_daily">Дневной лимит (TAPS токенов в день)</label>
             <div class="flex items-center rounded-xl bg-[#F2F4F7] focus-within:bg-white focus-within:border-[#1877F2] border border-transparent overflow-hidden">
@@ -904,374 +915,378 @@
 
     const I18N_CAB = {
       ru: {
-        nav_dashboard: 'Главная',
-        nav_profile: 'Данные аккаунта',
-        nav_launch: 'Запуск рекламы',
-        nav_campaigns: 'Мои кампании',
-        nav_tariffs: 'Тарифы подписки',
-        nav_creatives: 'Креативы и дизайн',
-        nav_finance: 'Подписка и финансы',
-        nav_billing: 'Счёт и закрывающие',
-        nav_rules: 'Правила и оферта',
-        nav_faq: 'Частые вопросы',
-        care_btn: 'Служба заботы',
-        care_hours: 'Пн–Пт с 09:00 до 18:00',
-        hdr_launch: '+ Запуск',
-        hdr_back: '← Назад',
-        slide1_tag: 'Акция до конца декабря',
-        slide1_title: 'Годовой клубный статус — в подарок',
-        slide1_desc: 'Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.',
-        slide2_tag: 'Быстрый старт',
-        slide2_title: 'Запуск рекламы за 24–48 часов',
-        slide2_desc: 'На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.',
-        bal_title: 'Рекламный баланс',
-        bal_sub: 'Бюджет рекламного кабинета',
-        btn_topup: 'Пополнить баланс',
-        creo_card_title: 'Заказать креативы и дизайн',
-        creo_card_sub: 'Видео Reels, статика под таргет',
-        creo_card_btn: 'Заказать',
-        sub_prefix: 'Подписка:',
-        sub_active: 'Активна',
-        sub_inactive: 'Не активна',
-        sub_pay: 'Оплатить',
-        sub_renew: 'Продлить',
-        active_rk_title: 'Активные рекламные кампании',
-        btn_create_rk: '+ Создать',
-        empty_rk_dash: 'Активных кампаний пока нет. Нажмите, чтобы запустить первую →',
-        empty_rk_all: 'У вас пока нет рекламных кампаний',
-        launch_title: 'Запуск рекламной кампании',
-        launch_sub: 'Средний запуск 24–48 часов (с запасом, обычно быстрее).',
-        btn_collapse: 'Свернуть',
-        lbl_adcode: 'Партнёрский код поста или Reels',
-        btn_where_code: 'Где взять код?',
-        ph_adcode: 'Вставьте код из настроек публикации Instagram',
-        lbl_dest: 'Куда вести трафик с рекламы?',
-        dest_wa: 'WhatsApp-ссылка',
-        dest_site: 'Сайт / Kaspi',
-        lbl_wa_phone: 'Номер WhatsApp (10 цифр после +7)',
-        lbl_wa_text: 'Приветственный текст сообщения',
-        lbl_wa_ready: 'Готовая ссылка WhatsApp:',
-        btn_wa_test: 'Проверить ссылку',
-        wa_wait_digits: 'Введите номер телефона после +7...',
-        lbl_site_url: 'Прямая ссылка на сайт, Kaspi или интернет-магазин',
-        lbl_geo: 'География показа (города и области РК)',
-        ph_geo_search: 'Поиск города или области...',
-        btn_done: 'Готово',
-        lbl_gender: 'Пол аудитории',
-        opt_all: 'Все',
-        opt_women: 'Только женщины',
-        opt_men: 'Только мужчины',
-        lbl_age: 'Возраст аудитории (от и до)',
-        age_from: 'От',
-        age_to: 'До',
-        lbl_daily: 'Дневной лимит (TAPS токенов в день)',
-        unit_day: 'ток./день',
-        hint_daily: 'Минимальный дневной лимит — от <span class="font-medium text-[#0A0A0B]">5 000 токенов/день</span> (можно указать любую сумму выше).',
-        btn_submit_launch: 'Отправить на запуск →',
-        my_rk_title: 'Мои рекламные кампании',
-        btn_new_rk: '+ Новая РК',
-        tariffs_page_title: 'Тарифы подписки taps',
-        tariffs_page_sub: 'Акция до конца декабря: годовой клубный доступ (20 000 ₸) в подарок ко всем тарифам.',
-        t1_name: '1 рекламная кампания',
-        per_month: '/ мес',
-        t1_desc: '1 РК на 30 дней • 1 креатив • Баланс от 35 000 токенов/мес.',
-        btn_choose_start: 'Выбрать Start',
-        t2_badge: 'Выбор клиентов',
-        t2_name: 'Пакет Optimal',
-        t2_desc: '3 РК на 30 дней (выгода 18 000 ₸) • До 2 креативов в каждой.',
-        btn_choose_optimal: 'Выбрать Optimal',
-        t3_name: 'Пакет Scale',
-        t3_desc: '6 РК на 30 дней (выгода 45 000 ₸) • По 2 креатива в каждой.',
-        btn_choose_scale: 'Выбрать Scale',
-        creo_page_title: 'Заказ рекламных креативов',
-        creo_page_sub: 'Создаём видео (Reels) и статичные баннеры под требования рекламной платформы.',
-        creo_1_title: 'Видео-креатив (Reels / Stories)',
-        creo_1_price: 'от 15 000 ₸',
-        creo_1_desc: 'Сценарий, монтаж, динамичные субтитры, озвучка и адаптация под воронку.',
-        creo_2_title: 'Статичный дизайн / Карусель',
-        creo_2_price: 'от 7 000 ₸',
-        creo_2_desc: 'Оффер, визуальная упаковка товара или услуги под таргет.',
-        creo_3_title: 'Пакет «Тест связок» (3 креатива)',
-        creo_3_desc: '3 разных подхода (видео + статика) для тестирования аудиторий.',
-        creo_note_lbl: 'Опишите задачу или вашу нишу',
-        creo_submit_btn: 'Заказать креатив у менеджера →',
-        kpi_bal: 'Баланс',
-        kpi_in: 'Пополнено',
-        kpi_out: 'Потрачено',
-        fin_cond_title: 'Условия подписки',
-        btn_topup_short: 'Пополнить',
-        fin_sub_lbl: 'Статус подписки:',
-        fin_tariffs_lbl: 'Тарифы:',
-        fin_min_lbl: 'Мин. пополнение баланса:',
-        fin_min_val: 'от 35 000 токенов',
-        fin_rate_lbl: 'Курс баланса:',
-        tab_hist_in: 'История пополнений',
-        tab_hist_out: 'История списаний',
-        empty_topup: 'Пополнений пока не было',
-        empty_spend: 'Списаний пока не было',
-        bill_title: 'Счёт и закрывающие документы',
-        bill_sub: 'Для юридических лиц (ИП / ТОО) с предоставлением АВР и ЭСФ.',
-        bill_cond_title: 'Условие для ИП и ТОО',
-        bill_cond_desc: 'Выставление счёта на оплату и предоставление закрывающих документов (АВР, ЭСФ) доступно только при <span class="font-semibold">минимальном пополнении рекламного кабинета от 200 000 ₸</span> (без учёта стоимости подписки).',
-        bill_comp_lbl: 'Название ИП или ТОО',
-        bill_bin_lbl: 'БИН / ИИН компании',
-        bill_addr_lbl: 'Юридический адрес',
-        bill_phone_lbl: 'Контактный номер телефона',
-        bill_amt_lbl: 'Сумма пополнения баланса (минимум 200 000 ₸)',
-        bill_amt_unit: '₸ (+ подписка)',
-        bill_submit_btn: 'Сформировать счёт и запросить документы →',
-        rules_title: 'Правила и документы платформы',
-        doc_1: '1. Договор публичной оферты',
-        doc_2: '2. Политика конфиденциальности',
-        doc_3: '3. Политика обработки персональных данных',
-        doc_4: '4. Правила использования токенов и невозврата',
-        faq_page_title: 'Частые вопросы',
-        cfaq_1_q: 'Нужно ли давать пароль от Instagram?',
-        cfaq_1_a: 'Нет. Запуск работает по официальному партнёрскому коду публикации — доступ к вашему аккаунту не требуется.',
-        cfaq_2_q: 'Что происходит при блокировке рекламного кабинета?',
-        cfaq_2_a: 'Риск блокировки существует в любой рекламной системе, но при блокировке мы оперативно переключаем вашу кампанию на резервный кабинет. Ваши личные карты и аккаунт Instagram не страдают.',
-        cfaq_3_q: 'Сколько времени занимает запуск?',
-        cfaq_3_a: 'Средний запуск занимает 24–48 часов (берём с запасом, обычно реклама стартует быстрее).',
-        cfaq_4_q: 'Кто отвечает за продажи и заявки?',
-        cfaq_4_a: 'Платформа обеспечивает технический запуск рекламы и показы объявлений, а за конверсию в продажи и обработку обращений отвечает рекламодатель.',
-        prof_name: 'Имя:',
-        prof_nick: 'Telegram никнейм:',
-        prof_lang: 'Язык Telegram:',
-        prof_offer: 'Акцепт оферты и правил:',
-        prof_offer_ok: 'Подтверждён ✓',
-        del_sec_title: 'Управление аккаунтом',
-        del_sec_desc: 'Вы можете удалить свой личный кабинет и очистить данные профиля в любой момент.',
-        del_btn: 'Удалить личный кабинет',
-        topup_modal_title: 'Расчёт и оплата через Kaspi Pay',
-        topup_step1: '1. Выберите тариф подписки',
-        opt_no_sub: 'Без подписки (только пополнение баланса) — 0 ₸',
-        topup_step2: '2. Рекламный баланс (минимум 35 000 ₸)',
-        calc_sub_lbl: 'Тариф подписки:',
-        calc_bal_lbl: 'На рекламный баланс:',
-        calc_tot_lbl: 'Итого к оплате:',
-        btn_copy: 'Копия',
-        btn_go_kaspi: 'Перейти к оплате в Kaspi',
-        btn_receipt_tg: 'Чек в Telegram',
-        btn_receipt_wa: 'Чек в WhatsApp',
-        del_modal_title: 'Удаление личного кабинета',
-        del_modal_desc: 'Вы уверены, что хотите удалить свой личный кабинет <span class="font-semibold text-[#0A0A0B]">taps</span>? Все локальные настройки, история заявок и привязка профиля будут удалены. Неиспользованные токены возврату в тенге не подлежат.',
-        btn_cancel: 'Отмена',
-        btn_confirm_del: 'Да, удалить',
-        adcode_title: 'Как получить код публикации в Instagram',
+        nav_dashboard: `Главная`,
+        nav_profile: `Данные аккаунта`,
+        nav_launch: `Запуск рекламы`,
+        nav_campaigns: `Мои кампании`,
+        nav_tariffs: `Тарифы подписки`,
+        nav_creatives: `Креативы и дизайн`,
+        nav_finance: `Подписка и финансы`,
+        nav_billing: `Счёт и закрывающие`,
+        nav_rules: `Правила и оферта`,
+        nav_faq: `Частые вопросы`,
+        care_btn: `Служба заботы`,
+        care_hours: `Пн–Пт с 09:00 до 18:00`,
+        hdr_launch: `+ Запуск`,
+        hdr_back: `← Назад`,
+        slide1_tag: `Акция до конца декабря`,
+        slide1_title: `Годовой клубный статус — в подарок`,
+        slide1_desc: `Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.`,
+        slide2_tag: `Быстрый старт`,
+        slide2_title: `Запуск рекламы за 24–48 часов`,
+        slide2_desc: `На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.`,
+        bal_title: `Рекламный баланс`,
+        bal_sub: `Бюджет рекламного кабинета`,
+        btn_topup: `Пополнить баланс`,
+        creo_card_title: `Заказать креативы и дизайн`,
+        creo_card_sub: `Видео Reels, статика под таргет`,
+        creo_card_btn: `Заказать`,
+        sub_prefix: `Подписка:`,
+        sub_active: `Активна`,
+        sub_inactive: `Не активна`,
+        sub_pay: `Оплатить`,
+        sub_renew: `Продлить`,
+        active_rk_title: `Активные рекламные кампании`,
+        btn_create_rk: `+ Создать`,
+        empty_rk_dash: `Активных кампаний пока нет. Нажмите, чтобы запустить первую →`,
+        empty_rk_all: `У вас пока нет рекламных кампаний`,
+        launch_title: `Запуск рекламной кампании`,
+        launch_sub: `Средний запуск 24–48 часов (с запасом, обычно быстрее).`,
+        btn_collapse: `Свернуть`,
+        lbl_adcode: `Партнёрский код поста или Reels`,
+        btn_where_code: `Где взять код?`,
+        ph_adcode: `Вставьте код из настроек публикации Instagram`,
+        lbl_dest: `Куда вести трафик с рекламы?`,
+        dest_wa: `WhatsApp-ссылка`,
+        dest_site: `Сайт / Kaspi`,
+        lbl_wa_phone: `Номер WhatsApp (10 цифр после +7)`,
+        lbl_wa_text: `Приветственный текст сообщения`,
+        lbl_wa_ready: `Готовая ссылка WhatsApp:`,
+        btn_wa_test: `Проверить ссылку`,
+        wa_wait_digits: `Введите номер телефона после +7...`,
+        lbl_site_url: `Прямая ссылка на сайт, Kaspi или интернет-магазин`,
+        lbl_geo: `География показа (города и области РК)`,
+        ph_geo_search: `Поиск города или области...`,
+        btn_done: `Готово`,
+        lbl_gender: `Пол аудитории`,
+        opt_all: `Все`,
+        opt_women: `Только женщины`,
+        opt_men: `Только мужчины`,
+        lbl_age: `Возраст аудитории (от и до)`,
+        age_from: `От`,
+        age_to: `До`,
+        lbl_daily: `Дневной лимит (TAPS токенов в день)`,
+        unit_day: `ток./день`,
+        hint_daily: `Минимальный дневной лимит — от <span class="font-medium text-[#0A0A0B]">5 000 токенов/день</span> (можно указать любую сумму выше).`,
+        btn_submit_launch: `Отправить на запуск →`,
+        my_rk_title: `Мои рекламные кампании`,
+        btn_new_rk: `+ Новая РК`,
+        tariffs_page_title: `Тарифы подписки taps`,
+        tariffs_page_sub: `Акция до конца декабря: годовой клубный доступ (20 000 ₸) в подарок ко всем тарифам.`,
+        t1_name: `1 рекламная кампания`,
+        per_month: `/ мес`,
+        t1_desc: `1 РК на 30 дней • 1 креатив • Баланс от 35 000 токенов/мес.`,
+        btn_choose_start: `Выбрать Start`,
+        t2_badge: `Выбор клиентов`,
+        t2_name: `Пакет Optimal`,
+        t2_desc: `3 РК на 30 дней (выгода 18 000 ₸) • До 2 креативов в каждой.`,
+        btn_choose_optimal: `Выбрать Optimal`,
+        t3_name: `Пакет Scale`,
+        t3_desc: `6 РК на 30 дней (выгода 45 000 ₸) • По 2 креатива в каждой.`,
+        btn_choose_scale: `Выбрать Scale`,
+        creo_page_title: `Заказ рекламных креативов`,
+        creo_page_sub: `Создаём видео (Reels) и статичные баннеры под требования рекламной платформы.`,
+        creo_1_title: `Видео-креатив (Reels / Stories)`,
+        creo_1_price: `от 15 000 ₸`,
+        creo_1_desc: `Сценарий, монтаж, динамичные субтитры, озвучка и адаптация под воронку.`,
+        creo_2_title: `Статичный дизайн / Карусель`,
+        creo_2_price: `от 7 000 ₸`,
+        creo_2_desc: `Оффер, визуальная упаковка товара или услуги под таргет.`,
+        creo_3_title: `Пакет «Тест связок» (3 креатива)`,
+        creo_3_desc: `3 разных подхода (видео + статика) для тестирования аудиторий.`,
+        creo_note_lbl: `Опишите задачу или вашу нишу`,
+        creo_submit_btn: `Заказать креатив у менеджера →`,
+        kpi_bal: `Баланс`,
+        kpi_in: `Пополнено`,
+        kpi_out: `Потрачено`,
+        fin_cond_title: `Условия подписки`,
+        btn_topup_short: `Пополнить`,
+        fin_sub_lbl: `Статус подписки:`,
+        fin_tariffs_lbl: `Тарифы:`,
+        fin_min_lbl: `Мин. пополнение баланса:`,
+        fin_min_val: `от 35 000 токенов`,
+        fin_rate_lbl: `Курс баланса:`,
+        tab_hist_in: `История пополнений`,
+        tab_hist_out: `История списаний`,
+        empty_topup: `Пополнений пока не было`,
+        empty_spend: `Списаний пока не было`,
+        bill_title: `Счёт и закрывающие документы`,
+        bill_sub: `Для юридических лиц (ИП / ТОО) с предоставлением АВР и ЭСФ.`,
+        bill_cond_title: `Условие для ИП и ТОО`,
+        bill_cond_desc: `Выставление счёта на оплату и предоставление закрывающих документов (АВР, ЭСФ) доступно только при <span class="font-semibold">минимальном пополнении рекламного кабинета от 200 000 ₸</span> (без учёта стоимости подписки).`,
+        bill_comp_lbl: `Название ИП или ТОО`,
+        bill_bin_lbl: `БИН / ИИН компании`,
+        bill_addr_lbl: `Юридический адрес`,
+        bill_phone_lbl: `Контактный номер телефона`,
+        bill_amt_lbl: `Сумма пополнения баланса (минимум 200 000 ₸)`,
+        bill_amt_unit: `₸ (+ подписка)`,
+        bill_submit_btn: `Сформировать счёт и запросить документы →`,
+        rules_title: `Правила и документы платформы`,
+        doc_1: `1. Договор публичной оферты`,
+        doc_2: `2. Политика конфиденциальности`,
+        doc_3: `3. Политика обработки персональных данных`,
+        doc_4: `4. Правила использования токенов и невозврата`,
+        faq_page_title: `Частые вопросы`,
+        cfaq_1_q: `Нужно ли давать пароль от Instagram?`,
+        cfaq_1_a: `Нет. Запуск работает по официальному партнёрскому коду публикации — доступ к вашему аккаунту не требуется.`,
+        cfaq_2_q: `Что происходит при блокировке рекламного кабинета?`,
+        cfaq_2_a: `Риск блокировки существует в любой рекламной системе, но при блокировке мы оперативно переключаем вашу кампанию на резервный кабинет. Ваши личные карты и аккаунт Instagram не страдают.`,
+        cfaq_3_q: `Сколько времени занимает запуск?`,
+        cfaq_3_a: `Средний запуск занимает 24–48 часов (берём с запасом, обычно реклама стартует быстрее).`,
+        cfaq_4_q: `Кто отвечает за продажи и заявки?`,
+        cfaq_4_a: `Платформа обеспечивает технический запуск рекламы и показы объявлений, а за конверсию в продажи и обработку обращений отвечает рекламодатель.`,
+        prof_name: `Имя:`,
+        prof_nick: `Telegram никнейм:`,
+        prof_lang: `Язык Telegram:`,
+        prof_offer: `Акцепт оферты и правил:`,
+        prof_offer_ok: `Подтверждён ✓`,
+        del_sec_title: `Управление аккаунтом`,
+        del_sec_desc: `Вы можете удалить свой личный кабинет и очистить данные профиля в любой момент.`,
+        del_btn: `Удалить личный кабинет`,
+        topup_modal_title: `Расчёт и оплата через Kaspi Pay`,
+        topup_step1: `1. Выберите тариф подписки`,
+        opt_no_sub: `Без подписки (только пополнение баланса) — 0 ₸`,
+        topup_step2: `2. Рекламный баланс (минимум 35 000 ₸)`,
+        calc_sub_lbl: `Тариф подписки:`,
+        calc_bal_lbl: `На рекламный баланс:`,
+        calc_tot_lbl: `Итого к оплате:`,
+        btn_copy: `Копия`,
+        btn_go_kaspi: `Перейти к оплате в Kaspi`,
+        btn_receipt_tg: `Чек в Telegram`,
+        btn_receipt_wa: `Чек в WhatsApp`,
+        del_modal_title: `Удаление личного кабинета`,
+        del_modal_desc: `Вы уверены, что хотите удалить свой личный кабинет <span class="font-semibold text-[#0A0A0B]">taps</span>? Все локальные настройки, история заявок и привязка профиля будут удалены. Неиспользованные токены возврату в тенге не подлежат.`,
+        btn_cancel: `Отмена`,
+        btn_confirm_del: `Да, удалить`,
+        adcode_title: `Как получить код публикации в Instagram`,
         adcode_steps: `<li>Откройте нужный пост или Reels в вашем профессиональном аккаунте Instagram.</li><li>Нажмите на три точки (<span class="font-medium text-[#0A0A0B]">•••</span>) в правом верхнем углу публикации.</li><li>Выберите пункт <span class="font-medium text-[#0A0A0B]">«Партнёрский контент»</span>.</li><li>Включите <span class="font-medium text-[#0A0A0B]">«Разрешить партнёру продвигать публикацию»</span>, нажмите <span class="font-medium text-[#0A0A0B]">«Получить код»</span> и скопируйте его сюда.</li>`,
-        btn_got_it: 'Понятно',
+        btn_got_it: `Понятно`,
         docs: {
           offer: {
-            title: 'Договор публичной оферты',
-            body: '<p>ИП «ҚҰСАЙЫНОВ» (ИИН/БИН 990625301378) предоставляет доступ к платформе TAPS by The Ali Agency для технического запуска и показа рекламных объявлений. Платформа отвечает за размещение и показы рекламы, но не гарантирует количество кликов, заявок и продаж рекламодателя.</p>'
+            title: `Договор публичной оферты`,
+            body: `<p>ИП «ҚҰСАЙЫНОВ» (ИИН/БИН 990625301378) предоставляет доступ к платформе TAPS by The Ali Agency для технического запуска и показа рекламных объявлений. Платформа отвечает за размещение и показы рекламы, но не гарантирует количество кликов, заявок и продаж рекламодателя.</p>`
           },
           privacy: {
-            title: 'Политика конфиденциальности',
-            body: '<p>Платформа TAPS by The Ali Agency не запрашивает и не хранит пароли от Instagram и Facebook. Переданные ссылки, коды публикаций и реквизиты используются исключительно для запуска рекламных кампаний и оформления закрывающих документов.</p>'
+            title: `Политика конфиденциальности`,
+            body: `<p>Платформа TAPS by The Ali Agency не запрашивает и не хранит пароли от Instagram и Facebook. Переданные ссылки, коды публикаций и реквизиты используются исключительно для запуска рекламных кампаний и оформления закрывающих документов.</p>`
           },
           pd: {
-            title: 'Политика обработки персональных данных',
-            body: '<p>В соответствии с Законом РК «О персональных данных и их защите», Пользователь даёт согласие на обработку Telegram ID, имени и платёжных данных для работы в личном кабинете и выставления счетов.</p>'
+            title: `Политика обработки персональных данных`,
+            body: `<p>В соответствии с Законом РК «О персональных данных и их защите», Пользователь даёт согласие на обработку Telegram ID, имени и платёжных данных для работы в личном кабинете и выставления счетов.</p>`
           },
           tokens: {
-            title: 'Правила использования токенов и невозврата',
-            body: '<p>1 TAPS токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальное пополнение рекламного баланса — 35 000 токенов. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>'
+            title: `Правила использования токенов и невозврата`,
+            body: `<p>1 TAPS токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальное пополнение рекламного баланса — 35 000 токенов. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>`
           }
         }
       },
       kz: {
-        nav_dashboard: 'Басты бет',
-        nav_profile: 'Аккаунт деректері',
-        nav_launch: 'Жарнама қосу',
-        nav_campaigns: 'Менің кампанияларым',
-        nav_tariffs: 'Жазылым тарифтері',
-        nav_creatives: 'Креатив және дизайн',
-        nav_finance: 'Жазылым және қаржы',
-        nav_billing: 'Шот және жабу құжаттары',
-        nav_rules: 'Ережелер мен оферта',
-        nav_faq: 'Жиі қойылатын сұрақтар',
-        care_btn: 'Қолдау қызметі',
-        care_hours: 'Дс–Жм 09:00-ден 18:00-ге дейін',
-        hdr_launch: '+ Қосу',
-        hdr_back: '← Артқа',
-        slide1_tag: 'Желтоқсан соңына дейін акция',
-        slide1_title: 'Жылдық клубтық мәртебе — сыйлыққа',
-        slide1_desc: 'Осы айда рәсімдегенде Start, Optimal және Scale тарифтерінің барлығына беріледі.',
-        slide2_tag: 'Жылдам бастау',
-        slide2_title: 'Жарнаманы 24–48 сағатта іске қосу',
-        slide2_desc: 'Біздің кабинеттерде, Kaspi Pay арқылы теңгемен төлеу және құпиясөзсіз.',
-        bal_title: 'Жарнама балансы',
-        bal_sub: 'Жарнама кабинетінің бюджеті',
-        btn_topup: 'Балансты толықтыру',
-        creo_card_title: 'Креатив пен дизайнға тапсырыс',
-        creo_card_sub: 'Таргетке арналған Reels видео, статика',
-        creo_card_btn: 'Тапсырыс беру',
-        sub_prefix: 'Жазылым:',
-        sub_active: 'Белсенді',
-        sub_inactive: 'Белсенді емес',
-        sub_pay: 'Төлеу',
-        sub_renew: 'Ұзарту',
-        active_rk_title: 'Белсенді жарнама кампаниялары',
-        btn_create_rk: '+ Құру',
-        empty_rk_dash: 'Белсенді кампаниялар әлі жоқ. Алғашқысын іске қосу үшін басыңыз →',
-        empty_rk_all: 'Сізде әлі жарнама кампаниялары жоқ',
-        launch_title: 'Жарнама кампаниясын іске қосу',
-        launch_sub: 'Орташа іске қосу уақыты 24–48 сағат (әдетте тезірек қосылады).',
-        btn_collapse: 'Жабу',
-        lbl_adcode: 'Пост немесе Reels серіктестік коды',
-        btn_where_code: 'Кодты қайдан аламын?',
-        ph_adcode: 'Instagram жарияланым баптауларынан кодты қойыңыз',
-        lbl_dest: 'Жарнама трафигін қайда бағыттаймыз?',
-        dest_wa: 'WhatsApp-сілтеме',
-        dest_site: 'Сайт / Kaspi',
-        lbl_wa_phone: 'WhatsApp нөмірі (+7-ден кейін 10 сан)',
-        lbl_wa_text: 'Сәлемдесу хабарламасының мәтіні',
-        lbl_wa_ready: 'Дайын WhatsApp-сілтеме:',
-        btn_wa_test: 'Сілтемені тексеру',
-        wa_wait_digits: '+7-ден кейін телефон нөмірін енгізіңіз...',
-        lbl_site_url: 'Сайтқа, Kaspi-ге немесе интернет-дүкенге тікелей сілтеме',
-        lbl_geo: 'Көрсетілім географиясы (ҚР қалалары мен облыстары)',
-        ph_geo_search: 'Қаланы немесе облысты іздеу...',
-        btn_done: 'Дайын',
-        lbl_gender: 'Аудитория жынысы',
-        opt_all: 'Барлығы',
-        opt_women: 'Тек әйелдер',
-        opt_men: 'Тек ерлер',
-        lbl_age: 'Аудитория жасы (бастап — дейін)',
-        age_from: 'Бастап',
-        age_to: 'Дейін',
-        lbl_daily: 'Күндік лимит (күніне TAPS токендері)',
-        unit_day: 'ток./күн',
-        hint_daily: 'Ең аз күндік лимит — <span class="font-medium text-[#0A0A0B]">күніне 5 000 токеннен</span> басталады (одан жоғары кез келген соманы жазуға болады).',
-        btn_submit_launch: 'Іске қосуға жіберу →',
-        my_rk_title: 'Менің жарнама кампанияларым',
-        btn_new_rk: '+ Жаңа ЖК',
-        tariffs_page_title: 'taps жазылым тарифтері',
-        tariffs_page_sub: 'Желтоқсан соңына дейін акция: жылдық клубтық мәртебе (20 000 ₸) барлық тарифтерге сыйлыққа.',
-        t1_name: '1 жарнамалық кампания',
-        per_month: '/ ай',
-        t1_desc: '30 күнге 1 ЖК • 1 креатив • Баланс айына 35 000 токеннен.',
-        btn_choose_start: 'Start таңдау',
-        t2_badge: 'Клиенттер таңдауы',
-        t2_name: 'Optimal пакеті',
-        t2_desc: '30 күнге 3 ЖК (18 000 ₸ үнем) • Әрқайсысында 2 креативке дейін.',
-        btn_choose_optimal: 'Optimal таңдау',
-        t3_name: 'Scale пакеті',
-        t3_desc: '30 күнге 6 ЖК (45 000 ₸ үнем) • Әрқайсысында 2 креативтен.',
-        btn_choose_scale: 'Scale таңдау',
-        creo_page_title: 'Жарнама креативтеріне тапсырыс',
-        creo_page_sub: 'Жарнама платформасының талаптарына сай видео (Reels) және статикалық баннерлер жасаймыз.',
-        creo_1_title: 'Видео-креатив (Reels / Stories)',
-        creo_1_price: '15 000 ₸ бастап',
-        creo_1_desc: 'Сценарий, монтаж, динамикалық субтитрлер, дыбыстау және сату воронкасына бейімдеу.',
-        creo_2_title: 'Статикалық дизайн / Карусель',
-        creo_2_price: '7 000 ₸ бастап',
-        creo_2_desc: 'Оффер, тауарды немесе қызметті таргетке визуалды қаптау.',
-        creo_3_title: '«Байламдарды тестілеу» пакеті (3 креатив)',
-        creo_3_desc: 'Аудиторияны тестілеуге арналған 3 түрлі тәсіл (видео + статика).',
-        creo_note_lbl: 'Тапсырманы немесе нишаңызды сипаттаңыз',
-        creo_submit_btn: 'Менеджерден креативке тапсырыс беру →',
-        kpi_bal: 'Баланс',
-        kpi_in: 'Толықтырылды',
-        kpi_out: 'Жұмсалды',
-        fin_cond_title: 'Жазылым шарттары',
-        btn_topup_short: 'Толықтыру',
-        fin_sub_lbl: 'Жазылым мәртебесі:',
-        fin_tariffs_lbl: 'Тарифтер:',
-        fin_min_lbl: 'Балансты ең аз толықтыру:',
-        fin_min_val: '35 000 токеннен',
-        fin_rate_lbl: 'Баланс бағамы:',
-        tab_hist_in: 'Толықтыру тарихы',
-        tab_hist_out: 'Шығындар тарихы',
-        empty_topup: 'Әзірге толықтырулар болған жоқ',
-        empty_spend: 'Әзірге шығындар болған жоқ',
-        bill_title: 'Төлем шоты және жабу құжаттары',
-        bill_sub: 'АВР және ЭСФ ұсынумен заңды тұлғалар (ЖК / ЖШС) үшін.',
-        bill_cond_title: 'ЖК және ЖШС үшін шарт',
-        bill_cond_desc: 'Төлем шотын шығару және жабу құжаттарын (АВР, ЭСФ) ұсыну тек <span class="font-semibold">жарнама кабинетін кемінде 200 000 ₸ сомаға толықтырған кезде</span> (жазылым құнын есептемегенде) қолжетімді.',
-        bill_comp_lbl: 'ЖК немесе ЖШС атауы',
-        bill_bin_lbl: 'Компанияның БСН / ЖСН',
-        bill_addr_lbl: 'Заңды мекенжайы',
-        bill_phone_lbl: 'Байланыс телефон нөмірі',
-        bill_amt_lbl: 'Балансты толықтыру сомасы (кемінде 200 000 ₸)',
-        bill_amt_unit: '₸ (+ жазылым)',
-        bill_submit_btn: 'Шот қалыптастыру және құжат сұрату →',
-        rules_title: 'Платформа ережелері мен құжаттары',
-        doc_1: '1. Жария оферта шарты',
-        doc_2: '2. Құпиялылық саясаты',
-        doc_3: '3. Дербес деректерді өңдеу саясаты',
-        doc_4: '4. Токендерді пайдалану және қайтармау ережелері',
-        faq_page_title: 'Жиі қойылатын сұрақтар',
-        cfaq_1_q: 'Instagram құпиясөзін беру керек пе?',
-        cfaq_1_a: 'Жоқ. Жарнама жарияланымның ресми серіктестік коды арқылы іске қосылады — аккаунтыңызға кіру қажет емес.',
-        cfaq_2_q: 'Жарнама кабинеті бұғатталса не болады?',
-        cfaq_2_a: 'Бұғаттау тәуекелі кез келген жарнама жүйесінде бар, бірақ бұғатталған жағдайда біз кампанияңызды жедел түрде резервтік кабинетке ауыстырамыз. Жеке карталарыңыз бен Instagram аккаунтыңыз зардап шекпейді.',
-        cfaq_3_q: 'Іске қосу қанша уақыт алады?',
-        cfaq_3_a: 'Орташа іске қосу 24–48 сағатты алады (қорымен көрсетеміз, әдетте жарнама ертерек қосылады).',
-        cfaq_4_q: 'Сатылым мен өтінімдерге кім жауап береді?',
-        cfaq_4_a: 'Платформа жарнаманы техникалық іске қосу мен көрсетуді қамтамасыз етеді, ал сатылым конверсиясы мен өтінімдерді өңдеуге жарнама беруші жауап береді.',
-        prof_name: 'Есімі:',
-        prof_nick: 'Telegram никнеймі:',
-        prof_lang: 'Telegram тілі:',
-        prof_offer: 'Оферта мен ережелер акцепті:',
-        prof_offer_ok: 'Расталды ✓',
-        del_sec_title: 'Аккаунтты басқару',
-        del_sec_desc: 'Сіз кез келген уақытта жеке кабинетіңізді өшіріп, профиль деректерін тазалай аласыз.',
-        del_btn: 'Жеке кабинетті өшіру',
-        topup_modal_title: 'Kaspi Pay арқылы есептеу және төлеу',
-        topup_step1: '1. Жазылым тарифін таңдаңыз',
-        opt_no_sub: 'Жазылымсыз (тек балансты толықтыру) — 0 ₸',
-        topup_step2: '2. Жарнама балансы (кемінде 35 000 ₸)',
-        calc_sub_lbl: 'Жазылым тарифі:',
-        calc_bal_lbl: 'Жарнама балансына:',
-        calc_tot_lbl: 'Барлығы төлеуге:',
-        btn_copy: 'Көшіру',
-        btn_go_kaspi: 'Kaspi-де төлеуге өту',
-        btn_receipt_tg: 'Чекті Telegram-ға',
-        btn_receipt_wa: 'Чекті WhatsApp-қа',
-        del_modal_title: 'Жеке кабинетті өшіру',
-        del_modal_desc: 'Жеке кабинетіңізді (<span class="font-semibold text-[#0A0A0B]">taps</span>) өшіргіңіз келетініне сенімдісіз бе? Барлық жергілікті баптаулар, өтінімдер тарихы және профиль байланысы өшіріледі. Пайдаланылмаған токендер теңгеге қайтарылмайды.',
-        btn_cancel: 'Бас тарту',
-        btn_confirm_del: 'Иә, өшіру',
-        adcode_title: 'Instagram-да жарияланым кодын қалай алуға болады',
+        nav_dashboard: `Басты бет`,
+        nav_profile: `Аккаунт деректері`,
+        nav_launch: `Жарнама қосу`,
+        nav_campaigns: `Менің кампанияларым`,
+        nav_tariffs: `Жазылым тарифтері`,
+        nav_creatives: `Креатив және дизайн`,
+        nav_finance: `Жазылым және қаржы`,
+        nav_billing: `Шот және жабу құжаттары`,
+        nav_rules: `Ережелер мен оферта`,
+        nav_faq: `Жиі қойылатын сұрақтар`,
+        care_btn: `Қолдау қызметі`,
+        care_hours: `Дс–Жм 09:00-ден 18:00-ге дейін`,
+        hdr_launch: `+ Қосу`,
+        hdr_back: `← Артқа`,
+        slide1_tag: `Желтоқсан соңына дейін акция`,
+        slide1_title: `Жылдық клубтық мәртебе — сыйлыққа`,
+        slide1_desc: `Осы айда рәсімдегенде Start, Optimal және Scale тарифтерінің барлығына беріледі.`,
+        slide2_tag: `Жылдам бастау`,
+        slide2_title: `Жарнаманы 24–48 сағатта іске қосу`,
+        slide2_desc: `Біздің кабинеттерде, Kaspi Pay арқылы теңгемен төлеу және құпиясөзсіз.`,
+        bal_title: `Жарнама балансы`,
+        bal_sub: `Жарнама кабинетінің бюджеті`,
+        btn_topup: `Балансты толықтыру`,
+        creo_card_title: `Креатив пен дизайнға тапсырыс`,
+        creo_card_sub: `Таргетке арналған Reels видео, статика`,
+        creo_card_btn: `Тапсырыс беру`,
+        sub_prefix: `Жазылым:`,
+        sub_active: `Белсенді`,
+        sub_inactive: `Белсенді емес`,
+        sub_pay: `Төлеу`,
+        sub_renew: `Ұзарту`,
+        active_rk_title: `Белсенді жарнама кампаниялары`,
+        btn_create_rk: `+ Құру`,
+        empty_rk_dash: `Белсенді кампаниялар әлі жоқ. Алғашқысын іске қосу үшін басыңыз →`,
+        empty_rk_all: `Сізде әлі жарнама кампаниялары жоқ`,
+        launch_title: `Жарнама кампаниясын іске қосу`,
+        launch_sub: `Орташа іске қосу уақыты 24–48 сағат (әдетте тезірек қосылады).`,
+        btn_collapse: `Жабу`,
+        lbl_adcode: `Пост немесе Reels серіктестік коды`,
+        btn_where_code: `Кодты қайдан аламын?`,
+        ph_adcode: `Instagram жарияланым баптауларынан кодты қойыңыз`,
+        lbl_dest: `Жарнама трафигін қайда бағыттаймыз?`,
+        dest_wa: `WhatsApp-сілтеме`,
+        dest_site: `Сайт / Kaspi`,
+        lbl_wa_phone: `WhatsApp нөмірі (+7-ден кейін 10 сан)`,
+        lbl_wa_text: `Сәлемдесу хабарламасының мәтіні`,
+        lbl_wa_ready: `Дайын WhatsApp-сілтеме:`,
+        btn_wa_test: `Сілтемені тексеру`,
+        wa_wait_digits: `+7-ден кейін телефон нөмірін енгізіңіз...`,
+        lbl_site_url: `Сайтқа, Kaspi-ге немесе интернет-дүкенге тікелей сілтеме`,
+        lbl_geo: `Көрсетілім географиясы (ҚР қалалары мен облыстары)`,
+        ph_geo_search: `Қаланы немесе облысты іздеу...`,
+        btn_done: `Дайын`,
+        lbl_gender: `Аудитория жынысы`,
+        opt_all: `Барлығы`,
+        opt_women: `Тек әйелдер`,
+        opt_men: `Тек ерлер`,
+        lbl_age: `Аудитория жасы (бастап — дейін)`,
+        age_from: `Бастап`,
+        age_to: `Дейін`,
+        lbl_daily: `Күндік лимит (күніне TAPS токендері)`,
+        unit_day: `ток./күн`,
+        hint_daily: `Ең аз күндік лимит — <span class="font-medium text-[#0A0A0B]">күніне 5 000 токеннен</span> басталады (одан жоғары кез келген соманы жазуға болады).`,
+        btn_submit_launch: `Іске қосуға жіберу →`,
+        my_rk_title: `Менің жарнама кампанияларым`,
+        btn_new_rk: `+ Жаңа ЖК`,
+        tariffs_page_title: `taps жазылым тарифтері`,
+        tariffs_page_sub: `Желтоқсан соңына дейін акция: жылдық клубтық мәртебе (20 000 ₸) барлық тарифтерге сыйлыққа.`,
+        t1_name: `1 жарнамалық кампания`,
+        per_month: `/ ай`,
+        t1_desc: `30 күнге 1 ЖК • 1 креатив • Баланс айына 35 000 токеннен.`,
+        btn_choose_start: `Start таңдау`,
+        t2_badge: `Клиенттер таңдауы`,
+        t2_name: `Optimal пакеті`,
+        t2_desc: `30 күнге 3 ЖК (18 000 ₸ үнем) • Әрқайсысында 2 креативке дейін.`,
+        btn_choose_optimal: `Optimal таңдау`,
+        t3_name: `Scale пакеті`,
+        t3_desc: `30 күнге 6 ЖК (45 000 ₸ үнем) • Әрқайсысында 2 креативтен.`,
+        btn_choose_scale: `Scale таңдау`,
+        creo_page_title: `Жарнама креативтеріне тапсырыс`,
+        creo_page_sub: `Жарнама платформасының талаптарына сай видео (Reels) және статикалық баннерлер жасаймыз.`,
+        creo_1_title: `Видео-креатив (Reels / Stories)`,
+        creo_1_price: `15 000 ₸ бастап`,
+        creo_1_desc: `Сценарий, монтаж, динамикалық субтитрлер, дыбыстау және сату воронкасына бейімдеу.`,
+        creo_2_title: `Статикалық дизайн / Карусель`,
+        creo_2_price: `7 000 ₸ бастап`,
+        creo_2_desc: `Оффер, тауарды немесе қызметті таргетке визуалды қаптау.`,
+        creo_3_title: `«Байламдарды тестілеу» пакеті (3 креатив)`,
+        creo_3_desc: `Аудиторияны тестілеуге арналған 3 түрлі тәсіл (видео + статика).`,
+        creo_note_lbl: `Тапсырманы немесе нишаңызды сипаттаңыз`,
+        creo_submit_btn: `Менеджерден креативке тапсырыс беру →`,
+        kpi_bal: `Баланс`,
+        kpi_in: `Толықтырылды`,
+        kpi_out: `Жұмсалды`,
+        fin_cond_title: `Жазылым шарттары`,
+        btn_topup_short: `Толықтыру`,
+        fin_sub_lbl: `Жазылым мәртебесі:`,
+        fin_tariffs_lbl: `Тарифтер:`,
+        fin_min_lbl: `Балансты ең аз толықтыру:`,
+        fin_min_val: `35 000 токеннен`,
+        fin_rate_lbl: `Баланс бағамы:`,
+        tab_hist_in: `Толықтыру тарихы`,
+        tab_hist_out: `Шығындар тарихы`,
+        empty_topup: `Әзірге толықтырулар болған жоқ`,
+        empty_spend: `Әзірге шығындар болған жоқ`,
+        bill_title: `Төлем шоты және жабу құжаттары`,
+        bill_sub: `АВР және ЭСФ ұсынумен заңды тұлғалар (ЖК / ЖШС) үшін.`,
+        bill_cond_title: `ЖК және ЖШС үшін шарт`,
+        bill_cond_desc: `Төлем шотын шығару және жабу құжаттарын (АВР, ЭСФ) ұсыну тек <span class="font-semibold">жарнама кабинетін кемінде 200 000 ₸ сомаға толықтырған кезде</span> (жазылым құнын есептемегенде) қолжетімді.`,
+        bill_comp_lbl: `ЖК немесе ЖШС атауы`,
+        bill_bin_lbl: `Компанияның БСН / ЖСН`,
+        bill_addr_lbl: `Заңды мекенжайы`,
+        bill_phone_lbl: `Байланыс телефон нөмірі`,
+        bill_amt_lbl: `Балансты толықтыру сомасы (кемінде 200 000 ₸)`,
+        bill_amt_unit: `₸ (+ жазылым)`,
+        bill_submit_btn: `Шот қалыптастыру және құжат сұрату →`,
+        rules_title: `Платформа ережелері мен құжаттары`,
+        doc_1: `1. Жария оферта шарты`,
+        doc_2: `2. Құпиялылық саясаты`,
+        doc_3: `3. Дербес деректерді өңдеу саясаты`,
+        doc_4: `4. Токендерді пайдалану және қайтармау ережелері`,
+        faq_page_title: `Жиі қойылатын сұрақтар`,
+        cfaq_1_q: `Instagram құпиясөзін беру керек пе?`,
+        cfaq_1_a: `Жоқ. Жарнама жарияланымның ресми серіктестік коды арқылы іске қосылады — аккаунтыңызға кіру қажет емес.`,
+        cfaq_2_q: `Жарнама кабинеті бұғатталса не болады?`,
+        cfaq_2_a: `Бұғаттау тәуекелі кез келген жарнама жүйесінде бар, бірақ бұғатталған жағдайда біз кампанияңызды жедел түрде резервтік кабинетке ауыстырамыз. Жеке карталарыңыз бен Instagram аккаунтыңыз зардап шекпейді.`,
+        cfaq_3_q: `Іске қосу қанша уақыт алады?`,
+        cfaq_3_a: `Орташа іске қосу 24–48 сағатты алады (қорымен көрсетеміз, әдетте жарнама ертерек қосылады).`,
+        cfaq_4_q: `Сатылым мен өтінімдерге кім жауап береді?`,
+        cfaq_4_a: `Платформа жарнаманы техникалық іске қосу мен көрсетуді қамтамасыз етеді, ал сатылым конверсиясы мен өтінімдерді өңдеуге жарнама беруші жауап береді.`,
+        prof_name: `Есімі:`,
+        prof_nick: `Telegram никнеймі:`,
+        prof_lang: `Telegram тілі:`,
+        prof_offer: `Оферта мен ережелер акцепті:`,
+        prof_offer_ok: `Расталды ✓`,
+        del_sec_title: `Аккаунтты басқару`,
+        del_sec_desc: `Сіз кез келген уақытта жеке кабинетіңізді өшіріп, профиль деректерін тазалай аласыз.`,
+        del_btn: `Жеке кабинетті өшіру`,
+        topup_modal_title: `Kaspi Pay арқылы есептеу және төлеу`,
+        topup_step1: `1. Жазылым тарифін таңдаңыз`,
+        opt_no_sub: `Жазылымсыз (тек балансты толықтыру) — 0 ₸`,
+        topup_step2: `2. Жарнама балансы (кемінде 35 000 ₸)`,
+        calc_sub_lbl: `Жазылым тарифі:`,
+        calc_bal_lbl: `Жарнама балансына:`,
+        calc_tot_lbl: `Барлығы төлеуге:`,
+        btn_copy: `Көшіру`,
+        btn_go_kaspi: `Kaspi-де төлеуге өту`,
+        btn_receipt_tg: `Чекті Telegram-ға`,
+        btn_receipt_wa: `Чекті WhatsApp-қа`,
+        del_modal_title: `Жеке кабинетті өшіру`,
+        del_modal_desc: `Жеке кабинетіңізді (<span class="font-semibold text-[#0A0A0B]">taps</span>) өшіргіңіз келетініне сенімдісіз бе? Барлық жергілікті баптаулар, өтінімдер тарихы және профиль байланысы өшіріледі. Пайдаланылмаған токендер теңгеге қайтарылмайды.`,
+        btn_cancel: `Бас тарту`,
+        btn_confirm_del: `Иә, өшіру`,
+        adcode_title: `Instagram-да жарияланым кодын қалай алуға болады`,
         adcode_steps: `<li>Instagram кәсіби аккаунтыңызда қажетті постты немесе Reels-ті ашыңыз.</li><li>Жарияланымның жоғарғы оң жақ бұрышындағы үш нүктені (<span class="font-medium text-[#0A0A0B]">•••</span>) басыңыз.</li><li><span class="font-medium text-[#0A0A0B]">«Серіктестік контент»</span> (Branded Content) тармағын таңдаңыз.</li><li><span class="font-medium text-[#0A0A0B]">«Серіктеске жарияланымды жылжытуға рұқсат беру»</span> түймесін қосып, <span class="font-medium text-[#0A0A0B]">«Код алу»</span> батырмасын басыңыз да осында қойыңыз.</li>`,
-        btn_got_it: 'Түсінікті',
+        btn_got_it: `Түсінікті`,
         docs: {
           offer: {
-            title: 'Жария оферта шарты',
-            body: '<p>ЖК «ҚҰСАЙЫНОВ» (ЖСН/БСН 990625301378) жарнамалық хабарландыруларды техникалық іске қосу және көрсету үшін TAPS by The Ali Agency платформасына қолжетімділік береді. Платформа жарнаманы орналастыру мен көрсетуге жауап береді, бірақ жарнама берушінің кликтер, өтінімдер және сатылым санына кепілдік бермейді.</p>'
+            title: `Жария оферта шарты`,
+            body: `<p>ЖК «ҚҰСАЙЫНОВ» (ЖСН/БСН 990625301378) жарнамалық хабарландыруларды техникалық іске қосу және көрсету үшін TAPS by The Ali Agency платформасына қолжетімділік береді. Платформа жарнаманы орналастыру мен көрсетуге жауап береді, бірақ жарнама берушінің кликтер, өтінімдер және сатылым санына кепілдік бермейді.</p>`
           },
           privacy: {
-            title: 'Құпиялылық саясаты',
-            body: '<p>TAPS by The Ali Agency платформасы Instagram және Facebook құпиясөздерін сұрамайды және сақтамайды. Берілген сілтемелер, жарияланым кодтары және деректемелер тек жарнамалық кампанияларды іске қосу және жабу құжаттарын рәсімдеу үшін пайдаланылады.</p>'
+            title: `Құпиялылық саясаты`,
+            body: `<p>TAPS by The Ali Agency платформасы Instagram және Facebook құпиясөздерін сұрамайды және сақтамайды. Берілген сілтемелер, жарияланым кодтары және деректемелер тек жарнамалық кампанияларды іске қосу және жабу құжаттарын рәсімдеу үшін пайдаланылады.</p>`
           },
           pd: {
-            title: 'Дербес деректерді өңдеу саясаты',
-            body: '<p>ҚР «Дербес деректер және оларды қорғау туралы» Заңына сәйкес Пайдаланушы жеке кабинетте жұмыс істеу және төлем шоттарын шығару үшін Telegram ID, есімі және төлем деректерін өңдеуге келісім береді.</p>'
+            title: `Дербес деректерді өңдеу саясаты`,
+            body: `<p>ҚР «Дербес деректер және оларды қорғау туралы» Заңына сәйкес Пайдаланушы жеке кабинетте жұмыс істеу және төлем шоттарын шығару үшін Telegram ID, есімі және төлем деректерін өңдеуге келісім береді.</p>`
           },
           tokens: {
-            title: 'Токендерді пайдалану және қайтармау ережелері',
-            body: '<p>1 TAPS токен = 1 ₸. Ең аз күндік шығын — күніне 5 000 токен, жарнама балансын ең аз толықтыру — 35 000 токен. Толықтырылғаннан кейін қаражат жарнама шлюзінде резервтеледі — токендерді теңгеге кері шығару мүмкін емес. Жазылым мерзімі аяқталғанда қалған токендер ұзартқанға дейін баланста сақталады.</p>'
+            title: `Токендерді пайдалану және қайтармау ережелері`,
+            body: `<p>1 TAPS токен = 1 ₸. Ең аз күндік шығын — күніне 5 000 токен, жарнама балансын ең аз толықтыру — 35 000 токен. Толықтырылғаннан кейін қаражат жарнама шлюзінде резервтеледі — токендерді теңгеге кері шығару мүмкін емес. Жазылым мерзімі аяқталғанда қалған токендер ұзартқанға дейін баланста сақталады.</p>`
           }
         }
       }
     };
 
-    function setCabLang(lang) {
+    function syncLangButtons(ruId, kzId) {
+      const btnRu = document.getElementById(ruId);
+      const btnKz = document.getElementById(kzId);
+      if (!btnRu || !btnKz) return;
+      btnRu.className = currentLang === 'ru'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+      btnKz.className = currentLang === 'kz'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+    }
+
+    window.setCabLang = function(lang) {
       currentLang = lang === 'kz' ? 'kz' : 'ru';
       localStorage.setItem('taps_lang', currentLang);
       document.documentElement.lang = currentLang === 'kz' ? 'kk' : 'ru';
 
-      const btnRu = document.getElementById('lang-btn-ru');
-      const btnKz = document.getElementById('lang-btn-kz');
-      if (btnRu && btnKz) {
-        btnRu.className = currentLang === 'ru'
-          ? 'px-2 py-1 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2 py-1 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-        btnKz.className = currentLang === 'kz'
-          ? 'px-2 py-1 rounded-full text-[10px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2 py-1 rounded-full text-[10px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-      }
+      syncLangButtons('lang-btn-ru', 'lang-btn-kz');
+      syncLangButtons('drawer-lang-ru', 'drawer-lang-kz');
 
       const dict = I18N_CAB[currentLang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1308,20 +1323,22 @@
       const uid = user ? user.id : 'guest';
       renderCampaigns(JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]'));
       renderTopupHistory(JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]'));
-    }
+    };
 
-    function setSlide(index) {
+    window.setSlide = function(index) {
       currentSlide = index;
       const track = document.getElementById('slider-track');
-      if (track) track.style.transform = `translateX(-${index * 100}%)`;
-      document.getElementById('slide-dot-0').className = index === 0 ? 'w-4 h-1.5 rounded-full bg-white transition-all' : 'w-1.5 h-1.5 rounded-full bg-white/40 transition-all';
-      document.getElementById('slide-dot-1').className = index === 1 ? 'w-4 h-1.5 rounded-full bg-white transition-all' : 'w-1.5 h-1.5 rounded-full bg-white/40 transition-all';
-    }
+      if (track) track.style.transform = `translateX(calc(-${index * 100}% - ${index * 12}px))`;
+      const d0 = document.getElementById('slide-dot-0');
+      const d1 = document.getElementById('slide-dot-1');
+      if (d0) d0.className = index === 0 ? 'w-4 h-1.5 rounded-full bg-[#1877F2] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
+      if (d1) d1.className = index === 1 ? 'w-4 h-1.5 rounded-full bg-[#1877F2] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
+    };
 
     setInterval(() => {
       currentSlide = (currentSlide + 1) % 2;
-      setSlide(currentSlide);
-    }, 5000);
+      window.setSlide(currentSlide);
+    }, 5500);
 
     const GEO_GROUPS = [
       { title: 'Вся страна / Бүкіл ел', items: ['Весь Казахстан'] },
@@ -1353,28 +1370,28 @@
       })[m]);
     }
 
-    function openCabDoc(key) {
+    window.openCabDoc = function(key) {
       const doc = I18N_CAB[currentLang].docs[key];
       if (!doc) return;
       document.getElementById('cab-doc-title').innerText = doc.title;
       document.getElementById('cab-doc-body').innerHTML = doc.body;
       document.getElementById('cab-doc-modal').classList.remove('hidden');
-    }
-    function closeCabDoc() {
+    };
+    window.closeCabDoc = function() {
       document.getElementById('cab-doc-modal').classList.add('hidden');
-    }
+    };
 
-    function toggleAdcodeGuide(open) {
+    window.toggleAdcodeGuide = function(open) {
       document.getElementById('adcode-modal').classList.toggle('hidden', !open);
-    }
+    };
 
-    function openDeleteAccountModal() {
+    window.openDeleteAccountModal = function() {
       document.getElementById('delete-account-modal').classList.remove('hidden');
-    }
-    function closeDeleteAccountModal() {
+    };
+    window.closeDeleteAccountModal = function() {
       document.getElementById('delete-account-modal').classList.add('hidden');
-    }
-    async function confirmDeleteAccount() {
+    };
+    window.confirmDeleteAccount = async function() {
       const btn = document.getElementById('confirm-delete-btn');
       btn.disabled = true;
       btn.innerText = currentLang === 'kz' ? 'Өшірілуде...' : 'Удаление...';
@@ -1403,22 +1420,22 @@
       } else {
         window.location.href = 'index.html';
       }
-    }
+    };
 
-    function openTopupModal(subPreset, balPreset) {
+    window.openTopupModal = function(subPreset, balPreset) {
       if (typeof subPreset === 'number') document.getElementById('topup-sub-select').value = String(subPreset);
       if (typeof balPreset === 'number') document.getElementById('topup-amount-input').value = balPreset;
       updateTopupCalc();
       document.getElementById('topup-feedback').classList.add('hidden');
       document.getElementById('topup-modal').classList.remove('hidden');
-    }
-    function closeTopupModal() {
+    };
+    window.closeTopupModal = function() {
       document.getElementById('topup-modal').classList.add('hidden');
-    }
-    function setTopupPreset(val) {
+    };
+    window.setTopupPreset = function(val) {
       document.getElementById('topup-amount-input').value = val;
       updateTopupCalc();
-    }
+    };
     function getTopupTotals() {
       const subSelect = document.getElementById('topup-sub-select');
       const subCost = Math.max(0, Number(subSelect.value) || 0);
@@ -1426,21 +1443,21 @@
       const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
       return { subCost, subLabel, balAmount, total: subCost + balAmount };
     }
-    function updateTopupCalc() {
+    window.updateTopupCalc = function() {
       const { subCost, balAmount, total } = getTopupTotals();
       document.getElementById('calc-sub-display').innerText = `${subCost.toLocaleString('ru-RU')} ₸`;
       document.getElementById('calc-bal-display').innerText = `${balAmount.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
       document.getElementById('calc-total-display').innerText = `${total.toLocaleString('ru-RU')} ₸`;
       const hintEl = document.getElementById('calc-manual-hint');
       if (hintEl) hintEl.innerText = `${total.toLocaleString('ru-RU')} ₸`;
-    }
-    function copyTopupTotal() {
+    };
+    window.copyTopupTotal = function() {
       const { total } = getTopupTotals();
       const btn = document.getElementById('copy-total-btn');
       if (navigator.clipboard) navigator.clipboard.writeText(String(total)).catch(() => {});
       btn.innerText = currentLang === 'kz' ? 'Дайын ✓' : 'Готово ✓';
       setTimeout(() => { btn.innerText = I18N_CAB[currentLang].btn_copy; }, 1500);
-    }
+    };
     function validateTopupAmounts() {
       const { balAmount, total } = getTopupTotals();
       if (balAmount > 0 && balAmount < 35000) {
@@ -1457,7 +1474,7 @@
       }
       return true;
     }
-    function openKaspiPay(e) {
+    window.openKaspiPay = function(e) {
       if (!validateTopupAmounts()) {
         e.preventDefault();
         return;
@@ -1466,9 +1483,9 @@
         e.preventDefault();
         tg.openLink(PAYMENT_URL);
       }
-    }
+    };
 
-    function sendReceipt(channel) {
+    window.sendReceipt = function(channel) {
       if (!validateTopupAmounts()) return;
       const { subCost, subLabel, balAmount, total } = getTopupTotals();
 
@@ -1529,10 +1546,11 @@
 
       if (tg && tg.openLink) tg.openLink(targetUrl);
       else window.open(targetUrl, '_blank');
-    }
+    };
 
     function renderTopupHistory(list) {
       const container = document.getElementById('hist-list-topup');
+      if (!container) return;
       if (!list || list.length === 0) {
         container.innerHTML = `<div class="py-5 text-center text-[#6B7280]">${I18N_CAB[currentLang].empty_topup}</div>`;
         return;
@@ -1548,9 +1566,10 @@
       `).join('');
     }
 
-    function toggleDrawer(open) {
+    window.toggleDrawer = function(open) {
       const drawer = document.getElementById('side-drawer');
       const overlay = document.getElementById('side-drawer-overlay');
+      if (!drawer || !overlay) return;
       if (open) {
         overlay.classList.remove('hidden');
         drawer.classList.remove('-translate-x-full');
@@ -1558,9 +1577,9 @@
         drawer.classList.add('-translate-x-full');
         overlay.classList.add('hidden');
       }
-    }
+    };
 
-    function selectMenu(view) {
+    window.selectMenu = function(view) {
       currentView = view;
       ['dashboard', 'profile', 'launch', 'campaigns', 'calculator', 'creatives', 'finance', 'billing', 'rules', 'faq'].forEach(v => {
         const viewEl = document.getElementById('view-' + v);
@@ -1586,15 +1605,15 @@
         }
       }
 
-      toggleDrawer(false);
+      window.toggleDrawer(false);
       window.scrollTo(0, 0);
-    }
+    };
 
-    function toggleLaunchScreen() {
-      selectMenu(currentView === 'launch' ? 'dashboard' : 'launch');
-    }
+    window.toggleLaunchScreen = function() {
+      window.selectMenu(currentView === 'launch' ? 'dashboard' : 'launch');
+    };
 
-    function switchHistoryTab(tab) {
+    window.switchHistoryTab = function(tab) {
       const btnTopup = document.getElementById('hist-tab-topup');
       const btnSpend = document.getElementById('hist-tab-spend');
       const listTopup = document.getElementById('hist-list-topup');
@@ -1611,9 +1630,9 @@
         listSpend.classList.remove('hidden');
         listTopup.classList.add('hidden');
       }
-    }
+    };
 
-    function handleWaPhoneMask(input) {
+    window.handleWaPhoneMask = function(input) {
       let digits = input.value.replace(/\D/g, '');
       if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
         digits = digits.slice(1);
@@ -1628,8 +1647,502 @@
 
       input.value = formatted;
       buildWaLink(digits);
-    }
+    };
 
     function buildWaLink(digitsOverride) {
+      const phoneInput = document.getElementById('wa-phone-input');
+      const textInput = document.getElementById('wa-text-input');
+      const previewEl = document.getElementById('wa-preview-url');
+      const testBtn = document.getElementById('wa-test-btn');
+      if (!phoneInput || !previewEl || !testBtn) return;
+
       const raw = typeof digitsOverride === 'string'
-        ?
+        ? digitsOverride
+        : phoneInput.value.replace(/\D/g, '');
+      const text = textInput ? textInput.value.trim() : '';
+
+      if (!raw || raw.length < 10) {
+        generatedWaUrl = '';
+        previewEl.innerText = I18N_CAB[currentLang].wa_wait_digits;
+        testBtn.href = '#';
+        return;
+      }
+
+      const fullPhone = '7' + raw;
+      generatedWaUrl = text
+        ? `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/${fullPhone}`;
+
+      previewEl.innerText = generatedWaUrl;
+      testBtn.href = generatedWaUrl;
+    }
+
+    window.testWaLink = function(e) {
+      if (!generatedWaUrl) {
+        e.preventDefault();
+        alert(currentLang === 'kz'
+          ? '+7-ден кейін 10 таңбалы дұрыс WhatsApp нөмірін енгізіңіз.'
+          : 'Введите корректный 10-значный номер WhatsApp после +7.');
+        return;
+      }
+      if (tg && tg.openLink) {
+        e.preventDefault();
+        tg.openLink(generatedWaUrl);
+      }
+    };
+
+    window.setDestMode = function(mode) {
+      destMode = mode;
+      const btnWa = document.getElementById('dest-btn-wa');
+      const btnSite = document.getElementById('dest-btn-site');
+      const boxWa = document.getElementById('dest-box-wa');
+      const boxSite = document.getElementById('dest-box-site');
+
+      if (mode === 'wa') {
+        btnWa.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
+        btnSite.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+        boxWa.classList.remove('hidden');
+        boxSite.classList.add('hidden');
+      } else {
+        btnSite.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
+        btnWa.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+        boxSite.classList.remove('hidden');
+        boxWa.classList.add('hidden');
+      }
+    };
+
+    window.toggleGeoDropdown = function(forceState) {
+      const panel = document.getElementById('geo-dropdown-panel');
+      const chevron = document.getElementById('geo-chevron');
+      const willOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+
+      if (willOpen) {
+        panel.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        panel.classList.add('hidden');
+        chevron.classList.remove('rotate-180');
+      }
+    };
+
+    function renderGeoOptions(filterText = '') {
+      const container = document.getElementById('geo-options-scroll');
+      if (!container) return;
+      const q = filterText.trim().toLowerCase();
+
+      container.innerHTML = GEO_GROUPS.map(group => {
+        const filtered = group.items.filter(item => item.toLowerCase().includes(q));
+        if (filtered.length === 0) return '';
+        return `
+          <div>
+            <div class="text-[10px] font-medium uppercase tracking-wider text-[#6B7280] mb-1">${group.title}</div>
+            <div class="space-y-1">
+              ${filtered.map(item => `
+                <label class="flex items-center gap-2.5 py-1 px-1.5 rounded-lg hover:bg-[#F2F4F7] cursor-pointer text-xs">
+                  <input type="checkbox" value="${item}" ${selectedGeo.has(item) ? 'checked' : ''}
+                         onchange="toggleGeoItem('${item}', this.checked)"
+                         class="w-4 h-4 rounded border-slate-300 text-[#1877F2] focus:ring-[#1877F2] shrink-0">
+                  <span class="text-[#0A0A0B] font-normal">${item}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-[#6B7280] text-center py-3">—</div>';
+    }
+
+    window.filterGeoList = function() {
+      renderGeoOptions(document.getElementById('geo-search-input').value);
+    };
+
+    window.toggleGeoItem = function(item, checked) {
+      if (checked) {
+        if (item === 'Весь Казахстан') selectedGeo.clear();
+        else selectedGeo.delete('Весь Казахстан');
+        selectedGeo.add(item);
+      } else {
+        selectedGeo.delete(item);
+      }
+      renderGeoOptions(document.getElementById('geo-search-input').value);
+      updateGeoSummary();
+    };
+
+    function updateGeoSummary() {
+      const arr = Array.from(selectedGeo);
+      const summaryEl = document.getElementById('geo-selected-summary');
+      const countEl = document.getElementById('geo-count-label');
+      if (summaryEl) summaryEl.innerText = arr.length > 0 ? arr.join(', ') : '...';
+      if (countEl) countEl.innerText = `${currentLang === 'kz' ? 'Таңдалды' : 'Выбрано'}: ${arr.length}`;
+    }
+
+    function initAgeSelectors() {
+      const fromEl = document.getElementById('f-age-from');
+      const toEl = document.getElementById('f-age-to');
+      if (!fromEl || !toEl) return;
+      let fromHtml = '';
+      let toHtml = '';
+
+      for (let age = 18; age <= 65; age++) {
+        fromHtml += `<option value="${age}" ${age === 18 ? 'selected' : ''}>${age}</option>`;
+        toHtml += `<option value="${age === 65 ? '65+' : age}" ${age === 65 ? 'selected' : ''}>${age === 65 ? '65+' : age}</option>`;
+      }
+      fromEl.innerHTML = fromHtml;
+      toEl.innerHTML = toHtml;
+    }
+
+    window.syncAgeRange = function() {
+      const fromVal = parseInt(document.getElementById('f-age-from').value, 10);
+      const toEl = document.getElementById('f-age-to');
+      const toVal = toEl.value === '65+' ? 65 : parseInt(toEl.value, 10);
+      if (toVal < fromVal) toEl.value = fromVal === 65 ? '65+' : String(fromVal);
+    };
+
+    window.sendCreativeOrder = function() {
+      const note = document.getElementById('creo-order-note').value.trim();
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const msg = currentLang === 'kz'
+        ? encodeURIComponent(
+            `Сәлеметсіз бе! TAPS by The Ali Agency-де креатив жасатуға тапсырыс бергім келеді.\n` +
+            `• Тапсырма: ${note || 'Видео/статика бойынша кеңес қажет'}\n` +
+            `• Telegram ID: ${user ? user.id : 'көрсетілмеген'}`
+          )
+        : encodeURIComponent(
+            `Здравствуйте! Хочу заказать разработку креатива в TAPS by The Ali Agency.\n` +
+            `• Задача: ${note || 'Нужна консультация по видео/статике'}\n` +
+            `• Telegram ID: ${user ? user.id : 'не указан'}`
+          );
+      const url = `https://t.me/gymconnect_kz?text=${msg}`;
+      if (tg && tg.openLink) tg.openLink(url);
+      else window.open(url, '_blank');
+    };
+
+    window.requestCampaignAction = function(campaignName, actionType) {
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const actionLabel = currentLang === 'kz'
+        ? (actionType === 'pause' ? 'паузаға қоюды' : 'бюджетін өзгертуді')
+        : (actionType === 'pause' ? 'поставить на паузу' : 'изменить бюджет');
+      const msg = currentLang === 'kz'
+        ? encodeURIComponent(`Сәлеметсіз бе! «${campaignName}» кампаниясын ${actionLabel} сұраймын.\n• Telegram ID: ${user ? user.id : '—'}`)
+        : encodeURIComponent(`Здравствуйте! Прошу ${actionLabel} по кампании «${campaignName}».\n• Telegram ID: ${user ? user.id : 'не указан'}`);
+      const url = `https://t.me/gymconnect_kz?text=${msg}`;
+      if (tg && tg.openLink) tg.openLink(url);
+      else window.open(url, '_blank');
+    };
+
+    function renderCampaigns(campaigns) {
+      const dashContainer = document.getElementById('cab-campaigns-list');
+      const allContainer = document.getElementById('cab-all-campaigns-list');
+      const dict = I18N_CAB[currentLang];
+
+      if (!campaigns || campaigns.length === 0) {
+        if (dashContainer) {
+          dashContainer.innerHTML = `
+            <button type="button" onclick="selectMenu('launch')"
+                    class="w-full text-xs text-[#6B7280] bg-[#F2F4F7] hover:bg-slate-200/70 p-4 rounded-2xl text-center transition">
+              ${dict.empty_rk_dash}
+            </button>`;
+        }
+        if (allContainer) {
+          allContainer.innerHTML = `<div class="text-xs text-[#6B7280] bg-[#F2F4F7] p-4 rounded-2xl text-center">${dict.empty_rk_all}</div>`;
+        }
+        return;
+      }
+
+      const pauseLabel = currentLang === 'kz' ? 'Паузаға қою' : 'Поставить на паузу';
+      const budgetLabel = currentLang === 'kz' ? 'Бюджетті өзгерту' : 'Изменить бюджет';
+
+      const cardsHtml = campaigns.map(c => {
+        const name = escapeHtml(c.name || c.adcode || 'Кампания');
+        const status = escapeHtml(c.status || (currentLang === 'kz' ? 'Модерацияда' : 'На модерации'));
+        const budget = escapeHtml(c.budget || `${c.spend_kzt || 0} ток.`);
+        const city = escapeHtml(c.city || 'Весь Казахстан');
+        return `
+          <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-xs text-[#0A0A0B] truncate">${name}</div>
+                <div class="text-[11px] text-[#6B7280] mt-0.5 truncate">${city} • ${budget}</div>
+              </div>
+              <span class="text-[10px] font-medium text-[#1877F2] bg-white px-2 py-0.5 rounded-md shrink-0">${status}</span>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-200/60">
+              <button type="button" onclick="requestCampaignAction('${name}', 'pause')"
+                      class="flex-1 py-1.5 px-2.5 rounded-lg bg-white text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-50">
+                ${pauseLabel}
+              </button>
+              <button type="button" onclick="requestCampaignAction('${name}', 'budget')"
+                      class="flex-1 py-1.5 px-2.5 rounded-lg bg-white text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-50">
+                ${budgetLabel}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (dashContainer) dashContainer.innerHTML = cardsHtml;
+      if (allContainer) allContainer.innerHTML = cardsHtml;
+    }
+
+    function applyTelegramProfile(user) {
+      if (!user) return;
+      const firstName = user.first_name || 'Клиент';
+      const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || firstName;
+      const nick = user.username ? `@${user.username}` : '—';
+      const letter = firstName.charAt(0).toUpperCase() || 'T';
+
+      document.getElementById('cab-user-name').innerText = firstName;
+      document.getElementById('cab-header-subtitle').innerText = `ID: ${user.id}`;
+      document.getElementById('drawer-user-name').innerText = fullName;
+      document.getElementById('drawer-user-nick').innerText = nick;
+      document.getElementById('drawer-user-id').innerText = `ID: ${user.id}`;
+
+      document.getElementById('prof-full-name').innerText = fullName;
+      document.getElementById('prof-nick-badge').innerText = nick;
+      document.getElementById('prof-first-name').innerText = firstName;
+      document.getElementById('prof-username').innerText = nick;
+      document.getElementById('prof-tg-id').innerText = user.id;
+      if (user.language_code) document.getElementById('prof-lang').innerText = user.language_code.toUpperCase();
+
+      if (user.photo_url) {
+        const imgTag = `<img src="${user.photo_url}" alt="${escapeHtml(firstName)}" class="w-full h-full object-cover">`;
+        document.getElementById('drawer-avatar-wrap').innerHTML = imgTag;
+        document.getElementById('prof-avatar-wrap').innerHTML = imgTag;
+      } else {
+        document.getElementById('drawer-avatar-letter').innerText = letter;
+        document.getElementById('prof-avatar-letter').innerText = letter;
+      }
+    }
+
+    function updateSubscriptionUI(isActive) {
+      isSubActiveState = Boolean(isActive);
+      const dict = I18N_CAB[currentLang];
+      const dot = document.getElementById('sub-status-dot');
+      const txt = document.getElementById('sub-status-text');
+      const payBtn = document.getElementById('sub-pay-btn');
+      const finTxt = document.getElementById('fin-sub-status');
+      if (isActive) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#10B981] shrink-0';
+        txt.innerText = dict.sub_active;
+        txt.className = 'text-[#10B981]';
+        if (payBtn) payBtn.innerText = dict.sub_renew;
+        if (finTxt) {
+          finTxt.innerText = dict.sub_active;
+          finTxt.className = 'font-medium text-[#10B981]';
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        txt.innerText = dict.sub_inactive;
+        txt.className = 'text-amber-700';
+        if (payBtn) payBtn.innerText = dict.sub_pay;
+        if (finTxt) {
+          finTxt.innerText = dict.sub_inactive;
+          finTxt.className = 'font-medium text-amber-700';
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        renderGeoOptions();
+        updateGeoSummary();
+        initAgeSelectors();
+        window.setCabLang(currentLang);
+
+        const balEl = document.getElementById('cab-balance');
+        const finBalEl = document.getElementById('fin-kpi-bal');
+        const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        const uid = user ? user.id : 'guest';
+
+        const localCampaigns = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
+        const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
+        renderCampaigns(localCampaigns);
+        renderTopupHistory(localTopups);
+
+        if (user) {
+          applyTelegramProfile(user);
+          const cached = localStorage.getItem('taps_profile_' + user.id);
+          if (cached) {
+            try {
+              const p = JSON.parse(cached);
+              if (p.balance !== undefined) {
+                const balNum = Number(p.balance || 0);
+                balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
+                if (finBalEl) finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
+                updateSubscriptionUI(balNum > 0 || Boolean(p.sub_active));
+              }
+            } catch (e) {}
+          }
+        }
+
+        if (initData) {
+          try {
+            const res = await fetch(SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'auth', initData: initData })
+            });
+            const data = await res.json();
+
+            if (data.status === 'ok') {
+              const balNum = Number(data.balance || 0);
+              balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
+              if (finBalEl) finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
+              updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active));
+
+              if (Array.isArray(data.campaigns) && data.campaigns.length > 0) {
+                renderCampaigns(data.campaigns);
+              }
+
+              if (user) {
+                localStorage.setItem('taps_reg_' + user.id, '1');
+                localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
+                  name: data.user.first_name || user.first_name,
+                  balance: balNum,
+                  sub_active: balNum > 0 || Boolean(data.subscription_active)
+                }));
+              }
+              if (tg && tg.CloudStorage) {
+                tg.CloudStorage.setItem('taps_registered', '1');
+              }
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        const launchForm = document.getElementById('cab-launch-form');
+        if (launchForm) {
+          launchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const finalLink = destMode === 'wa' ? generatedWaUrl : document.getElementById('site-url-input').value.trim();
+
+            if (!finalLink) {
+              alert(destMode === 'wa'
+                ? (currentLang === 'kz' ? '+7-ден кейін 10 таңбалы WhatsApp нөмірін енгізіңіз.' : 'Введите 10 цифр номера WhatsApp после +7.')
+                : (currentLang === 'kz' ? 'Сайтқа немесе Kaspi-ге сілтемені қойыңыз.' : 'Вставьте ссылку на сайт или Kaspi.'));
+              return;
+            }
+
+            const citiesArr = Array.from(selectedGeo);
+            if (citiesArr.length === 0) {
+              alert(currentLang === 'kz'
+                ? 'Қазақстанның кемінде бір қаласын немесе облысын таңдаңыз.'
+                : 'Выберите хотя бы один город или область Казахстана.');
+              return;
+            }
+
+            const budgetVal = Number(document.getElementById('f-budget').value);
+            if (!budgetVal || budgetVal < 5000) {
+              alert(currentLang === 'kz'
+                ? 'Ең аз күндік лимит — күніне 5 000 токен.'
+                : 'Минимальный дневной лимит составляет 5 000 токенов/день.');
+              return;
+            }
+
+            const adcodeVal = document.getElementById('f-adcode').value.trim();
+            const ageFrom = document.getElementById('f-age-from').value;
+            const ageTo = document.getElementById('f-age-to').value;
+            const budgetText = `${budgetVal.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен/күн' : 'токенов/день'}`;
+            const cityText = citiesArr.join(', ');
+
+            const btn = document.getElementById('cab-submit-btn');
+            const statusEl = document.getElementById('cab-launch-status');
+            btn.disabled = true;
+            btn.innerText = currentLang === 'kz' ? 'Өтінім жіберілуде...' : 'Отправка заявки...';
+
+            const payload = {
+              action: 'launch',
+              initData: initData,
+              adcode: adcodeVal,
+              link: finalLink,
+              gender: document.getElementById('f-gender').value,
+              age: `${ageFrom}–${ageTo}`,
+              city: cityText,
+              budget: budgetText
+            };
+
+            try {
+              if (initData) {
+                await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+              }
+
+              const updatedLaunches = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
+              updatedLaunches.unshift({
+                name: `РК • ${adcodeVal.slice(0, 14)}...`,
+                city: cityText,
+                budget: budgetText,
+                status: currentLang === 'kz' ? 'Модерацияда' : 'На модерации'
+              });
+              localStorage.setItem('taps_launches_' + uid, JSON.stringify(updatedLaunches));
+              renderCampaigns(updatedLaunches);
+
+              statusEl.classList.remove('hidden');
+              statusEl.innerText = currentLang === 'kz'
+                ? 'Өтінім қабылданды! Іске қосу 24–48 сағат ішінде орындалады, хабарлама Telegram-ға келеді.'
+                : 'Заявка принята! Средний запуск займёт 24–48 часов (обычно быстрее), уведомление придёт в Telegram.';
+              e.target.reset();
+              buildWaLink('');
+              selectedGeo = new Set(['Весь Казахстан']);
+              renderGeoOptions();
+              updateGeoSummary();
+              initAgeSelectors();
+            } catch (err) {
+              statusEl.classList.remove('hidden');
+              statusEl.innerText = currentLang === 'kz'
+                ? 'Өтінім қабылданды! Хабарлама Telegram-ға келеді.'
+                : 'Заявка принята! Уведомление о запуске придёт в Telegram.';
+            } finally {
+              btn.disabled = false;
+              btn.innerText = I18N_CAB[currentLang].btn_submit_launch;
+            }
+          });
+        }
+
+        const billingForm = document.getElementById('billing-form');
+        if (billingForm) {
+          billingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = Number(document.getElementById('b-amount').value);
+            if (!amount || amount < 200000) {
+              alert(currentLang === 'kz'
+                ? 'ЖК және ЖШС үшін шот пен жабу құжаттарын (АВР, ЭСФ) рәсімдеу тек жарнама балансын 200 000 ₸ бастап толықтырғанда қолжетімді.'
+                : 'Выставление счёта и закрывающих документов (АВР, ЭСФ) для ИП и ТОО доступно только при пополнении рекламного баланса от 200 000 ₸.');
+              return;
+            }
+
+            const company = document.getElementById('b-company').value.trim();
+            const bin = document.getElementById('b-bin').value.trim();
+            const address = document.getElementById('b-address').value.trim();
+            const phone = document.getElementById('b-phone').value.trim();
+            const tgId = user ? user.id : '—';
+
+            const msg = currentLang === 'kz'
+              ? encodeURIComponent(
+                  `Сәлеметсіз бе! ЖК/ЖШС үшін төлем шотын шығарып, жабу құжаттарын (АВР, ЭСФ) дайындауды сұраймын:\n` +
+                  `• Компания: ${company}\n` +
+                  `• БСН/ЖСН: ${bin}\n` +
+                  `• Заңды мекенжай: ${address}\n` +
+                  `• Телефон: ${phone}\n` +
+                  `• Баланс толықтыру: ${amount.toLocaleString('ru-RU')} ₸ (+ жазылым)\n` +
+                  `• Telegram ID: ${tgId}`
+                )
+              : encodeURIComponent(
+                  `Здравствуйте! Прошу выставить счёт на оплату для ИП/ТОО и подготовить закрывающие документы (АВР, ЭСФ):\n` +
+                  `• Компания: ${company}\n` +
+                  `• БИН/ИИН: ${bin}\n` +
+                  `• Юр. адрес: ${address}\n` +
+                  `• Телефон: ${phone}\n` +
+                  `• Пополнение баланса: ${amount.toLocaleString('ru-RU')} ₸ (+ подписка)\n` +
+                  `• Telegram ID: ${tgId}`
+                );
+            const waUrl = `https://wa.me/77783908519?text=${msg}`;
+            if (tg && tg.openLink) tg.openLink(waUrl);
+            else window.open(waUrl, '_blank');
+          });
+        }
+      } catch (globalErr) {
+        console.error('Init error:', globalErr);
+      }
+    });
+  </script>
+</body>
+</html>
