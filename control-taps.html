@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>taps — Панель управления (CRM)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F2F4F7;
+      color: #0A0A0B;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pb-12">
+
+  <!-- ЭКРАН 1: АВТОРИЗАЦИЯ АДМИНИСТРАТОРА (SUPABASE AUTH) -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-slate-200/80 shadow-sm space-y-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-[12px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 100 100" fill="none">
+            <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+            <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps CRM</div>
+          <div class="text-[11px] font-medium text-[#6B7280] mt-1">Вход для администратора</div>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Email</label>
+          <input type="email" id="login-email" required autocomplete="email" placeholder="admin@taps.kz"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Пароль</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] outline-none">
+        </div>
+
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600"></div>
+
+        <button type="submit" id="login-submit-btn"
+                class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-semibold text-xs text-white shadow-xs">
+          Войти в панель управления →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ОСНОВНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ (СКРЫТА ДО ВХОДА) -->
+  <div id="crm-app" class="hidden flex-1 flex flex-col">
+
+    <!-- Верхняя шапка -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-4 py-3">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+              <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+              <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-base tracking-[-0.03em] text-[#0A0A0B] leading-none">taps CRM</div>
+            <div id="admin-email-badge" class="text-[11px] text-[#6B7280] truncate mt-0.5">—</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="refreshAllData()" id="refresh-btn"
+                  class="px-3 py-2 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-xs font-medium text-[#0A0A0B] transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Обновить</span>
+          </button>
+          <button type="button" onclick="handleLogout()"
+                  class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-medium text-red-600 transition">
+            Выйти
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 pt-4 space-y-4">
+
+      <!-- Сводка по базе -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-2xs">
+          <div class="text-[11px] font-medium text-[#6B7280]">Всего клиентов</div>
+          <div id="kpi-clients" class="text-xl font-semibold text-[#0A0A0B] mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-2xs">
+          <div class="text-[11px] font-medium text-[#6B7280]">Активных подписок</div>
+          <div id="kpi-subs" class="text-xl font-semibold text-[#10B981] mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-2xs">
+          <div class="text-[11px] font-medium text-[#6B7280]">Ожидают оплаты</div>
+          <div id="kpi-pending-pay" class="text-xl font-semibold text-amber-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-2xs">
+          <div class="text-[11px] font-medium text-[#6B7280]">РК на модерации</div>
+          <div id="kpi-pending-rk" class="text-xl font-semibold text-[#1877F2] mt-0.5">0</div>
+        </div>
+      </section>
+
+      <!-- Навигация по 3 вкладкам -->
+      <nav class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/70 shadow-2xs">
+        <button type="button" id="tab-btn-clients" onclick="switchTab('clients')"
+                class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#1877F2] text-white transition">
+          Клиенты (<span id="badge-clients">0</span>)
+        </button>
+        <button type="button" id="tab-btn-payments" onclick="switchTab('payments')"
+                class="py-2.5 px-3 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+          Пополнения (<span id="badge-payments">0</span>)
+        </button>
+        <button type="button" id="tab-btn-campaigns" onclick="switchTab('campaigns')"
+                class="py-2.5 px-3 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+          Заявки РК (<span id="badge-campaigns">0</span>)
+        </button>
+      </nav>
+
+      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 1: КЛИЕНТЫ                                         -->
+      <!-- ========================================================= -->
+      <section id="tab-clients" class="space-y-3">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex flex-col sm:flex-row gap-2">
+          <input type="text" id="client-search" oninput="renderClients()"
+                 placeholder="Поиск по имени, @username или Telegram ID..."
+                 class="w-full px-3.5 py-2 rounded-xl bg-[#F2F4F7] text-xs text-[#0A0A0B] placeholder-[#6B7280] focus:bg-white focus:border-[#1877F2] border border-transparent outline-none">
+          <select id="client-filter" onchange="renderClients()"
+                  class="px-3 py-2 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none shrink-0">
+            <option value="all">Все клиенты</option>
+            <option value="active_sub">С активной подпиской</option>
+            <option value="inactive_sub">Без подписки</option>
+            <option value="has_balance">С балансом &gt; 0</option>
+          </select>
+        </div>
+
+        <div id="clients-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 2: ПОПОЛНЕНИЯ И ОПЛАТА ПОДПИСКИ                   -->
+      <!-- ========================================================= -->
+      <section id="tab-payments" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[#6B7280]">Фильтр заявок:</span>
+          <select id="payment-filter" onchange="renderPayments()"
+                  class="px-3 py-1.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
+            <option value="all">Все заявки</option>
+            <option value="pending" selected>Ожидают проверки</option>
+            <option value="confirmed">Подтверждённые</option>
+            <option value="rejected">Отклонённые</option>
+          </select>
+        </div>
+
+        <div id="payments-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 3: ЗАЯВКИ НА ЗАПУСК РЕКЛАМЫ (РК)                  -->
+      <!-- ========================================================= -->
+      <section id="tab-campaigns" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex flex-col sm:flex-row gap-2">
+          <input type="text" id="campaign-search" oninput="renderCampaigns()"
+                 placeholder="Поиск по клиенту, adcode или городу..."
+                 class="w-full px-3.5 py-2 rounded-xl bg-[#F2F4F7] text-xs text-[#0A0A0B] placeholder-[#6B7280] focus:bg-white focus:border-[#1877F2] border border-transparent outline-none">
+          <select id="campaign-filter" onchange="renderCampaigns()"
+                  class="px-3 py-2 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none shrink-0">
+            <option value="all">Все статусы</option>
+            <option value="На модерации">На модерации</option>
+            <option value="Активна">Активна</option>
+            <option value="На паузе">На паузе</option>
+            <option value="Отклонена">Отклонена</option>
+          </select>
+        </div>
+
+        <div id="campaigns-list" class="space-y-3"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ / СПИСАНИЕ ТОКЕНОВ КЛИЕНТУ -->
+  <div id="balance-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="bal-modal-title" class="text-sm font-semibold text-[#0A0A0B]">Изменение баланса</h3>
+          <p id="bal-modal-client" class="text-[11px] text-[#6B7280] mt-0.5">—</p>
+        </div>
+        <button type="button" onclick="closeBalanceModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-[#F2F4F7] flex items-center justify-between text-xs">
+        <span class="text-[#6B7280]">Текущий баланс:</span>
+        <span id="bal-modal-current" class="font-semibold text-[#0A0A0B]">0 токенов</span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Сумма токенов (1 токен = 1 ₸)</label>
+        <input type="number" id="bal-modal-amount" min="1" step="500" placeholder="Например: 35000"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-sm font-semibold text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] border border-transparent outline-none">
+        <div class="flex gap-1.5 mt-2">
+          <button type="button" onclick="document.getElementById('bal-modal-amount').value=5000" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium hover:bg-slate-200">5 000</button>
+          <button type="button" onclick="document.getElementById('bal-modal-amount').value=35000" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium hover:bg-slate-200">35 000</button>
+          <button type="button" onclick="document.getElementById('bal-modal-amount').value=50000" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium hover:bg-slate-200">50 000</button>
+          <button type="button" onclick="document.getElementById('bal-modal-amount').value=100000" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium hover:bg-slate-200">100 000</button>
+        </div>
+      </div>
+
+      <button type="button" id="bal-modal-submit" onclick="submitBalanceChange()"
+              class="w-full py-3.5 px-4 rounded-xl bg-[#1877F2] text-white text-xs font-semibold transition">
+        Применить
+      </button>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (TOAST) -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#0A0A0B] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE -> PROJECT SETTINGS -> API
+    // (В коде используется только публичный anon key, защита обеспечена RLS)
+    // =========================================================================
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allClients = [];
+    let allPayments = [];
+    let allCampaigns = [];
+    let activeBalanceModal = { telegram_id: null, mode: 'add', current: 0 };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '—';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function copyText(text, label = 'Скопировано') {
+      try {
+        await navigator.clipboard.writeText(String(text));
+        showToast(`${label} ✓`);
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    // =========================================================================
+    // 1. АВТОРИЗАЦИЯ ЧЕРЕЗ SUPABASE AUTH
+    // =========================================================================
+    async function checkAuthAndBoot() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && session.user) {
+        openCrmWorkspace(session.user);
+      } else {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('crm-app').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerText = 'Проверка доступа...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.innerText = 'Войти в панель управления →';
+
+      if (error || !data.user) {
+        errEl.innerText = 'Ошибка входа: неверный логин/пароль или нет прав администратора.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      openCrmWorkspace(data.user);
+    });
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      allClients = [];
+      allPayments = [];
+      allCampaigns = [];
+      document.getElementById('crm-app').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    async function openCrmWorkspace(user) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('crm-app').classList.remove('hidden');
+      document.getElementById('admin-email-badge').innerText = user.email || 'Администратор';
+      await refreshAllData();
+    }
+
+    // =========================================================================
+    // 2. ЗАГРУЗКА ЖИВЫХ ДАННЫХ ИЗ SUPABASE
+    // =========================================================================
+    async function refreshAllData() {
+      const refreshBtn = document.getElementById('refresh-btn');
+      refreshBtn.classList.add('opacity-60');
+
+      const [clientsRes, paymentsRes, campaignsRes] = await Promise.all([
+        sb.from('clients').select('*').order('created_at', { ascending: false }),
+        sb.from('payments').select('*').order('created_at', { ascending: false }),
+        sb.from('campaigns').select('*').order('created_at', { ascending: false })
+      ]);
+
+      refreshBtn.classList.remove('opacity-60');
+
+      if (clientsRes.error || paymentsRes.error || campaignsRes.error) {
+        const errMsg = (clientsRes.error || paymentsRes.error || campaignsRes.error).message;
+        showToast('Ошибка доступа RLS: ' + errMsg);
+        return;
+      }
+
+      allClients = clientsRes.data || [];
+      allPayments = paymentsRes.data || [];
+      allCampaigns = campaignsRes.data || [];
+
+      updateKpis();
+      renderClients();
+      renderPayments();
+      renderCampaigns();
+    }
+
+    function updateKpis() {
+      document.getElementById('kpi-clients').innerText = allClients.length;
+      document.getElementById('kpi-subs').innerText = allClients.filter(c => Boolean(c.subscription_active)).length;
+
+      const pendingPay = allPayments.filter(p => String(p.status || '').toLowerCase().includes('ожидает')).length;
+      const pendingRk = allCampaigns.filter(c => String(c.status || '').toLowerCase().includes('модерац')).length;
+
+      document.getElementById('kpi-pending-pay').innerText = pendingPay;
+      document.getElementById('kpi-pending-rk').innerText = pendingRk;
+
+      document.getElementById('badge-clients').innerText = allClients.length;
+      document.getElementById('badge-payments').innerText = allPayments.length;
+      document.getElementById('badge-campaigns').innerText = allCampaigns.length;
+    }
+
+    function switchTab(tab) {
+      ['clients', 'payments', 'campaigns'].forEach(t => {
+        const sec = document.getElementById('tab-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#1877F2] text-white transition';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. ВКЛАДКА «КЛИЕНТЫ»
+    // =========================================================================
+    function renderClients() {
+      const q = document.getElementById('client-search').value.trim().toLowerCase();
+      const filter = document.getElementById('client-filter').value;
+      const container = document.getElementById('clients-list');
+
+      const filtered = allClients.filter(c => {
+        const name = String(c.first_name || '').toLowerCase();
+        const nick = String(c.username || '').toLowerCase();
+        const tid = String(c.telegram_id || '').toLowerCase();
+        const matchesQuery = !q || name.includes(q) || nick.includes(q) || tid.includes(q);
+
+        if (!matchesQuery) return false;
+        if (filter === 'active_sub') return Boolean(c.subscription_active);
+        if (filter === 'inactive_sub') return !Boolean(c.subscription_active);
+        if (filter === 'has_balance') return (Number(c.balance) || 0) > 0;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280] border border-slate-200/70">Клиенты не найдены</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const tid = c.telegram_id;
+        const name = escapeHtml(c.first_name || 'Клиент');
+        const nick = c.username ? (String(c.username).startsWith('@') ? escapeHtml(c.username) : '@' + escapeHtml(c.username)) : 'без никнейма';
+        const bal = Number(c.balance || 0);
+        const subActive = Boolean(c.subscription_active);
+        const tariff = c.tariff || 'Start';
+
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/70 shadow-2xs space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-[#0A0A0B] truncate">${name}</div>
+                <div class="flex items-center gap-2 mt-0.5 text-xs">
+                  <span class="text-[#1877F2] truncate">${nick}</span>
+                  <button type="button" onclick="copyText('${tid}', 'ID скопирован')"
+                          class="font-mono text-[11px] text-[#6B7280] bg-[#F2F4F7] px-2 py-0.5 rounded-md hover:bg-slate-200">
+                    ID: ${tid}
+                  </button>
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${subActive ? 'bg-[#10B981]/10 text-[#10B981]' : 'bg-amber-50 text-amber-700'}">
+                ${subActive ? 'Подписка активна' : 'Не активна'}
+              </span>
+            </div>
+
+            <!-- Баланс и быстрые кнопки +/- -->
+            <div class="p-3 rounded-2xl bg-[#F2F4F7] flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-medium uppercase text-[#6B7280]">Баланс</div>
+                <div class="text-base font-semibold text-[#0A0A0B]">${bal.toLocaleString('ru-RU')} ток.</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openBalanceModal(${tid}, 'add', ${bal}, '${name}')"
+                        class="px-3 py-2 rounded-xl bg-[#1877F2] hover:opacity-95 text-white text-xs font-semibold transition">
+                  + Пополнить
+                </button>
+                <button type="button" onclick="openBalanceModal(${tid}, 'sub', ${bal}, '${name}')"
+                        class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[#0A0A0B] text-xs font-semibold transition">
+                  − Списать
+                </button>
+              </div>
+            </div>
+
+            <!-- Управление подпиской и тарифом -->
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <div>
+                <label class="block text-[10px] font-medium text-[#6B7280] mb-1">Статус подписки</label>
+                <select onchange="updateClientSub(${tid}, this.value === '1')"
+                        class="w-full px-3 py-2 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
+                  <option value="1" ${subActive ? 'selected' : ''}>Активна</option>
+                  <option value="0" ${!subActive ? 'selected' : ''}>Не активна</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-medium text-[#6B7280] mb-1">Тариф</label>
+                <select onchange="updateClientTariff(${tid}, this.value)"
+                        class="w-full px-3 py-2 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
+                  <option value="Start" ${tariff === 'Start' ? 'selected' : ''}>Start (15 000 ₸)</option>
+                  <option value="Optimal" ${tariff === 'Optimal' ? 'selected' : ''}>Optimal (39 000 ₸)</option>
+                  <option value="Scale" ${tariff === 'Scale' ? 'selected' : ''}>Scale (69 000 ₸)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBalanceModal(tid, mode, currentBal, clientName) {
+      activeBalanceModal = { telegram_id: tid, mode, current: Number(currentBal) || 0 };
+      document.getElementById('bal-modal-title').innerText = mode === 'add' ? 'Пополнение баланса клиента' : 'Списание токенов с баланса';
+      document.getElementById('bal-modal-client').innerText = `${clientName} (ID: ${tid})`;
+      document.getElementById('bal-modal-current').innerText = `${Number(currentBal).toLocaleString('ru-RU')} токенов`;
+      document.getElementById('bal-modal-amount').value = '';
+
+      const submitBtn = document.getElementById('bal-modal-submit');
+      submitBtn.innerText = mode === 'add' ? '+ Начислить токены' : '− Списать токены';
+      submitBtn.className = mode === 'add'
+        ? 'w-full py-3.5 px-4 rounded-xl bg-[#1877F2] text-white text-xs font-semibold transition'
+        : 'w-full py-3.5 px-4 rounded-xl bg-[#0A0A0B] text-white text-xs font-semibold transition';
+
+      document.getElementById('balance-modal').classList.remove('hidden');
+    }
+
+    function closeBalanceModal() {
+      document.getElementById('balance-modal').classList.add('hidden');
+    }
+
+    async function submitBalanceChange() {
+      const delta = Number(document.getElementById('bal-modal-amount').value);
+      if (!delta || delta <= 0) {
+        alert('Укажите корректную сумму токенов.');
+        return;
+      }
+
+      const { telegram_id, mode, current } = activeBalanceModal;
+      const newBalance = mode === 'add' ? current + delta : Math.max(0, current - delta);
+
+      const { error } = await sb
+        .from('clients')
+        .update({ balance: newBalance })
+        .eq('telegram_id', telegram_id);
+
+      if (error) {
+        alert('Ошибка обновления баланса: ' + error.message);
+        return;
+      }
+
+      closeBalanceModal();
+      showToast(mode === 'add' ? `Начислено +${delta.toLocaleString('ru-RU')} ток.` : `Списано −${delta.toLocaleString('ru-RU')} ток.`);
+      await refreshAllData();
+    }
+
+    async function updateClientSub(tid, isActive) {
+      const { error } = await sb
+        .from('clients')
+        .update({ subscription_active: isActive })
+        .eq('telegram_id', tid);
+
+      if (error) {
+        alert('Ошибка обновления подписки: ' + error.message);
+        return;
+      }
+      showToast(isActive ? 'Подписка активирована' : 'Подписка отключена');
+      await refreshAllData();
+    }
+
+    async function updateClientTariff(tid, tariff) {
+      const { error } = await sb
+        .from('clients')
+        .update({ tariff: tariff })
+        .eq('telegram_id', tid);
+
+      if (error) {
+        alert('Ошибка смены тарифа: ' + error.message);
+        return;
+      }
+      showToast(`Тариф изменён на ${tariff}`);
+      await refreshAllData();
+    }
+
+    // =========================================================================
+    // 4. ВКЛАДКА «ПОПОЛНЕНИЯ»
+    // =========================================================================
+    function renderPayments() {
+      const filter = document.getElementById('payment-filter').value;
+      const container = document.getElementById('payments-list');
+
+      const filtered = allPayments.filter(p => {
+        const st = String(p.status || '').toLowerCase();
+        if (filter === 'pending') return st.includes('ожидает');
+        if (filter === 'confirmed') return st.includes('подтвержд');
+        if (filter === 'rejected') return st.includes('отклон');
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280] border border-slate-200/70">Заявок по выбранному фильтру нет</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const tid = p.telegram_id;
+        const clientObj = allClients.find(c => String(c.telegram_id) === String(tid));
+        const clientName = escapeHtml(p.first_name || (clientObj && clientObj.first_name) || 'Клиент');
+        const nick = p.username || (clientObj && clientObj.username) || '';
+        const total = Number(p.amount || 0);
+        const subAmt = Number(p.subscription_amount || 0);
+        const balAmt = Number(p.balance_amount || 0);
+        const status = String(p.status || 'Ожидает проверки чека');
+        const isPending = status.toLowerCase().includes('ожидает');
+        const isConfirmed = status.toLowerCase().includes('подтвержд');
+
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/70 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-[#0A0A0B]">${clientName} <span class="text-xs font-normal text-[#1877F2]">${escapeHtml(nick)}</span></div>
+                <div class="text-[11px] font-mono text-[#6B7280] mt-0.5">ID: ${tid} • ${formatDate(p.created_at)}</div>
+              </div>
+              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${isConfirmed ? 'bg-[#10B981]/10 text-[#10B981]' : isPending ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-600'}">
+                ${escapeHtml(status)}
+              </span>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#F2F4F7] grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <div class="text-[10px] text-[#6B7280]">Подписка</div>
+                <div class="font-semibold text-[#0A0A0B]">${subAmt.toLocaleString('ru-RU')} ₸</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[#6B7280]">На баланс</div>
+                <div class="font-semibold text-[#1877F2]">${balAmt.toLocaleString('ru-RU')} ток.</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-[#6B7280]">Итого чек</div>
+                <div class="font-semibold text-[#0A0A0B]">${total.toLocaleString('ru-RU')} ₸</div>
+              </div>
+            </div>
+
+            ${isPending ? `
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="confirmPayment(${p.id})"
+                        class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:opacity-95 text-white text-xs font-semibold transition">
+                  ✓ Подтвердить и начислить
+                </button>
+                <button type="button" onclick="rejectPayment(${p.id})"
+                        class="py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
+                  ✕ Отклонить
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function confirmPayment(paymentId) {
+      const payment = allPayments.find(p => p.id === paymentId);
+      if (!payment) return;
+
+      const tid = payment.telegram_id;
+      const subAmt = Number(payment.subscription_amount || 0);
+      // Если в старой заявке balance_amount не был разбит, начисляем всю сумму amount
+      const tokensToAdd = Number(payment.balance_amount) > 0
+        ? Number(payment.balance_amount)
+        : (subAmt === 0 ? Number(payment.amount || 0) : 0);
+
+      // 1. Обновляем статус платежа
+      const { error: payErr } = await sb
+        .from('payments')
+        .update({ status: 'Подтверждён' })
+        .eq('id', paymentId);
+
+      if (payErr) {
+        alert('Ошибка подтверждения платежа: ' + payErr.message);
+        return;
+      }
+
+      // 2. Находим клиента и обновляем баланс + подписку/тариф
+      const client = allClients.find(c => String(c.telegram_id) === String(tid));
+      if (client) {
+        const currentBal = Number(client.balance || 0);
+        const updates = { balance: currentBal + tokensToAdd };
+
+        if (subAmt > 0) {
+          updates.subscription_active = true;
+          if (subAmt === 15000) updates.tariff = 'Start';
+          if (subAmt === 39000) updates.tariff = 'Optimal';
+          if (subAmt === 69000) updates.tariff = 'Scale';
+        }
+
+        await sb.from('clients').update(updates).eq('telegram_id', tid);
+      }
+
+      showToast('Оплата подтверждена, баланс клиента обновлён ✓');
+      await refreshAllData();
+    }
+
+    async function rejectPayment(paymentId) {
+      const { error } = await sb
+        .from('payments')
+        .update({ status: 'Отклонена' })
+        .eq('id', paymentId);
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        return;
+      }
+      showToast('Заявка на пополнение отклонена');
+      await refreshAllData();
+    }
+
+    // =========================================================================
+    // 5. ВКЛАДКА «ЗАЯВКИ НА ЗАПУСК РЕКЛАМЫ (РК)»
+    // =========================================================================
+    function renderCampaigns() {
+      const q = document.getElementById('campaign-search').value.trim().toLowerCase();
+      const filter = document.getElementById('campaign-filter').value;
+      const container = document.getElementById('campaigns-list');
+
+      const filtered = allCampaigns.filter(c => {
+        const status = String(c.status || 'На модерации');
+        if (filter !== 'all' && status !== filter) return false;
+
+        const clientObj = allClients.find(cl => String(cl.telegram_id) === String(c.telegram_id));
+        const haystack = [
+          c.telegram_id,
+          c.username,
+          c.first_name,
+          clientObj && clientObj.first_name,
+          clientObj && clientObj.username,
+          c.adcode,
+          c.city
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        return !q || haystack.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280] border border-slate-200/70">Заявок на запуск по выбранному фильтру нет</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const clientObj = allClients.find(cl => String(cl.telegram_id) === String(c.telegram_id));
+        const clientName = escapeHtml(c.first_name || (clientObj && clientObj.first_name) || 'Клиент');
+        const nick = c.username || (clientObj && clientObj.username) || '';
+        const status = String(c.status || 'На модерации');
+        const adcode = String(c.adcode || '');
+        const link = String(c.link || '');
+
+        let badgeClass = 'bg-amber-50 text-amber-700';
+        if (status === 'Активна') badgeClass = 'bg-[#10B981]/10 text-[#10B981]';
+        if (status === 'На паузе') badgeClass = 'bg-slate-200 text-[#0A0A0B]';
+        if (status === 'Отклонена') badgeClass = 'bg-red-50 text-red-600';
+
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/70 shadow-2xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-[#0A0A0B]">${clientName} <span class="text-xs font-normal text-[#1877F2]">${escapeHtml(nick)}</span></div>
+                <div class="text-[11px] font-mono text-[#6B7280] mt-0.5">ID: ${c.telegram_id} • ${formatDate(c.created_at)}</div>
+              </div>
+              <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">${escapeHtml(status)}</span>
+            </div>
+
+            <!-- Код публикации и ссылка с кнопками копирования в 1 клик -->
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-[#F2F4F7] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] text-[#6B7280] block">Партнёрский код (adcode):</span>
+                  <span class="font-mono font-medium text-[#0A0A0B] truncate block">${escapeHtml(adcode || '—')}</span>
+                </div>
+                <button type="button" onclick="copyText('${escapeHtml(adcode)}', 'Adcode скопирован')"
+                        class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-[#1877F2] hover:bg-slate-50 shrink-0">
+                  Копия
+                </button>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-[#F2F4F7] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] text-[#6B7280] block">Ссылка трафика (WhatsApp / Сайт):</span>
+                  <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+                     class="font-mono text-[#1877F2] underline truncate block">${escapeHtml(link || '—')}</a>
+                </div>
+                <button type="button" onclick="copyText('${escapeHtml(link)}', 'Ссылка скопирована')"
+                        class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-[#1877F2] hover:bg-slate-50 shrink-0">
+                  Копия
+                </button>
+              </div>
+            </div>
+
+            <!-- Параметры аудитории и бюджета -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-[11px]">
+              <div>
+                <span class="text-[#6B7280] block">Гео:</span>
+                <span class="font-medium text-[#0A0A0B]">${escapeHtml(c.city || '—')}</span>
+              </div>
+              <div>
+                <span class="text-[#6B7280] block">Пол:</span>
+                <span class="font-medium text-[#0A0A0B]">${escapeHtml(c.gender || '—')}</span>
+              </div>
+              <div>
+                <span class="text-[#6B7280] block">Возраст:</span>
+                <span class="font-medium text-[#0A0A0B]">${escapeHtml(c.age || '—')}</span>
+              </div>
+              <div>
+                <span class="text-[#6B7280] block">Лимит:</span>
+                <span class="font-semibold text-[#0A0A0B]">${escapeHtml(c.budget || '—')}</span>
+              </div>
+            </div>
+
+            <!-- Смена статуса РК -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-xs font-medium text-[#6B7280]">Статус кампании:</span>
+              <select onchange="updateCampaignStatus(${c.id}, this.value)"
+                      class="px-3 py-2 rounded-xl bg-[#F2F4F7] text-xs font-semibold text-[#0A0A0B] outline-none">
+                <option value="На модерации" ${status === 'На модерации' ? 'selected' : ''}>На модерации</option>
+                <option value="Активна" ${status === 'Активна' ? 'selected' : ''}>Активна</option>
+                <option value="На паузе" ${status === 'На паузе' ? 'selected' : ''}>На паузе</option>
+                <option value="Отклонена" ${status === 'Отклонена' ? 'selected' : ''}>Отклонена</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateCampaignStatus(campaignId, newStatus) {
+      const { error } = await sb
+        .from('campaigns')
+        .update({ status: newStatus })
+        .eq('id', campaignId);
+
+      if (error) {
+        alert('Ошибка смены статуса РК: ' + error.message);
+        return;
+      }
+      showToast(`Статус РК: ${newStatus}`);
+      await refreshAllData();
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAuthAndBoot);
+  </script>
+</body>
+</html>
