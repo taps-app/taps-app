@@ -1,200 +1,81 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 body {
-  background: #0A0B0E;
-  color: #FFFFFF;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  min-height: 100vh;
-  padding: 16px;
-  -webkit-font-smoothing: antialiased;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #F8FAFC;
+  color: #0F172A;
+  overflow-x: hidden;
 }
 
-.container {
-  max-width: 480px;
-  margin: 0 auto;
+/* Мягкий световой Mesh-фон без тяжёлых картинок */
+.taps-mesh-bg {
+  background-image:
+    radial-gradient(at 15% 8%, rgba(37, 99, 235, 0.09) 0px, transparent 50%),
+    radial-gradient(at 88% 18%, rgba(14, 165, 233, 0.08) 0px, transparent 48%),
+    radial-gradient(at 50% 85%, rgba(99, 102, 241, 0.06) 0px, transparent 55%);
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+/* Плавное парение объёмной карточки в Hero-блоке */
+@keyframes tapsFloat {
+  0%, 100% {
+    transform: translateY(0px) rotateX(2deg) rotateY(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotateX(0deg) rotateY(1deg);
+  }
 }
 
-.brand-tag {
-  font-size: 11px;
-  color: #FF4820;
-  font-weight: 700;
-  letter-spacing: 1.2px;
+.taps-hero-card-3d {
+  perspective: 1000px;
 }
 
-.user-name {
-  font-size: 18px;
-  font-weight: 700;
-  margin-top: 2px;
+.taps-hero-float {
+  animation: tapsFloat 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 20px 40px -15px rgba(15, 23, 42, 0.08),
+    0 4px 12px -2px rgba(37, 99, 235, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
 }
 
-.user-badge {
-  font-size: 12px;
-  color: #9CA3AF;
-  background: #14171F;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: monospace;
+/* Плавное появление элементов при загрузке */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.card {
-  background: #14171F;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.balance-card {
-  background: linear-gradient(135deg, #161922 0%, #101218 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.delay-100 { animation-delay: 0.08s; opacity: 0; }
+.delay-200 { animation-delay: 0.16s; opacity: 0; }
+.delay-300 { animation-delay: 0.24s; opacity: 0; }
+
+/* Бегущий блик на главной кнопке CTA */
+@keyframes btnShimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  45%, 100% { transform: translateX(260%) skewX(-20deg); }
 }
 
-.label-muted {
-  font-size: 12px;
-  color: #9CA3AF;
+.taps-btn-shimmer {
+  position: relative;
+  overflow: hidden;
 }
 
-.subtitle {
-  margin-bottom: 14px;
-}
-
-.balance-value {
-  font-size: 32px;
-  font-weight: 800;
-  margin: 6px 0 14px;
-  color: #FFFFFF;
-}
-
-.btn-primary {
-  background: #FF4820;
-  color: #FFFFFF;
-  text-align: center;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 12px;
-  border-radius: 10px;
-  display: block;
-  width: 100%;
-  border: none;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.btn-primary:active {
-  opacity: 0.85;
-}
-
-.btn-white {
-  background: #FFFFFF;
-  color: #0A0B0E;
-  border: none;
-  font-weight: 700;
-  font-size: 15px;
-  padding: 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 4px;
-  transition: opacity 0.2s;
-}
-
-.btn-white:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.hint {
-  font-size: 11px;
-  color: #9CA3AF;
-  margin-top: 10px;
-  line-height: 1.4;
-}
-
-.card-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.small-title {
-  font-size: 15px;
-  margin-bottom: 10px;
-}
-
-.form-group {
-  margin-bottom: 12px;
-}
-
-.form-label {
-  font-size: 12px;
-  color: #D1D5DB;
-  display: block;
-  margin-bottom: 4px;
-}
-
-input, select {
-  width: 100%;
-  background: #0A0B0E;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #FFFFFF;
-  padding: 11px;
-  border-radius: 10px;
-  font-size: 14px;
-  outline: none;
-}
-
-input:focus, select:focus {
-  border-color: #FF4820;
-}
-
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.status-box {
-  display: none;
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 10px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #10B981;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.camp-item {
-  background: #0A0B0E;
-  padding: 12px;
-  border-radius: 10px;
-  margin-bottom: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.camp-name {
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.camp-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #9CA3AF;
-  margin-top: 4px;
+.taps-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  animation: btnShimmer 4.2s infinite;
 }
