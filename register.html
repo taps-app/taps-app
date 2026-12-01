@@ -3,110 +3,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Регистрация — TAPS</title>
+  <title>taps — Завершение регистрации</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F2F4F7;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(43, 139, 255, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(24, 119, 242, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 50% 65%, rgba(255, 255, 255, 0.92) 0%, transparent 65%);
+      color: #0A0A0B;
+      overflow-x: hidden;
+    }
+
+    .taps-glass {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 20px 44px -16px rgba(24, 119, 242, 0.13),
+        0 4px 14px -2px rgba(10, 10, 11, 0.04);
+    }
+
+    @keyframes btnShimmer {
+      0% { transform: translateX(-130%) skewX(-20deg); }
+      45%, 100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    .taps-btn-shimmer { position: relative; overflow: hidden; }
+    .taps-btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 42%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: btnShimmer 3.8s infinite;
+    }
   </style>
 </head>
-<body class="bg-[#F8FAFC] text-slate-900 antialiased min-h-screen flex flex-col justify-between p-4">
+<body class="text-[#0A0A0B] antialiased min-h-screen flex flex-col justify-between p-4">
 
-  <div class="max-w-md w-full mx-auto space-y-4 pt-2">
-    <header class="flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-base shadow-xs">
-          T
-        </div>
-        <div>
-          <div class="font-extrabold text-base text-slate-900 leading-none">TAPS</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">by The Ali Agency</div>
-        </div>
-      </div>
-      <a href="index.html?landing=1" class="text-xs font-semibold text-slate-500 hover:text-slate-900 bg-white border border-slate-200 px-3 py-2 rounded-xl">
-        ← На главную
+  <div class="max-w-md w-full mx-auto space-y-5 pt-2">
+    <!-- Фирменная шапка -->
+    <header class="flex items-center justify-between gap-2">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] bg-white/90 px-3 py-2 rounded-xl border border-slate-200/80 shadow-2xs transition">
+        <span>←</span>
+        <span>На главную</span>
       </a>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+            <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+            <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <span class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps</span>
+      </div>
     </header>
 
-    <main class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80 space-y-4">
+    <!-- Карточка регистрации -->
+    <section class="taps-glass rounded-[28px] p-5 sm:p-6 space-y-4">
       <div>
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full mb-2">
-          <span>Первичная регистрация</span>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-1 rounded-full mb-2">
+          <span>Шаг 1 из 1 • Создание аккаунта</span>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900 leading-tight">
-          Создание кабинета&nbsp;<span class="text-blue-600">TAPS</span>
-        </h1>
-        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-          Проверьте данные Telegram и&nbsp;подтвердите согласие с&nbsp;правилами платформы для активации личного кабинета.
+        <h1 class="text-xl font-semibold tracking-[-0.02em] text-[#0A0A0B]">Завершение регистрации</h1>
+        <p class="text-xs text-[#6B7280] mt-1 leading-relaxed">
+          Проверьте данные профиля и подтвердите согласие с правилами платформы для входа в личный кабинет.
         </p>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+      <!-- Профиль из Telegram -->
+      <div class="p-3.5 rounded-2xl bg-[#F2F4F7] flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Аккаунт Telegram</div>
-          <div id="tg-user-name" class="text-sm font-bold text-slate-900 truncate mt-0.5">Определение...</div>
+          <div class="text-[10px] font-medium uppercase tracking-wider text-[#6B7280]">Аккаунт Telegram</div>
+          <div id="reg-tg-user" class="text-xs font-semibold text-[#0A0A0B] truncate mt-0.5">Определение профиля...</div>
         </div>
-        <span id="tg-user-id" class="text-xs font-mono font-semibold text-blue-700 bg-blue-100/70 px-2.5 py-1 rounded-lg shrink-0">
+        <span id="reg-tg-id" class="text-[11px] font-mono font-medium text-[#1877F2] bg-white px-2.5 py-1 rounded-lg border border-slate-200/70 shrink-0">
           ID: ---
         </span>
       </div>
 
-      <form id="register-form" class="space-y-3.5">
+      <form id="register-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ваше имя или название магазина</label>
-          <input type="text" id="reg-name" required placeholder="Например: Али / Магазин одежды"
-                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 outline-none transition">
+          <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Ваше имя</label>
+          <input type="text" id="reg-name" required placeholder="Введите ваше имя"
+                 class="w-full px-3.5 py-3 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] placeholder-[#6B7280] focus:bg-white focus:border-[#1877F2] outline-none transition">
         </div>
 
-        <div class="space-y-2.5 pt-1 border-t border-slate-100">
-          <div class="text-[11px] font-bold text-slate-700">Обязательные согласия:</div>
-
-          <label class="flex items-start gap-2.5 text-[11px] text-slate-600 leading-snug cursor-pointer">
-            <input type="checkbox" id="chk-offer" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-            <span>
-              Я принимаю условия <button type="button" onclick="openDoc('offer')" class="text-blue-600 font-semibold underline">Договора публичной оферты</button> (ИП «ҚҰСАЙЫНОВ», только белые ниши, запуск 24–48 ч).
-            </span>
-          </label>
-
-          <label class="flex items-start gap-2.5 text-[11px] text-slate-600 leading-snug cursor-pointer">
-            <input type="checkbox" id="chk-pd" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-            <span>
-              Даю согласие в&nbsp;соответствии с&nbsp;<button type="button" onclick="openDoc('privacy')" class="text-blue-600 font-semibold underline">Политикой конфиденциальности</button> и&nbsp;<button type="button" onclick="openDoc('pd')" class="text-blue-600 font-semibold underline">Политикой обработки персональных данных</button>.
-            </span>
-          </label>
-
-          <label class="flex items-start gap-2.5 text-[11px] text-slate-600 leading-snug cursor-pointer">
-            <input type="checkbox" id="chk-tokens" required class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-            <span>
-              Ознакомлен с&nbsp;<button type="button" onclick="openDoc('tokens')" class="text-blue-600 font-semibold underline">Правилами использования токенов и&nbsp;невозврата</button> (мин. оборот 35&nbsp;000 ток./мес, обратный вывод токенов в&nbsp;тенге невозможен).
+        <!-- Обязательная галочка согласия -->
+        <div class="p-3.5 rounded-2xl bg-[#F2F4F7]/80 border border-slate-200/60">
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="reg-agree" required
+                   class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1877F2] focus:ring-[#1877F2] shrink-0">
+            <span class="text-[11px] text-[#6B7280] leading-relaxed">
+              Я принимаю условия
+              <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Публичной оферты</button>,
+              <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Политики конфиденциальности</button>,
+              даю согласие на
+              <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">обработку персональных данных</button>
+              и соглашаюсь с
+              <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">правилами использования токенов</button>.
             </span>
           </label>
         </div>
 
         <button type="submit" id="reg-submit-btn"
-                class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition font-semibold text-sm text-white shadow-sm shadow-blue-600/20 mt-2">
-          Зарегистрироваться и&nbsp;войти →
+                class="taps-btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-semibold text-[13px] text-white shadow-md shadow-[#1877F2]/25 flex items-center justify-center gap-1.5">
+          <span>Создать кабинет и войти</span>
+          <span>→</span>
         </button>
       </form>
-
-      <div id="reg-message" class="hidden p-3.5 rounded-xl text-xs font-medium leading-relaxed"></div>
-    </main>
+    </section>
   </div>
 
-  <div id="doc-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+  <footer class="max-w-md w-full mx-auto text-center text-[11px] text-[#6B7280] pt-6">
+    taps • Powered by The.Ali.Agency
+  </footer>
+
+  <!-- Модальное окно просмотра документов -->
+  <div id="reg-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[80vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <h3 id="doc-modal-title" class="text-sm font-bold text-slate-900">Документ</h3>
-        <button type="button" onclick="closeDoc()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+        <h3 id="reg-modal-title" class="text-sm font-semibold text-[#0A0A0B]">Документ</h3>
+        <button type="button" onclick="closeDoc()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center shrink-0">✕</button>
       </div>
-      <div id="doc-modal-body" class="text-xs text-slate-600 leading-relaxed overflow-y-auto space-y-2 pr-1"></div>
+      <div id="reg-modal-body" class="text-xs text-[#6B7280] leading-relaxed overflow-y-auto space-y-2 pr-1"></div>
     </div>
   </div>
-
-  <footer class="max-w-md w-full mx-auto text-center text-[11px] text-slate-400 pt-5 pb-2">
-    ИП «ҚҰСАЙЫНОВ» (The Ali Agency) • Все права защищены
-  </footer>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDAtQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4VIky5JHgqN-Jqwlk/exec';
@@ -116,127 +144,99 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#F8FAFC');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#F8FAFC');
+      if (tg.setHeaderColor) tg.setHeaderColor('#F2F4F7');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#F2F4F7');
       initData = tg.initData || '';
-    }
-
-    const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    const userKey = user ? `taps_reg_${user.id}` : 'taps_reg_guest';
-
-    function saveRegistrationFlag(profileData) {
-      localStorage.setItem(userKey, '1');
-      if (user && profileData) {
-        localStorage.setItem('taps_profile_' + user.id, JSON.stringify(profileData));
-      }
-      if (tg && tg.CloudStorage) {
-        tg.CloudStorage.setItem('taps_registered', '1');
-        if (profileData && profileData.name) {
-          tg.CloudStorage.setItem('taps_name', String(profileData.name));
-        }
-      }
-    }
-
-    if (localStorage.getItem(userKey) === '1') {
-      window.location.replace('cabinet.html');
-    } else if (tg && tg.CloudStorage) {
-      tg.CloudStorage.getItem('taps_registered', (err, val) => {
-        if (!err && val === '1') {
-          localStorage.setItem(userKey, '1');
-          window.location.replace('cabinet.html');
-        }
-      });
     }
 
     const DOCS = {
       offer: {
         title: 'Договор публичной оферты',
-        body: '<p><b>1. Предмет.</b> ИП «ҚҰСАЙЫНОВ» (БИН/ИИН 990625301378) предоставляет доступ к ИИ-платформе TAPS для запуска рекламы Partnership Ads (через код adcode) исключительно для белых ниш, разрешённых законодательством РК и правилами Meta.</p><p><b>2. Сроки.</b> Модерация и запуск ИИ-агентом занимают от 24 до 48 часов.</p>'
+        body: '<p>ИП «ҚҰСАЙЫНОВ» (ИИН/БИН 990625301378) предоставляет доступ к платформе TAPS by The Ali Agency для технического запуска и показа рекламных объявлений исключительно для белых ниш, разрешённых законодательством РК. Платформа отвечает за размещение и показы рекламы, а за конверсию в заявки и продажи отвечает рекламодатель.</p>'
       },
       privacy: {
         title: 'Политика конфиденциальности',
-        body: '<p>Платформа TAPS не запрашивает и не хранит пароли от Instagram и Facebook. Переданные ссылки, adcode и реквизиты используются исключительно для запуска рекламных кампаний и оформления закрывающих документов (АВР, ЭСФ).</p>'
+        body: '<p>Платформа TAPS by The Ali Agency не запрашивает и не хранит пароли от Instagram и Facebook. Переданные ссылки и коды публикаций используются исключительно для запуска рекламных кампаний и оформления закрывающих документов.</p>'
       },
       pd: {
         title: 'Политика обработки персональных данных',
-        body: '<p>В соответствии с Законом РК «О персональных данных и их защите», Пользователь даёт согласие ИП «ҚҰСАЙЫНОВ» на обработку Telegram ID, имени и платёжных данных для работы в личном кабинете и выставления счетов.</p>'
+        body: '<p>В соответствии с Законом РК «О персональных данных и их защите», Пользователь даёт согласие на обработку Telegram ID, имени и платёжных данных для работы в личном кабинете и выставления счетов.</p>'
       },
       tokens: {
         title: 'Правила использования токенов и невозврата',
-        body: '<p><b>1. Лимиты.</b> 1 токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальный оборот подписки — 35 000 токенов/мес.</p><p><b>2. Невозвратность.</b> После пополнения средства резервируются в международном рекламном шлюзе — <b>обратный вывод токенов в тенге невозможен</b>.</p>'
+        body: '<p>1 TAPS токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальное пополнение рекламного баланса — 35 000 токенов. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>'
       }
     };
 
     function openDoc(key) {
       if (!DOCS[key]) return;
-      document.getElementById('doc-modal-title').innerText = DOCS[key].title;
-      document.getElementById('doc-modal-body').innerHTML = DOCS[key].body;
-      document.getElementById('doc-modal').classList.remove('hidden');
+      document.getElementById('reg-modal-title').innerText = DOCS[key].title;
+      document.getElementById('reg-modal-body').innerHTML = DOCS[key].body;
+      document.getElementById('reg-modal').classList.remove('hidden');
     }
     function closeDoc() {
-      document.getElementById('doc-modal').classList.add('hidden');
+      document.getElementById('reg-modal').classList.add('hidden');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const nameBadge = document.getElementById('tg-user-name');
-      const idBadge = document.getElementById('tg-user-id');
+      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       const nameInput = document.getElementById('reg-name');
+      const userPreview = document.getElementById('reg-tg-user');
+      const idBadge = document.getElementById('reg-tg-id');
 
       if (user) {
-        nameBadge.innerText = `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Пользователь Telegram';
+        const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+        userPreview.innerText = fullName || 'Пользователь Telegram';
         idBadge.innerText = `ID: ${user.id}`;
-        if (user.first_name) nameInput.value = user.first_name;
+        if (fullName) nameInput.value = fullName;
       } else {
-        nameBadge.innerText = 'Открыто в браузере (Демо)';
-        idBadge.innerText = 'Без TG ID';
+        userPreview.innerText = 'Гостевой вход (вне Telegram)';
       }
 
       document.getElementById('register-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('reg-submit-btn');
-        const msgEl = document.getElementById('reg-message');
-        const customName = nameInput.value.trim();
-
-        btn.disabled = true;
-        btn.innerText = 'Сохраняем согласие и создаём кабинет...';
-        msgEl.classList.add('hidden');
-
-        // Сохраняем флаг в Telegram CloudStorage сразу, чтобы он никогда не сбрасывался
-        saveRegistrationFlag({ name: customName, balance: 0 });
-
-        if (!initData) {
-          window.location.replace('cabinet.html');
+        if (!document.getElementById('reg-agree').checked) {
+          alert('Пожалуйста, подтвердите согласие с правилами и публичной офертой.');
           return;
         }
 
-        try {
-          const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'register',
-              initData: initData,
-              custom_name: customName,
-              accepted_terms: true
-            })
-          });
-          const data = await res.json();
+        const btn = document.getElementById('reg-submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span>Создание кабинета...</span>';
 
-          if (data.status === 'ok') {
-            saveRegistrationFlag({
-              name: data.user.first_name || customName,
-              balance: data.balance || 0
+        const customName = nameInput.value.trim();
+
+        if (user) {
+          localStorage.setItem('taps_reg_' + user.id, '1');
+          localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
+            name: customName || user.first_name,
+            balance: 0,
+            sub_active: false
+          }));
+        } else {
+          localStorage.setItem('taps_reg_guest', '1');
+        }
+
+        if (tg && tg.CloudStorage) {
+          tg.CloudStorage.setItem('taps_registered', '1');
+        }
+
+        try {
+          if (initData) {
+            await fetch(SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'register',
+                initData: initData,
+                customName: customName
+              })
             });
-            window.location.replace('cabinet.html');
-          } else {
-            throw new Error(data.message || 'Ошибка сервера');
           }
         } catch (err) {
-          msgEl.className = 'p-3.5 rounded-xl text-xs font-medium bg-rose-50 border border-rose-200 text-rose-800';
-          msgEl.innerText = 'Ошибка: ' + err.message;
-          msgEl.classList.remove('hidden');
-          btn.disabled = false;
-          btn.innerText = 'Зарегистрироваться и войти →';
+          console.error(err);
         }
+
+        window.location.href = 'cabinet.html';
       });
     });
   </script>
