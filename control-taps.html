@@ -39,7 +39,7 @@
       <form id="admin-login-form" class="space-y-3.5">
         <div>
           <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Email</label>
-          <input type="email" id="login-email" required autocomplete="email" placeholder="admin@taps.kz"
+          <input type="email" id="login-email" required autocomplete="email" placeholder="biponay0625@gmail.com"
                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] outline-none">
         </div>
         <div>
@@ -61,7 +61,6 @@
   <!-- ЭКРАН 2: ОСНОВНАЯ ПАНЕЛЬ УПРАВЛЕНИЯ (СКРЫТА ДО ВХОДА) -->
   <div id="crm-app" class="hidden flex-1 flex flex-col">
 
-    <!-- Верхняя шапка -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-4 py-3">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -130,9 +129,7 @@
         </button>
       </nav>
 
-      <!-- ========================================================= -->
-      <!-- ВКЛАДКА 1: КЛИЕНТЫ                                         -->
-      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 1: КЛИЕНТЫ -->
       <section id="tab-clients" class="space-y-3">
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex flex-col sm:flex-row gap-2">
           <input type="text" id="client-search" oninput="renderClients()"
@@ -150,9 +147,7 @@
         <div id="clients-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- ВКЛАДКА 2: ПОПОЛНЕНИЯ И ОПЛАТА ПОДПИСКИ                   -->
-      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 2: ПОПОЛНЕНИЯ И ОПЛАТА ПОДПИСКИ -->
       <section id="tab-payments" class="hidden space-y-3">
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-[#6B7280]">Фильтр заявок:</span>
@@ -168,9 +163,7 @@
         <div id="payments-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- ========================================================= -->
-      <!-- ВКЛАДКА 3: ЗАЯВКИ НА ЗАПУСК РЕКЛАМЫ (РК)                  -->
-      <!-- ========================================================= -->
+      <!-- ВКЛАДКА 3: ЗАЯВКИ НА ЗАПУСК РЕКЛАМЫ (РК) -->
       <section id="tab-campaigns" class="hidden space-y-3">
         <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs flex flex-col sm:flex-row gap-2">
           <input type="text" id="campaign-search" oninput="renderCampaigns()"
@@ -231,12 +224,8 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#0A0A0B] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script>
-    // =========================================================================
-    // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE -> PROJECT SETTINGS -> API
-    // (В коде используется только публичный anon key, защита обеспечена RLS)
-    // =========================================================================
-    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://xqtcccswcbgfvqvxwydj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Z7SsXxDohFs2Vf5D0uOMCg_ZKiA2oXz';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -274,9 +263,6 @@
       }
     }
 
-    // =========================================================================
-    // 1. АВТОРИЗАЦИЯ ЧЕРЕЗ SUPABASE AUTH
-    // =========================================================================
     async function checkAuthAndBoot() {
       const { data: { session } } = await sb.auth.getSession();
       if (session && session.user) {
@@ -328,9 +314,6 @@
       await refreshAllData();
     }
 
-    // =========================================================================
-    // 2. ЗАГРУЗКА ЖИВЫХ ДАННЫХ ИЗ SUPABASE
-    // =========================================================================
     async function refreshAllData() {
       const refreshBtn = document.getElementById('refresh-btn');
       refreshBtn.classList.add('opacity-60');
@@ -388,9 +371,6 @@
       });
     }
 
-    // =========================================================================
-    // 3. ВКЛАДКА «КЛИЕНТЫ»
-    // =========================================================================
     function renderClients() {
       const q = document.getElementById('client-search').value.trim().toLowerCase();
       const filter = document.getElementById('client-filter').value;
@@ -440,7 +420,6 @@
               </span>
             </div>
 
-            <!-- Баланс и быстрые кнопки +/- -->
             <div class="p-3 rounded-2xl bg-[#F2F4F7] flex items-center justify-between gap-2">
               <div>
                 <div class="text-[10px] font-medium uppercase text-[#6B7280]">Баланс</div>
@@ -458,7 +437,6 @@
               </div>
             </div>
 
-            <!-- Управление подпиской и тарифом -->
             <div class="grid grid-cols-2 gap-2 pt-0.5">
               <div>
                 <label class="block text-[10px] font-medium text-[#6B7280] mb-1">Статус подписки</label>
@@ -556,9 +534,6 @@
       await refreshAllData();
     }
 
-    // =========================================================================
-    // 4. ВКЛАДКА «ПОПОЛНЕНИЯ»
-    // =========================================================================
     function renderPayments() {
       const filter = document.getElementById('payment-filter').value;
       const container = document.getElementById('payments-list');
@@ -638,12 +613,10 @@
 
       const tid = payment.telegram_id;
       const subAmt = Number(payment.subscription_amount || 0);
-      // Если в старой заявке balance_amount не был разбит, начисляем всю сумму amount
       const tokensToAdd = Number(payment.balance_amount) > 0
         ? Number(payment.balance_amount)
         : (subAmt === 0 ? Number(payment.amount || 0) : 0);
 
-      // 1. Обновляем статус платежа
       const { error: payErr } = await sb
         .from('payments')
         .update({ status: 'Подтверждён' })
@@ -654,7 +627,6 @@
         return;
       }
 
-      // 2. Находим клиента и обновляем баланс + подписку/тариф
       const client = allClients.find(c => String(c.telegram_id) === String(tid));
       if (client) {
         const currentBal = Number(client.balance || 0);
@@ -688,9 +660,6 @@
       await refreshAllData();
     }
 
-    // =========================================================================
-    // 5. ВКЛАДКА «ЗАЯВКИ НА ЗАПУСК РЕКЛАМЫ (РК)»
-    // =========================================================================
     function renderCampaigns() {
       const q = document.getElementById('campaign-search').value.trim().toLowerCase();
       const filter = document.getElementById('campaign-filter').value;
@@ -742,7 +711,6 @@
               <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">${escapeHtml(status)}</span>
             </div>
 
-            <!-- Код публикации и ссылка с кнопками копирования в 1 клик -->
             <div class="space-y-2 text-xs">
               <div class="p-2.5 rounded-xl bg-[#F2F4F7] flex items-center justify-between gap-2">
                 <div class="min-w-0">
@@ -768,7 +736,6 @@
               </div>
             </div>
 
-            <!-- Параметры аудитории и бюджета -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 text-[11px]">
               <div>
                 <span class="text-[#6B7280] block">Гео:</span>
@@ -788,7 +755,6 @@
               </div>
             </div>
 
-            <!-- Смена статуса РК -->
             <div class="flex items-center justify-between gap-2 pt-1">
               <span class="text-xs font-medium text-[#6B7280]">Статус кампании:</span>
               <select onchange="updateCampaignStatus(${c.id}, this.value)"
