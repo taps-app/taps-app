@@ -7,8 +7,7 @@ import {
   getSession,
   signInWithEmail,
   signOutAdmin,
-  updateClientAccountStatus,
-  updateClientAdSuffix
+  updateClientAccountStatus
 } from '../services/supabase.js';
 
 let allClients = [];
@@ -83,24 +82,23 @@ function renderClients() {
           <span class="font-mono text-[#1877F2]">${cleanSuffix ? 'ADS ID: ' + escapeHtml(cleanSuffix) : 'ADS ID: —'}</span>
         </div>
 
-        <!-- Назначение безопасного суффикса рекламного аккаунта (последние 6 цифр) -->
+        <!-- Единое управление ADS ID и статусом аккаунта -->
         <div class="space-y-2 pt-1 border-t border-slate-100 text-xs">
-          <label class="block font-medium text-[#6B7280]">Рекламный узел (6 цифр ADS ID):</label>
+          <label class="block font-medium text-[#6B7280]">Рекламный узел (6 цифр ADS ID) и статус:</label>
           <div class="flex gap-2">
             <input type="text" id="suffix-${c.telegram_id}" maxlength="6" value="${escapeHtml(cleanSuffix)}" placeholder="275765"
                    class="w-full px-3 py-1.5 rounded-xl bg-[#F2F4F7] border border-transparent font-mono outline-none focus:bg-white focus:border-[#1877F2]">
-            <button type="button" onclick="saveAdSuffix('${c.telegram_id}')" class="px-3 py-1.5 rounded-xl bg-[#1877F2] text-white font-medium shrink-0">Сохранить</button>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <select id="status-select-${c.telegram_id}" onchange="updateClientStatus('${c.telegram_id}', this.value)"
+          <div class="flex items-center gap-2 pt-0.5">
+            <select id="status-select-${c.telegram_id}" onchange="saveClientCard('${c.telegram_id}')"
                     class="flex-1 px-2.5 py-1.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
               <option value="unverified" ${statusMeta.key === 'unverified' ? 'selected' : ''}>На проверке</option>
               <option value="active" ${statusMeta.key === 'active' ? 'selected' : ''}>Активен</option>
               <option value="rejected" ${statusMeta.key === 'rejected' ? 'selected' : ''}>Отклонён</option>
             </select>
-            <button type="button" onclick="rejectClientAccount('${c.telegram_id}')"
-                    class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium shrink-0 transition">
-              Отклонить
+            <button type="button" id="save-btn-${c.telegram_id}" onclick="saveClientCard('${c.telegram_id}')"
+                    class="px-3.5 py-1.5 rounded-xl bg-[#1877F2] hover:opacity-95 disabled:opacity-60 text-white font-medium shrink-0 transition">
+              Сохранить
             </button>
           </div>
         </div>
@@ -194,47 +192,42 @@ function registerControlGlobals() {
     });
   };
 
-  window.saveAdSuffix = async function (tid) {
+  /**
+   * Unified handler for saving both `account_status` and `ad_account_suffix`
+   * without erasing `ad_account_suffix` on status changes.
+   */
+  window.saveClientCard = async function (tid) {
     const inputEl = document.getElementById(`suffix-${tid}`);
-    const val = extractAdsSuffix(inputEl ? inputEl.value : '');
-    if (inputEl) inputEl.value = val;
+    const selectEl = document.getElementById(`status-select-${tid}`);
+    const saveBtn = document.getElementById(`save-btn-${tid}`);
 
-    const status = val ? 'active' : 'unverified';
-    const { error } = await updateClientAdSuffix(tid, val);
-    if (error) {
-      showToast('Ошибка: ' + error.message);
-      return;
+    const cleanSuffix = extractAdsSuffix(inputEl ? inputEl.value : '');
+    if (inputEl) inputEl.value = cleanSuffix;
+    const accountStatus = selectEl ? selectEl.value : cleanSuffix ? 'active' : 'unverified';
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Сохранение...';
     }
+    if (selectEl) selectEl.disabled = true;
 
-    await syncClientStatusToScript(tid, status, val);
-    showToast(val ? 'Рекламный узел привязан ✓' : 'Рекламный узел отвязан');
-    await refreshAllData();
-  };
+    try {
+      const { error } = await updateClientAccountStatus(tid, accountStatus, cleanSuffix);
+      if (error) {
+        showToast('Ошибка: ' + error.message);
+        return;
+      }
 
-  window.updateClientStatus = async function (tid, newStatus) {
-    const inputEl = document.getElementById(`suffix-${tid}`);
-    const currentSuffix = extractAdsSuffix(inputEl ? inputEl.value : '');
-    const nextSuffix = newStatus === 'rejected' ? '' : currentSuffix;
+      await syncClientStatusToScript(tid, accountStatus, cleanSuffix);
 
-    const { error } = await updateClientAccountStatus(tid, newStatus, nextSuffix);
-    if (error) {
-      showToast('Ошибка: ' + error.message);
-      return;
+      if (saveBtn) saveBtn.innerText = 'Сохранено ✓';
+      showToast('Сохранено ✓');
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      await refreshAllData();
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+      if (selectEl) selectEl.disabled = false;
     }
-
-    await syncClientStatusToScript(tid, newStatus, nextSuffix);
-    const toastMsg =
-      newStatus === 'rejected'
-        ? 'Кабинет отклонён'
-        : newStatus === 'active'
-        ? 'Кабинет активирован ✓'
-        : 'Статус: На проверке';
-    showToast(toastMsg);
-    await refreshAllData();
-  };
-
-  window.rejectClientAccount = function (tid) {
-    return window.updateClientStatus(tid, 'rejected');
   };
 }
 

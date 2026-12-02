@@ -97,12 +97,15 @@ export function applyCabinetAccountData(data = {}) {
   const accountState = resolveAccountState(data, adsIdStr);
   const isKz = cabinetState.currentLang === 'kz';
 
-  if (adsIdStr && accountState !== 'rejected') {
+  if (adsIdStr) {
     if (headerSub) headerSub.innerText = `ADS ID: ${adsIdStr}`;
     if (drawerAdsId) drawerAdsId.innerText = `ADS ID: ${adsIdStr}`;
     if (profAdsId) {
       profAdsId.innerText = adsIdStr;
-      profAdsId.className = 'font-mono font-medium text-[#1877F2]';
+      profAdsId.className =
+        accountState === 'rejected'
+          ? 'font-mono font-medium text-red-600'
+          : 'font-mono font-medium text-[#1877F2]';
     }
   } else if (accountState === 'rejected') {
     const rejectedLbl = isKz ? 'Қабылданбады' : 'Отклонён';

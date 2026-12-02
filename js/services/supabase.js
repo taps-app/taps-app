@@ -7,7 +7,11 @@ let clientInstance = null;
  */
 export function getSupabaseClient() {
   if (!clientInstance) {
-    clientInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    clientInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: {
+        fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' })
+      }
+    });
   }
   return clientInstance;
 }
@@ -71,6 +75,10 @@ export async function updateClientAdSuffix(telegramId, suffix) {
     .eq('telegram_id', telegramId);
 }
 
+/**
+ * Saves both `account_status` and `ad_account_suffix` in a single request
+ * without clearing `ad_account_suffix` on status transitions.
+ */
 export async function updateClientAccountStatus(telegramId, accountStatus, suffix) {
   const sb = getSupabaseClient();
   const payload = { account_status: accountStatus };
