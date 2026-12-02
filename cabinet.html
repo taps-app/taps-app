@@ -208,22 +208,6 @@
         </div>
       </section>
 
-      <!-- Блок 2: Компактная сводка -->
-      <section class="grid grid-cols-3 gap-2">
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
-          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_active">Активных РК</div>
-          <div id="dash-kpi-active" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
-          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_topup">Пополнено</div>
-          <div id="dash-kpi-topup" class="text-sm font-semibold text-[#10B981] mt-0.5">0 ₸</div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
-          <div class="text-[10px] font-medium text-[#6B7280]" data-i18n="dash_stat_spend">Потрачено</div>
-          <div id="dash-kpi-spend" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
-        </div>
-      </section>
-
       <!-- Отдельная плашка: Заказ креативов -->
       <section class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -241,7 +225,7 @@
         </button>
       </section>
 
-      <!-- Блок 3: Статус подписки -->
+      <!-- Блок 2: Статус подписки -->
       <section class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="sub-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
@@ -255,7 +239,7 @@
         </button>
       </section>
 
-      <!-- Блок 4: Активные рекламные кампании -->
+      <!-- Блок 3: Активные рекламные кампании -->
       <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="active_rk_title">Активные рекламные кампании</h2>
@@ -533,29 +517,19 @@
 
     <!-- ЭКРАН 6: ПОДПИСКА И ФИНАНСЫ -->
     <div id="view-finance" class="hidden space-y-4">
-      <section class="grid grid-cols-3 gap-2">
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
+        <div>
           <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_bal">Баланс</div>
-          <div id="fin-kpi-bal" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
+          <div id="fin-kpi-bal" class="text-2xl font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
         </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
-          <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_in">Пополнено</div>
-          <div id="fin-kpi-in" class="text-sm font-semibold text-[#10B981] mt-0.5">0 ₸</div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-2xs">
-          <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_out">Потрачено</div>
-          <div id="fin-kpi-out" class="text-sm font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
-        </div>
+        <button type="button" onclick="openTopupModal()"
+                class="px-4 py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-medium shrink-0" data-i18n="btn_topup_short">
+          Пополнить
+        </button>
       </section>
 
       <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="fin_cond_title">Условия подписки</h2>
-          <button type="button" onclick="openTopupModal()"
-                  class="px-3.5 py-2 rounded-xl bg-[#1877F2] text-white text-xs font-medium" data-i18n="btn_topup_short">
-            Пополнить
-          </button>
-        </div>
+        <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="fin_cond_title">Условия подписки</h2>
 
         <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2 text-xs">
           <div class="flex justify-between">
@@ -577,25 +551,10 @@
         </div>
       </section>
 
-      <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
-        <div class="grid grid-cols-2 gap-1.5 bg-[#F2F4F7] p-1 rounded-xl">
-          <button type="button" id="hist-tab-topup" onclick="switchHistoryTab('topup')"
-                  class="py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition" data-i18n="tab_hist_in">
-            История пополнений
-          </button>
-          <button type="button" id="hist-tab-spend" onclick="switchHistoryTab('spend')"
-                  class="py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition" data-i18n="tab_hist_out">
-            История списаний
-          </button>
-        </div>
-
+      <!-- Показывается только при наличии живых записей с сервера -->
+      <section id="fin-history-section" class="hidden bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
+        <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="tab_hist_in">История пополнений</h3>
         <div id="hist-list-topup" class="divide-y divide-slate-100 text-xs"></div>
-
-        <div id="hist-list-spend" class="hidden divide-y divide-slate-100 text-xs">
-          <div class="py-5 text-center text-[#6B7280]" data-i18n="empty_spend">
-            Списаний пока не было
-          </div>
-        </div>
       </section>
     </div>
 
@@ -906,6 +865,8 @@
     let selectedGeo = new Set(['Весь Казахстан']);
     let currentSlide = 0;
     let isSubActiveState = false;
+    let liveCampaigns = [];
+    let liveTopups = [];
 
     if (tg) {
       tg.ready();
@@ -939,9 +900,6 @@
         bal_sub: `Бюджет рекламного кабинета`,
         btn_topup: `Пополнить баланс`,
         btn_launch_main: `+ Запустить РК`,
-        dash_stat_active: `Активных РК`,
-        dash_stat_topup: `Пополнено`,
-        dash_stat_spend: `Потрачено`,
         creo_card_title: `Заказать креативы и дизайн`,
         creo_card_sub: `Видео Reels, статика под таргет`,
         creo_card_btn: `Заказать`,
@@ -1011,8 +969,6 @@
         creo_note_lbl: `Опишите задачу или вашу нишу`,
         creo_submit_btn: `Заказать креатив у менеджера →`,
         kpi_bal: `Баланс`,
-        kpi_in: `Пополнено`,
-        kpi_out: `Потрачено`,
         fin_cond_title: `Условия подписки`,
         btn_topup_short: `Пополнить`,
         fin_sub_lbl: `Статус подписки:`,
@@ -1021,9 +977,6 @@
         fin_min_val: `от 35 000 токенов`,
         fin_rate_lbl: `Курс баланса:`,
         tab_hist_in: `История пополнений`,
-        tab_hist_out: `История списаний`,
-        empty_topup: `Пополнений пока не было`,
-        empty_spend: `Списаний пока не было`,
         bill_title: `Счёт и закрывающие документы`,
         bill_sub: `Для юридических лиц (ИП / ТОО) с предоставлением АВР и ЭСФ.`,
         bill_cond_title: `Условие для ИП и ТОО`,
@@ -1117,9 +1070,6 @@
         bal_sub: `Жарнама кабинетінің бюджеті`,
         btn_topup: `Балансты толықтыру`,
         btn_launch_main: `+ Жарнама қосу`,
-        dash_stat_active: `Белсенді ЖК`,
-        dash_stat_topup: `Толықтырылды`,
-        dash_stat_spend: `Жұмсалды`,
         creo_card_title: `Креатив пен дизайнға тапсырыс`,
         creo_card_sub: `Таргетке арналған Reels видео, статика`,
         creo_card_btn: `Тапсырыс беру`,
@@ -1189,8 +1139,6 @@
         creo_note_lbl: `Тапсырманы немесе нишаңызды сипаттаңыз`,
         creo_submit_btn: `Менеджерден креативке тапсырыс беру →`,
         kpi_bal: `Баланс`,
-        kpi_in: `Толықтырылды`,
-        kpi_out: `Жұмсалды`,
         fin_cond_title: `Жазылым шарттары`,
         btn_topup_short: `Толықтыру`,
         fin_sub_lbl: `Жазылым мәртебесі:`,
@@ -1199,9 +1147,6 @@
         fin_min_val: `35 000 токеннен`,
         fin_rate_lbl: `Баланс бағамы:`,
         tab_hist_in: `Толықтыру тарихы`,
-        tab_hist_out: `Шығындар тарихы`,
-        empty_topup: `Әзірге толықтырулар болған жоқ`,
-        empty_spend: `Әзірге шығындар болған жоқ`,
         bill_title: `Төлем шоты және жабу құжаттары`,
         bill_sub: `АВР және ЭСФ ұсынумен заңды тұлғалар (ЖК / ЖШС) үшін.`,
         bill_cond_title: `ЖК және ЖШС үшін шарт`,
@@ -1315,28 +1260,9 @@
 
       updateSubscriptionUI(isSubActiveState);
       buildWaLink();
-
-      const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      const uid = user ? user.id : 'guest';
-      const launches = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
-      const topups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
-      renderCampaigns(launches);
-      renderTopupHistory(topups);
-      updateDashboardStats(launches, topups);
+      renderCampaigns(liveCampaigns);
+      renderTopupHistory(liveTopups);
     };
-
-    function updateDashboardStats(launches, topups) {
-      const activeEl = document.getElementById('dash-kpi-active');
-      const topupEl = document.getElementById('dash-kpi-topup');
-      const finInEl = document.getElementById('fin-kpi-in');
-      if (activeEl) activeEl.innerText = String(Array.isArray(launches) ? launches.length : 0);
-
-      const totalTopup = Array.isArray(topups)
-        ? topups.reduce((acc, item) => acc + (Number(item.amount) || 0), 0)
-        : 0;
-      if (topupEl) topupEl.innerText = `${totalTopup.toLocaleString('ru-RU')} ₸`;
-      if (finInEl) finInEl.innerText = `${totalTopup.toLocaleString('ru-RU')} ₸`;
-    }
 
     window.setSlide = function(index) {
       currentSlide = index;
@@ -1510,17 +1436,6 @@
       const uid = user ? user.id : 'не указан';
       const userName = user ? (user.first_name || 'Клиент') : 'Клиент';
 
-      const localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
-      localTopups.unshift({
-        amount: total,
-        breakdown: breakdown,
-        date: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-        status: currentLang === 'kz' ? 'Чек тексерілуде' : 'Ожидает проверки чека'
-      });
-      localStorage.setItem('taps_topups_' + uid, JSON.stringify(localTopups));
-      renderTopupHistory(localTopups);
-      updateDashboardStats(JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]'), localTopups);
-
       if (initData) {
         fetch(SCRIPT_URL, {
           method: 'POST',
@@ -1563,19 +1478,22 @@
     };
 
     function renderTopupHistory(list) {
+      const section = document.getElementById('fin-history-section');
       const container = document.getElementById('hist-list-topup');
-      if (!container) return;
-      if (!list || list.length === 0) {
-        container.innerHTML = `<div class="py-5 text-center text-[#6B7280]">${I18N_CAB[currentLang].empty_topup}</div>`;
+      if (!section || !container) return;
+      if (!Array.isArray(list) || list.length === 0) {
+        section.classList.add('hidden');
+        container.innerHTML = '';
         return;
       }
+      section.classList.remove('hidden');
       container.innerHTML = list.map(item => `
         <div class="py-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="font-medium text-[#0A0A0B] truncate">${escapeHtml(item.breakdown || 'Kaspi Pay')}</div>
-            <div class="text-[11px] text-[#6B7280]">${escapeHtml(item.date)} • ${escapeHtml(item.status)}</div>
+            <div class="text-[11px] text-[#6B7280]">${escapeHtml(item.date || '')}${item.status ? ' • ' + escapeHtml(item.status) : ''}</div>
           </div>
-          <span class="font-semibold text-[#1877F2] shrink-0">${Number(item.amount).toLocaleString('ru-RU')} ₸</span>
+          <span class="font-semibold text-[#1877F2] shrink-0">${Number(item.amount || 0).toLocaleString('ru-RU')} ₸</span>
         </div>
       `).join('');
     }
@@ -1609,25 +1527,6 @@
 
       window.toggleDrawer(false);
       window.scrollTo(0, 0);
-    };
-
-    window.switchHistoryTab = function(tab) {
-      const btnTopup = document.getElementById('hist-tab-topup');
-      const btnSpend = document.getElementById('hist-tab-spend');
-      const listTopup = document.getElementById('hist-list-topup');
-      const listSpend = document.getElementById('hist-list-spend');
-
-      if (tab === 'topup') {
-        btnTopup.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
-        btnSpend.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-        listTopup.classList.remove('hidden');
-        listSpend.classList.add('hidden');
-      } else {
-        btnSpend.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
-        btnTopup.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
-        listSpend.classList.remove('hidden');
-        listTopup.classList.add('hidden');
-      }
     };
 
     window.handleWaPhoneMask = function(input) {
@@ -1950,30 +1849,12 @@
         const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
         const uid = user ? user.id : 'guest';
 
-        // Автоочистка старых тестовых моков (85 000 ₸) из локального хранилища
-        let localTopups = JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]');
-        if (Array.isArray(localTopups)) {
-          localTopups = localTopups.filter(item => Number(item.amount) !== 85000);
-          localStorage.setItem('taps_topups_' + uid, JSON.stringify(localTopups));
-        }
+        localStorage.removeItem('taps_topups_' + uid);
 
-        const localCampaigns = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
         window.setCabLang(currentLang);
 
         if (user) {
           applyTelegramProfile(user);
-          const cached = localStorage.getItem('taps_profile_' + user.id);
-          if (cached) {
-            try {
-              const p = JSON.parse(cached);
-              if (p.balance !== undefined) {
-                const balNum = Number(p.balance || 0);
-                balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
-                if (finBalEl) finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
-                updateSubscriptionUI(balNum > 0 || Boolean(p.sub_active));
-              }
-            } catch (e) {}
-          }
         }
 
         if (initData) {
@@ -1990,18 +1871,14 @@
               if (finBalEl) finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
               updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active));
 
-              if (Array.isArray(data.campaigns) && data.campaigns.length > 0) {
-                renderCampaigns(data.campaigns);
-                updateDashboardStats(data.campaigns, localTopups);
-              }
+              liveCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
+              renderCampaigns(liveCampaigns);
+
+              liveTopups = Array.isArray(data.topups) ? data.topups : [];
+              renderTopupHistory(liveTopups);
 
               if (user) {
                 localStorage.setItem('taps_reg_' + user.id, '1');
-                localStorage.setItem('taps_profile_' + user.id, JSON.stringify({
-                  name: data.user.first_name || user.first_name,
-                  balance: balNum,
-                  sub_active: balNum > 0 || Boolean(data.subscription_active)
-                }));
               }
               if (tg && tg.CloudStorage) {
                 tg.CloudStorage.setItem('taps_registered', '1');
@@ -2068,16 +1945,13 @@
                 await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
               }
 
-              const updatedLaunches = JSON.parse(localStorage.getItem('taps_launches_' + uid) || '[]');
-              updatedLaunches.unshift({
+              liveCampaigns.unshift({
                 name: `РК • ${adcodeVal.slice(0, 14)}...`,
                 city: cityText,
                 budget: budgetText,
                 status: currentLang === 'kz' ? 'Модерацияда' : 'На модерации'
               });
-              localStorage.setItem('taps_launches_' + uid, JSON.stringify(updatedLaunches));
-              renderCampaigns(updatedLaunches);
-              updateDashboardStats(updatedLaunches, JSON.parse(localStorage.getItem('taps_topups_' + uid) || '[]'));
+              renderCampaigns(liveCampaigns);
 
               statusEl.classList.remove('hidden');
               statusEl.innerText = currentLang === 'kz'
