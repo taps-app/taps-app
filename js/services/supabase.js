@@ -3,7 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../core/config.js';
 let clientInstance = null;
 
 /**
- * Lazily initializes and returns the Supabase client.
+- Lazily initializes and returns the Supabase client.
  */
 export function getSupabaseClient() {
   if (!clientInstance) {
@@ -16,6 +16,9 @@ export function getSupabaseClient() {
   return clientInstance;
 }
 
+// Экспортируем готовый инстанс, чтобы его можно было импортировать как `supabase`
+export const supabase = getSupabaseClient();
+
 export async function getSession() {
   if (!window.supabase) return null;
   const sb = getSupabaseClient();
@@ -24,9 +27,9 @@ export async function getSession() {
 }
 
 /**
- * Fetches a single client row from Supabase `clients` table by telegram_id.
- * Requires an active Supabase session or `SELECT` grant on `clients`.
- * @param {string|number} telegramId
+- Fetches a single client row from Supabase `clients` table by telegram_id.
+- Requires an active Supabase session or `SELECT` grant on `clients`.
+- @param {string|number} telegramId
  */
 export async function fetchClientByTelegramId(telegramId) {
   if (!window.supabase || !telegramId) return null;
@@ -76,8 +79,8 @@ export async function updateClientAdSuffix(telegramId, suffix) {
 }
 
 /**
- * Saves both `account_status` and `ad_account_suffix` in a single request
- * without clearing `ad_account_suffix` on status transitions.
+- Saves both `account_status` and `ad_account_suffix` in a single request
+- without clearing `ad_account_suffix` on status transitions.
  */
 export async function updateClientAccountStatus(telegramId, accountStatus, suffix) {
   const sb = getSupabaseClient();
