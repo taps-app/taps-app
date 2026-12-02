@@ -70,3 +70,15 @@ export async function updateClientAdSuffix(telegramId, suffix) {
     .update({ ad_account_suffix: suffix, account_status: suffix ? 'active' : 'unverified' })
     .eq('telegram_id', telegramId);
 }
+
+export async function updateClientAccountStatus(telegramId, accountStatus, suffix) {
+  const sb = getSupabaseClient();
+  const payload = { account_status: accountStatus };
+  if (typeof suffix === 'string') {
+    payload.ad_account_suffix = suffix;
+  }
+  return sb
+    .from('clients')
+    .update(payload)
+    .eq('telegram_id', telegramId);
+}

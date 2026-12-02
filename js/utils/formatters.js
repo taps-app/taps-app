@@ -21,6 +21,22 @@ export function formatTokens(value, lang = 'ru') {
 }
 
 /**
+ * Extracts the clean 6-digit ADS ID suffix without mask dots or leading 6-digit prefixes.
+ * @param {string|number} rawValue
+ * @returns {string}
+ */
+export function extractAdsSuffix(rawValue) {
+  const raw = String(rawValue ?? '').trim();
+  if (!raw) return '';
+  const cleaned = raw.replace(/•+/g, '').replace(/^act_/i, '').trim();
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length > 6) {
+    return digits.slice(-6);
+  }
+  return digits || cleaned;
+}
+
+/**
  * Formats a 10-digit Kazakhstan phone number into `777 123-45-67`.
  * @param {string} rawValue
  * @returns {{ digits: string, formatted: string }}

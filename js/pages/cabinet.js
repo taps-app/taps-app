@@ -1,5 +1,6 @@
 import { loadComponents } from '../core/component-loader.js';
 import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
+import { extractAdsSuffix } from '../utils/formatters.js';
 import { postCabinetAction } from '../services/api.js';
 import {
   getSavedProfile,
@@ -77,7 +78,13 @@ async function bootCabinetPage() {
         const data = await postCabinetAction({ action: 'auth', initData });
         if (data && data.status === 'ok') {
           loadedFromBackend = true;
-          applyCabinetAccountData(data);
+          const cleanAds = extractAdsSuffix(data.ad_account_suffix || data.ads_id || data.ad_account_id || '');
+          const normalized = {
+            ...data,
+            ad_account_suffix: cleanAds,
+            account_status: data.account_status || data.activation_status || (cleanAds ? 'active' : 'unverified')
+          };
+          applyCabinetAccountData(normalized);
 
           cabinetState.liveCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
           renderCampaigns(cabinetState.liveCampaigns);
@@ -87,11 +94,11 @@ async function bootCabinetPage() {
 
           if (resolvedUid) {
             saveProfileCache(resolvedUid, {
-              ...(cachedProfile || {}),
-              first_name: data.first_name || (user && user.first_name) || (cachedProfile && cachedProfile.name) || '',
+              telegram_id: resolvedUid,
+              first_name: data.first_name || (user && user.first_name) || (cachedProfile && (cachedProfile.first_name || cachedProfile.name)) || '',
               username: data.username || (user && user.username) || '',
-              ad_account_suffix: data.ad_account_suffix || data.ads_id || '',
-              account_status: data.account_status || '',
+              ad_account_suffix: cleanAds,
+              account_status: normalized.account_status,
               balance: Number(data.balance || 0),
               subscription_active: Boolean(data.subscription_active)
             });
@@ -110,9 +117,23 @@ async function bootCabinetPage() {
           const clientRow = await fetchClientByTelegramId(resolvedUid);
           if (clientRow) {
             loadedFromBackend = true;
-            const merged = { ...(cabinetState.accountData || {}), ...clientRow };
+            const cleanSbAds = extractAdsSuffix(clientRow.ad_account_suffix || clientRow.ads_id || '');
+            const merged = {
+              ...(cabinetState.accountData || {}),
+              ...clientRow,
+              ad_account_suffix: cleanSbAds,
+              account_status: clientRow.account_status || (cleanSbAds ? 'active' : 'unverified')
+            };
             applyCabinetAccountData(merged);
-            saveProfileCache(resolvedUid, merged);
+            saveProfileCache(resolvedUid, {
+              telegram_id: resolvedUid,
+              first_name: merged.first_name || merged.name || '',
+              username: merged.username || '',
+              ad_account_suffix: cleanSbAds,
+              account_status: merged.account_status,
+              balance: Number(merged.balance || 0),
+              subscription_active: Boolean(merged.subscription_active)
+            });
           }
         }
       } catch (sbErr) {

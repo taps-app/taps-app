@@ -1,6 +1,7 @@
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 import { applyBackendProfile } from './profile.js';
+import { extractAdsSuffix } from '../utils/formatters.js';
 
 let sliderIntervalId = null;
 
@@ -40,6 +41,38 @@ export function updateSubscriptionUI(isActive) {
   }
 }
 
+function resolveAccountState(data, cleanAdsId) {
+  const rawStatus = String(
+    data.account_status || data.activation_status || data.client_status || data.status_account || ''
+  )
+    .trim()
+    .toLowerCase();
+
+  if (
+    rawStatus === 'rejected' ||
+    rawStatus === 'declined' ||
+    rawStatus === 'denied' ||
+    rawStatus === 'blocked' ||
+    rawStatus.includes('отклон') ||
+    rawStatus.includes('қабылданба') ||
+    rawStatus.includes('reject')
+  ) {
+    return 'rejected';
+  }
+
+  if (
+    rawStatus === 'active' ||
+    rawStatus === 'approved' ||
+    rawStatus === 'активен' ||
+    rawStatus === 'белсенді' ||
+    (Boolean(cleanAdsId) && rawStatus !== 'unverified' && rawStatus !== 'pending')
+  ) {
+    return 'active';
+  }
+
+  return 'pending';
+}
+
 /**
  * Updates activation status, ADS ID, balance, and battery level from backend/Supabase data.
  */
@@ -60,32 +93,67 @@ export function applyCabinetAccountData(data = {}) {
   const drawerStatus = document.getElementById('drawer-account-status');
   const drawerAdsId = document.getElementById('drawer-ads-id');
 
-  const rawAds = String(data.ad_account_suffix || data.ads_id || data.ad_account_id || '').trim();
-  const isActiveStatus = Boolean(rawAds) || data.account_status === 'active';
+  const adsIdStr = extractAdsSuffix(data.ad_account_suffix || data.ads_id || data.ad_account_id || '');
+  const accountState = resolveAccountState(data, adsIdStr);
+  const isKz = cabinetState.currentLang === 'kz';
 
-  if (rawAds) {
-    const adsIdStr = rawAds.startsWith('•') ? rawAds : '••••••' + rawAds;
+  if (adsIdStr && accountState !== 'rejected') {
     if (headerSub) headerSub.innerText = `ADS ID: ${adsIdStr}`;
     if (drawerAdsId) drawerAdsId.innerText = `ADS ID: ${adsIdStr}`;
-    if (profAdsId) profAdsId.innerText = adsIdStr;
+    if (profAdsId) {
+      profAdsId.innerText = adsIdStr;
+      profAdsId.className = 'font-mono font-medium text-[#1877F2]';
+    }
+  } else if (accountState === 'rejected') {
+    const rejectedLbl = isKz ? 'Қабылданбады' : 'Отклонён';
+    const unlinkedLbl = isKz ? 'байланыстырылмаған' : 'не привязан';
+    if (headerSub) headerSub.innerText = `ADS ID: ${unlinkedLbl}`;
+    if (drawerAdsId) drawerAdsId.innerText = `ADS ID: ${unlinkedLbl}`;
+    if (profAdsId) {
+      profAdsId.innerText = rejectedLbl;
+      profAdsId.className = 'font-mono font-medium text-red-600';
+    }
   } else {
-    if (headerSub) headerSub.innerText = 'ADS ID: не привязан';
-    if (drawerAdsId) drawerAdsId.innerText = 'ADS ID: не привязан';
-    if (profAdsId) profAdsId.innerText = 'Ожидает привязки';
+    const unlinkedLbl = isKz ? 'байланыстырылмаған' : 'не привязан';
+    const waitingLbl = isKz ? 'Байланыстыруды күтуде' : 'Ожидает привязки';
+    if (headerSub) headerSub.innerText = `ADS ID: ${unlinkedLbl}`;
+    if (drawerAdsId) drawerAdsId.innerText = `ADS ID: ${unlinkedLbl}`;
+    if (profAdsId) {
+      profAdsId.innerText = waitingLbl;
+      profAdsId.className = 'font-mono font-medium text-[#1877F2]';
+    }
   }
 
-  if (isActiveStatus) {
+  if (accountState === 'active') {
+    const activeLbl = isKz ? 'Белсенді' : 'Активен';
     if (badgeEl) {
-      badgeEl.innerText = 'Активен';
+      badgeEl.innerText = activeLbl;
       badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
     }
-    if (drawerStatus) drawerStatus.innerText = 'Статус: Активен';
-  } else {
+    if (drawerStatus) {
+      drawerStatus.innerText = `${isKz ? 'Мәртебе' : 'Статус'}: ${activeLbl}`;
+      drawerStatus.className = 'text-[10px] font-medium text-emerald-600 mt-0.5';
+    }
+  } else if (accountState === 'rejected') {
+    const rejectedLbl = isKz ? 'Қабылданбады' : 'Отклонён';
     if (badgeEl) {
-      badgeEl.innerText = 'На проверке';
+      badgeEl.innerText = rejectedLbl;
+      badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-red-50 text-red-600';
+    }
+    if (drawerStatus) {
+      drawerStatus.innerText = `${isKz ? 'Мәртебе' : 'Статус'}: ${rejectedLbl}`;
+      drawerStatus.className = 'text-[10px] font-medium text-red-600 mt-0.5';
+    }
+  } else {
+    const pendingLbl = isKz ? 'Тексерілуде' : 'На проверке';
+    if (badgeEl) {
+      badgeEl.innerText = pendingLbl;
       badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
     }
-    if (drawerStatus) drawerStatus.innerText = 'Статус: На проверке';
+    if (drawerStatus) {
+      drawerStatus.innerText = `${isKz ? 'Мәртебе' : 'Статус'}: ${pendingLbl}`;
+      drawerStatus.className = 'text-[10px] font-medium text-slate-600 mt-0.5';
+    }
   }
 
   const balEl = document.getElementById('cab-balance');
