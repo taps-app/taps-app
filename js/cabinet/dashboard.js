@@ -1,5 +1,6 @@
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
+import { applyBackendProfile } from './profile.js';
 
 let sliderIntervalId = null;
 
@@ -40,9 +41,12 @@ export function updateSubscriptionUI(isActive) {
 }
 
 /**
- * Updates activation status, ADS ID, balance, and battery level from backend data.
+ * Updates activation status, ADS ID, balance, and battery level from backend/Supabase data.
  */
-export function applyCabinetAccountData(data) {
+export function applyCabinetAccountData(data = {}) {
+  cabinetState.accountData = data;
+  applyBackendProfile(data);
+
   const balNum = Number(data.balance || 0);
   const pct = Math.min(100, Math.max(3, (balNum / 100000) * 100));
   const fillEl = document.getElementById('battery-fill');
@@ -54,19 +58,29 @@ export function applyCabinetAccountData(data) {
   const headerSub = document.getElementById('cab-header-subtitle');
   const profAdsId = document.getElementById('prof-ads-id');
   const drawerStatus = document.getElementById('drawer-account-status');
+  const drawerAdsId = document.getElementById('drawer-ads-id');
 
-  if (data.ad_account_suffix) {
-    const adsIdStr = '••••••' + data.ad_account_suffix;
+  const rawAds = String(data.ad_account_suffix || data.ads_id || data.ad_account_id || '').trim();
+  const isActiveStatus = Boolean(rawAds) || data.account_status === 'active';
+
+  if (rawAds) {
+    const adsIdStr = rawAds.startsWith('•') ? rawAds : '••••••' + rawAds;
     if (headerSub) headerSub.innerText = `ADS ID: ${adsIdStr}`;
+    if (drawerAdsId) drawerAdsId.innerText = `ADS ID: ${adsIdStr}`;
     if (profAdsId) profAdsId.innerText = adsIdStr;
+  } else {
+    if (headerSub) headerSub.innerText = 'ADS ID: не привязан';
+    if (drawerAdsId) drawerAdsId.innerText = 'ADS ID: не привязан';
+    if (profAdsId) profAdsId.innerText = 'Ожидает привязки';
+  }
+
+  if (isActiveStatus) {
     if (badgeEl) {
       badgeEl.innerText = 'Активен';
       badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
     }
     if (drawerStatus) drawerStatus.innerText = 'Статус: Активен';
   } else {
-    if (headerSub) headerSub.innerText = 'ADS ID: не привязан';
-    if (profAdsId) profAdsId.innerText = 'Ожидает привязки';
     if (badgeEl) {
       badgeEl.innerText = 'На проверке';
       badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
@@ -83,7 +97,7 @@ export function applyCabinetAccountData(data) {
     finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
   }
 
-  updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active));
+  updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active) || Boolean(data.sub_active));
 }
 
 /**

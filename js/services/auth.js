@@ -12,10 +12,34 @@ export function isUserRegisteredLocally(userId) {
 export function markUserRegistered(userId) {
   if (userId) {
     localStorage.setItem('taps_reg_' + userId, '1');
+    localStorage.setItem('taps_last_uid', String(userId));
   } else {
     localStorage.setItem('taps_reg_guest', '1');
   }
   cloudStorageSet('taps_registered', '1');
+}
+
+export function getSavedTelegramId() {
+  return localStorage.getItem('taps_last_uid') || null;
+}
+
+export function getSavedProfile(userId) {
+  if (!userId) return null;
+  try {
+    const raw = localStorage.getItem('taps_profile_' + userId);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+export function saveProfileCache(userId, profile) {
+  if (!userId || !profile) return;
+  try {
+    localStorage.setItem('taps_profile_' + userId, JSON.stringify(profile));
+  } catch (e) {
+    // Ignore storage quota errors
+  }
 }
 
 export function clearUserRegistration(userId, callback) {

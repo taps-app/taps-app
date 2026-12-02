@@ -38,6 +38,51 @@ export function applyTelegramProfile(user) {
 }
 
 /**
+ * Populates header, drawer, and profile tab with backend/Supabase client fields.
+ * Only overwrites fields when concrete values are present in `data`.
+ */
+export function applyBackendProfile(data) {
+  if (!data) return;
+  const firstName = data.first_name || data.name || '';
+  const company = data.company || '';
+  const displayName = firstName || company;
+  const rawNick = data.username ? String(data.username).replace(/^@/, '') : '';
+  const nick = rawNick ? `@${rawNick}` : '';
+  const tgId = data.telegram_id || data.tg_id || '';
+
+  if (displayName) {
+    const cabName = document.getElementById('cab-user-name');
+    const drawerName = document.getElementById('drawer-user-name');
+    const profFullName = document.getElementById('prof-full-name');
+    const profFirstName = document.getElementById('prof-first-name');
+    if (cabName) cabName.innerText = displayName;
+    if (drawerName) drawerName.innerText = displayName;
+    if (profFullName) profFullName.innerText = displayName;
+    if (profFirstName) profFirstName.innerText = displayName;
+
+    const letter = displayName.charAt(0).toUpperCase() || 'T';
+    const drawerLetter = document.getElementById('drawer-avatar-letter');
+    const profLetter = document.getElementById('prof-avatar-letter');
+    if (drawerLetter) drawerLetter.innerText = letter;
+    if (profLetter) profLetter.innerText = letter;
+  }
+
+  if (nick) {
+    const drawerNick = document.getElementById('drawer-user-nick');
+    const profNickBadge = document.getElementById('prof-nick-badge');
+    const profUsername = document.getElementById('prof-username');
+    if (drawerNick) drawerNick.innerText = nick;
+    if (profNickBadge) profNickBadge.innerText = nick;
+    if (profUsername) profUsername.innerText = nick;
+  }
+
+  if (tgId) {
+    const profTgId = document.getElementById('prof-tg-id');
+    if (profTgId) profTgId.innerText = String(tgId);
+  }
+}
+
+/**
  * Registers account deletion confirmation on `window`.
  */
 export function initProfileActions() {

@@ -9,6 +9,7 @@ export const cabinetState = {
   selectedGeo: new Set(['Весь Казахстан']),
   currentSlide: 0,
   isSubActiveState: false,
+  accountData: null,
   liveCampaigns: [],
   liveTopups: []
 };

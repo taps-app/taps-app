@@ -13,9 +13,30 @@ export function getSupabaseClient() {
 }
 
 export async function getSession() {
+  if (!window.supabase) return null;
   const sb = getSupabaseClient();
   const { data } = await sb.auth.getSession();
   return data.session;
+}
+
+/**
+ * Fetches a single client row from Supabase `clients` table by telegram_id.
+ * Requires an active Supabase session or `SELECT` grant on `clients`.
+ * @param {string|number} telegramId
+ */
+export async function fetchClientByTelegramId(telegramId) {
+  if (!window.supabase || !telegramId) return null;
+  const sb = getSupabaseClient();
+  const { data, error } = await sb
+    .from('clients')
+    .select('*')
+    .eq('telegram_id', telegramId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+  return data || null;
 }
 
 export async function signInWithEmail(email, password) {
