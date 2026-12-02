@@ -51,7 +51,8 @@
         <div class="min-w-0">
           <div id="drawer-user-name" class="font-semibold text-sm text-[#0A0A0B] truncate">Клиент</div>
           <div id="drawer-user-nick" class="text-xs font-normal text-[#1877F2] truncate">@username</div>
-          <div id="drawer-user-id" class="text-[10px] font-mono text-[#6B7280] mt-0.5">ID: ---</div>
+          <!-- Статус аккаунта в боковом меню -->
+          <div id="drawer-account-status" class="text-[10px] font-medium text-slate-600 mt-0.5">Статус: проверка...</div>
         </div>
       </div>
 
@@ -141,8 +142,8 @@
         </button>
         <div class="min-w-0">
           <div id="cab-user-name" class="font-semibold text-sm text-[#0A0A0B] truncate">Клиент</div>
-          <!-- Заменено с Telegram ID на Рекламный узел ID -->
-          <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-medium truncate">Рекламный узел: привязка...</div>
+          <!-- Вывод ADS ID наверх под имя -->
+          <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-mono font-medium truncate">ADS ID: ...</div>
         </div>
       </div>
 
@@ -164,19 +165,19 @@
     <!-- ЭКРАН 1: ГЛАВНАЯ -->
     <div id="view-dashboard" class="space-y-3.5">
 
-      <!-- Новостной слайдер -->
+      <!-- Новостной слайдер (упоминание Kaspi Pay) -->
       <section class="overflow-hidden">
         <div id="slider-track" class="flex gap-3 transition-transform duration-300 ease-out">
           <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
             <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide1_tag">Акция до конца декабря</span>
             <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide1_title">Годовой клубный статус — в подарок</h3>
-            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.</p>
+            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Доступно быстрое пополнение через Kaspi Pay на все тарифы Start, Optimal и Scale.</p>
           </div>
 
           <div class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 space-y-1.5">
             <span class="inline-block text-[10px] font-medium uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">Быстрый старт</span>
-            <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide2_title">Запуск рекламы за 24–48 часов</h3>
-            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide2_desc">На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.</p>
+            <h3 class="text-sm font-semibold pt-0.5" data-i18n="slide2_title">Активация и запуск рекламы</h3>
+            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide2_desc">Менеджер свяжется с вами для уточнения деталей активации кабинета за короткое время.</p>
           </div>
         </div>
 
@@ -184,6 +185,24 @@
           <button type="button" onclick="setSlide(0)" id="slide-dot-0" class="w-4 h-1.5 rounded-full bg-[#1877F2] transition-all"></button>
           <button type="button" onclick="setSlide(1)" id="slide-dot-1" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></button>
         </div>
+      </section>
+
+      <!-- Информационный блок статуса активации (без оранжевого цвета) -->
+      <section class="bg-white rounded-3xl p-4 border border-slate-200/70 shadow-2xs space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-xs font-semibold text-[#0A0A0B]" data-i18n="act_status_title">Статус активации кабинета</span>
+          </div>
+          <span id="cabinet-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+            На проверке
+          </span>
+        </div>
+        <p class="text-[11px] text-[#6B7280] leading-relaxed" data-i18n="act_status_desc">
+          Активация выполняется за короткое время. Наш менеджер напишет вам для уточнения деталей кабинета и активации.
+        </p>
       </section>
 
       <!-- Единый блок: Рекламный баланс + Контроль бюджета (батарейка) -->
@@ -196,10 +215,6 @@
               1 TAPS токен = 1 ₸ • Бюджет рекламного кабинета
             </div>
           </div>
-          <!-- Статус защищенного узла в шапке баланса -->
-          <span id="cabinet-ad-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 shrink-0 mt-1">
-            Ожидает привязки
-          </span>
         </div>
 
         <!-- Встроенная шкала контроля бюджета -->
@@ -242,12 +257,12 @@
         </button>
       </section>
 
-      <!-- Блок 2: Статус подписки -->
+      <!-- Блок 2: Статус подписки (нейтральный серо-алюминиевый стиль вместо оранжевого) -->
       <section class="bg-white rounded-2xl px-4 py-3.5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span id="sub-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <span id="sub-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
           <div class="text-xs font-medium text-[#0A0A0B] truncate">
-            <span data-i18n="sub_prefix">Подписка:</span> <span id="sub-status-text" class="text-amber-700">Не активна</span>
+            <span data-i18n="sub_prefix">Подписка:</span> <span id="sub-status-text" class="text-slate-600">Не активна</span>
           </div>
         </div>
         <button type="button" id="sub-pay-btn" onclick="openTopupModal(15000, 35000)"
@@ -272,7 +287,7 @@
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-base font-semibold text-[#0A0A0B]" data-i18n="launch_title">Запуск рекламной кампании</h2>
-            <p class="text-xs text-[#6B7280] mt-0.5" data-i18n="launch_sub">Средний запуск 24–48 часов (с запасом, обычно быстрее).</p>
+            <p class="text-xs text-[#6B7280] mt-0.5" data-i18n="launch_sub">Запуск после активации кабинета менеджером.</p>
           </div>
           <button type="button" onclick="selectMenu('dashboard')"
                   class="text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] bg-[#F2F4F7] px-2.5 py-1.5 rounded-lg shrink-0" data-i18n="btn_collapse">
@@ -551,7 +566,7 @@
         <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2 text-xs">
           <div class="flex justify-between">
             <span class="text-[#6B7280]" data-i18n="fin_sub_lbl">Статус подписки:</span>
-            <span id="fin-sub-status" class="font-medium text-amber-700">Не активна</span>
+            <span id="fin-sub-status" class="font-medium text-slate-700">Не активна</span>
           </div>
           <div class="flex justify-between">
             <span class="text-[#6B7280]" data-i18n="fin_tariffs_lbl">Тарифы:</span>
@@ -583,9 +598,9 @@
           <p class="text-xs text-[#6B7280] mt-0.5" data-i18n="bill_sub">Для юридических лиц (ИП / ТОО) с предоставлением АВР и ЭСФ.</p>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 space-y-1">
-          <div class="text-xs font-semibold text-amber-900" data-i18n="bill_cond_title">Условие для ИП и ТОО</div>
-          <p class="text-[11px] text-amber-800 leading-relaxed" data-i18n="bill_cond_desc">
+        <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200/80 space-y-1">
+          <div class="text-xs font-semibold text-slate-900" data-i18n="bill_cond_title">Условие для ИП и ТОО</div>
+          <p class="text-[11px] text-slate-700 leading-relaxed" data-i18n="bill_cond_desc">
             Выставление счёта на оплату и предоставление закрывающих документов (АВР, ЭСФ) доступно только при <span class="font-semibold">минимальном пополнении рекламного кабинета от 200 000 ₸</span> (без учёта стоимости подписки).
           </p>
         </div>
@@ -700,8 +715,12 @@
             <span id="prof-username" class="font-medium text-[#0A0A0B]">—</span>
           </div>
           <div class="flex justify-between py-2.5 border-b border-slate-100">
-            <span class="text-[#6B7280]">Telegram ID:</span>
-            <span id="prof-tg-id" class="font-mono font-medium text-[#0A0A0B]">—</span>
+            <span class="text-[#6B7280]">Рекламный ADS ID:</span>
+            <span id="prof-ads-id" class="font-mono font-medium text-[#1877F2]">Ожидает привязки</span>
+          </div>
+          <div class="flex justify-between py-2.5 border-b border-slate-100">
+            <span class="text-[#6B7280]">Telegram ID (верификация):</span>
+            <span id="prof-tg-id" class="font-mono font-medium text-[#6B7280]">—</span>
           </div>
           <div class="flex justify-between py-2.5 border-b border-slate-100">
             <span class="text-[#6B7280]" data-i18n="prof_lang">Язык Telegram:</span>
@@ -785,15 +804,15 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed" id="topup-manual-notice">
-          Перейдите по ссылке Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
+        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-800 leading-relaxed" id="topup-manual-notice">
+          Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
         </div>
 
         <div class="space-y-2 pt-0.5">
           <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
              onclick="openKaspiPay(event)"
              class="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
-            <span data-i18n="btn_go_kaspi">Перейти к оплате в Kaspi</span>
+            <span data-i18n="btn_go_kaspi">Перейти к оплате в Kaspi Pay</span>
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
           </a>
 
@@ -870,7 +889,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDATQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4Vlky5JHgqN-Jqwlk/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDATQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4VIky5JHgqN-Jqwlk/exec';
     const PAYMENT_URL = 'https://pay.kaspi.kz/pay/sblxzk95';
 
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -909,10 +928,10 @@
         care_hours: `Пн–Пт с 09:00 до 18:00`,
         slide1_tag: `Акция до конца декабря`,
         slide1_title: `Годовой клубный статус — в подарок`,
-        slide1_desc: `Действует на все тарифы Start, Optimal и Scale при оформлении в этом месяце.`,
+        slide1_desc: `Доступно быстрое пополнение через Kaspi Pay на все тарифы Start, Optimal и Scale.`,
         slide2_tag: `Быстрый старт`,
-        slide2_title: `Запуск рекламы за 24–48 часов`,
-        slide2_desc: `На наших кабинетах, с оплатой в тенге через Kaspi Pay и без передачи паролей.`,
+        slide2_title: `Активация и запуск рекламы`,
+        slide2_desc: `Менеджер свяжется с вами для уточнения деталей активации кабинета за короткое время.`,
         bal_title: `Рекламный баланс`,
         bal_sub: `Бюджет рекламного кабинета`,
         btn_topup: `Пополнить баланс`,
@@ -930,7 +949,7 @@
         empty_rk_dash: `Активных кампаний пока нет. Нажмите, чтобы запустить первую →`,
         empty_rk_all: `У вас пока нет рекламных кампаний`,
         launch_title: `Запуск рекламной кампании`,
-        launch_sub: `Средний запуск 24–48 часов (с запасом, обычно быстрее).`,
+        launch_sub: `Запуск после активации кабинета менеджером.`,
         btn_collapse: `Свернуть`,
         lbl_adcode: `Партнёрский код поста или Reels`,
         btn_where_code: `Где взять код?`,
@@ -1035,7 +1054,7 @@
         calc_bal_lbl: `На рекламный баланс:`,
         calc_tot_lbl: `Итого к оплате:`,
         btn_copy: `Копия`,
-        btn_go_kaspi: `Перейти к оплате в Kaspi`,
+        btn_go_kaspi: `Перейти к оплате в Kaspi Pay`,
         btn_receipt_tg: `Чек в Telegram`,
         btn_receipt_wa: `Чек в WhatsApp`,
         del_modal_title: `Удаление личного кабинета`,
@@ -1079,10 +1098,10 @@
         care_hours: `Дс–Жм 09:00-ден 18:00-ге дейін`,
         slide1_tag: `Желтоқсан соңына дейін акция`,
         slide1_title: `Жылдық клубтық мәртебе — сыйлыққа`,
-        slide1_desc: `Осы айда рәсімдегенде Start, Optimal және Scale тарифтерінің барлығына беріледі.`,
+        slide1_desc: `Start, Optimal және Scale барлық тарифтеріне Kaspi Pay арқылы жылдам толықтыру қолжетімді.`,
         slide2_tag: `Жылдам бастау`,
-        slide2_title: `Жарнаманы 24–48 сағатта іске қосу`,
-        slide2_desc: `Біздің кабинеттерде, Kaspi Pay арқылы теңгемен төлеу және құпиясөзсіз.`,
+        slide2_title: `Кабинетті активациялау және қосу`,
+        slide2_desc: `Менеджер кабинетті қысқа мерзімде іске қосу шарттарын нақтылау үшін сізге хабарласады.`,
         bal_title: `Жарнама балансы`,
         bal_sub: `Жарнама кабинетінің бюджеті`,
         btn_topup: `Балансты толықтыру`,
@@ -1100,7 +1119,7 @@
         empty_rk_dash: `Белсенді кампаниялар әлі жоқ. Алғашқысын іске қосу үшін басыңыз →`,
         empty_rk_all: `Сізде әлі жарнама кампаниялары жоқ`,
         launch_title: `Жарнама кампаниясын іске қосу`,
-        launch_sub: `Орташа іске қосу уақыты 24–48 сағат (әдетте тезірек қосылады).`,
+        launch_sub: `Кабинет менеджермен белсендірілген соң іске қосылады.`,
         btn_collapse: `Жабу`,
         lbl_adcode: `Пост немесе Reels серіктестік коды`,
         btn_where_code: `Кодты қайдан аламын?`,
@@ -1188,7 +1207,7 @@
         cfaq_3_q: `Іске қосу қанша уақыт алады?`,
         cfaq_3_a: `Орташа іске қосу 24–48 сағатты алады (қорымен көрсетеміз, әдетте жарнама ертерек қосылады).`,
         cfaq_4_q: `Сатылым мен өтінімдерге кім жауап береді?`,
-        cfaq_4_a: `Платформа жарнаманы техникалық іске қосу мен көрсетуді қамтамасыз етеді, ал сатылым конверсиясы мен өтінімдерді өңдеуге жарнама беруші жауап береді.`,
+        cfaq_4_a: `Платформа жарнаманы техникалық іске қосу мен көрсетуді қамтамасыз етіп, сатылым конверсиясы мен өтінімдерді өңдеуге жарнама беруші жауап береді.`,
         prof_name: `Есімі:`,
         prof_nick: `Telegram никнеймі:`,
         prof_lang: `Telegram тілі:`,
@@ -1205,7 +1224,7 @@
         calc_bal_lbl: `Жарнама балансына:`,
         calc_tot_lbl: `Барлығы төлеуге:`,
         btn_copy: `Көшіру`,
-        btn_go_kaspi: `Kaspi-де төлеуге өту`,
+        btn_go_kaspi: `Kaspi Pay арқылы төлеуге өту`,
         btn_receipt_tg: `Чекті Telegram-ға`,
         btn_receipt_wa: `Чекті WhatsApp-қа`,
         del_modal_title: `Жеке кабинетті өшіру`,
@@ -1271,8 +1290,8 @@
       if (manualNotice) {
         const { total } = getTopupTotals();
         manualNotice.innerHTML = currentLang === 'kz'
-          ? `Kaspi сілтемесіне өтіп, қорытынды соманы (<span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span>) қолмен енгізіңіз. Төлегеннен кейін чекті міндетті түрде WhatsApp немесе Telegram-ға жіберіңіз.`
-          : `Перейдите по ссылке Kaspi и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.`;
+          ? `Kaspi Pay сілтемесіне өтіп, қорытынды соманы (<span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span>) қолмен енгізіңіз. Төлегеннен кейін чекті міндетті түрде WhatsApp немесе Telegram-ға жіберіңіз.`
+          : `Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.`;
       }
 
       updateSubscriptionUI(isSubActiveState);
@@ -1807,7 +1826,6 @@
       document.getElementById('cab-user-name').innerText = firstName;
       document.getElementById('drawer-user-name').innerText = fullName;
       document.getElementById('drawer-user-nick').innerText = nick;
-      document.getElementById('drawer-user-id').innerText = `ID: ${user.id}`;
 
       document.getElementById('prof-full-name').innerText = fullName;
       document.getElementById('prof-nick-badge').innerText = nick;
@@ -1843,13 +1861,13 @@
           finTxt.className = 'font-medium text-[#10B981]';
         }
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
         txt.innerText = dict.sub_inactive;
-        txt.className = 'text-amber-700';
+        txt.className = 'text-slate-600';
         if (payBtn) payBtn.innerText = dict.sub_pay;
         if (finTxt) {
           finTxt.innerText = dict.sub_inactive;
-          finTxt.className = 'font-medium text-amber-700';
+          finTxt.className = 'font-medium text-slate-600';
         }
       }
     }
@@ -1889,26 +1907,28 @@
               if (fillEl) fillEl.style.width = pct + '%';
               if (pctEl) pctEl.innerText = Math.round(pct) + '%';
 
-              const badgeEl = document.getElementById('cabinet-ad-badge');
+              const badgeEl = document.getElementById('cabinet-status-badge');
               const headerSub = document.getElementById('cab-header-subtitle');
+              const profAdsId = document.getElementById('prof-ads-id');
+              const drawerStatus = document.getElementById('drawer-account-status');
 
               if (data.ad_account_suffix) {
-                const nodeText = '••••••' + data.ad_account_suffix;
+                const adsIdStr = '••••••' + data.ad_account_suffix;
+                if (headerSub) headerSub.innerText = `ADS ID: ${adsIdStr}`;
+                if (profAdsId) profAdsId.innerText = adsIdStr;
                 if (badgeEl) {
-                  badgeEl.innerText = nodeText;
-                  badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 shrink-0 mt-1';
+                  badgeEl.innerText = 'Активен';
+                  badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
                 }
-                if (headerSub) {
-                  headerSub.innerText = `Рекламный узел: ${nodeText}`;
-                }
+                if (drawerStatus) drawerStatus.innerText = 'Статус: Активен';
               } else {
+                if (headerSub) headerSub.innerText = 'ADS ID: не привязан';
+                if (profAdsId) profAdsId.innerText = 'Ожидает привязки';
                 if (badgeEl) {
-                  badgeEl.innerText = 'Ожидает привязки';
-                  badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 shrink-0 mt-1';
+                  badgeEl.innerText = 'На проверке';
+                  badgeEl.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
                 }
-                if (headerSub) {
-                  headerSub.innerText = 'Рекламный узел: ожидание привязки';
-                }
+                if (drawerStatus) drawerStatus.innerText = 'Статус: На проверке';
               }
 
               balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
@@ -2000,7 +2020,7 @@
               statusEl.classList.remove('hidden');
               statusEl.innerText = currentLang === 'kz'
                 ? 'Өтінім қабылданды! Іске қосу 24–48 сағат ішінде орындалады, хабарлама Telegram-ға келеді.'
-                : 'Заявка принята! Средний запуск займёт 24–48 часов (обычно быстрее), уведомление придет в Telegram.';
+                : 'Заявка принята! Запуск выполняется менеджером, уведомление придет в Telegram.';
               e.target.reset();
               buildWaLink('');
               selectedGeo = new Set(['Весь Казахстан']);
@@ -2011,7 +2031,7 @@
               statusEl.classList.remove('hidden');
               statusEl.innerText = currentLang === 'kz'
                 ? 'Өтінім қабылданды! Хабарлама Telegram-ға келеді.'
-                : 'Заявка принята! Уведомление о запуске придёт в Telegram.';
+                : 'Заявка принята! Уведомление о запуске придет в Telegram.';
             } finally {
               btn.disabled = false;
               btn.innerText = I18N_CAB[currentLang].btn_submit_launch;
