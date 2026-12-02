@@ -130,9 +130,35 @@ function renderPayments() {
 
 function renderCampaigns() {
   const container = document.getElementById('campaigns-list');
+  if (!container) return;
+
   if (allCampaigns.length === 0) {
-    container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280]">РК нет</div>';
+    container.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280]">РК нет</div>';
+    return;
   }
+
+  container.innerHTML = allCampaigns
+    .map(
+      (c) => `
+      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-2 text-xs">
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <div class="font-semibold text-sm">${escapeHtml(c.first_name || 'Клиент')} <span class="text-[#1877F2] font-normal">${escapeHtml(c.username || '')}</span> (ID: ${c.telegram_id})</div>
+            <div class="text-[#6B7280]">Партнерский код: <code class="font-mono text-[#0A0A0B]">${escapeHtml(c.adcode || '—')}</code></div>
+          </div>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+            ${escapeHtml(c.status || 'На модерации')}
+          </span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#F2F4F7] space-y-1">
+          <div>Ссылка: <a href="${escapeHtml(c.link || '#')}" target="_blank" class="text-[#1877F2] underline truncate inline-block max-w-full">${escapeHtml(c.link || '—')}</a></div>
+          <div>ГЕО: ${escapeHtml(c.city || '—')} | Аудитория: Пол: ${escapeHtml(c.gender || 'Все')}, Возраст: ${escapeHtml(c.age || '—')}</div>
+          <div>Бюджет / Лимит: <strong>${escapeHtml(String(c.budget || '—'))}</strong></div>
+        </div>
+      </div>
+    `
+    )
+    .join('');
 }
 
 async function syncClientStatusToScript(telegramId, accountStatus, adSuffix) {
@@ -192,10 +218,6 @@ function registerControlGlobals() {
     });
   };
 
-  /**
-   * Unified handler for saving both `account_status` and `ad_account_suffix`
-   * without erasing `ad_account_suffix` on status changes.
-   */
   window.saveClientCard = async function (tid) {
     const inputEl = document.getElementById(`suffix-${tid}`);
     const selectEl = document.getElementById(`status-select-${tid}`);
