@@ -1,7 +1,8 @@
-import { getInitData, openExternalLink } from '../core/telegram.js';
+import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { formatKzPhone } from '../utils/formatters.js';
 import { validateDailyBudget } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
+import { getSavedTelegramId } from '../services/auth.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 import { renderCampaigns } from './campaigns.js';
@@ -247,13 +248,37 @@ export function initLaunch() {
 
     const btn = document.getElementById('cab-submit-btn');
     const statusEl = document.getElementById('cab-launch-status');
-    btn.disabled = true;
-    btn.innerText = lang === 'kz' ? 'Өтінім жіберілуде...' : 'Отправка заявки...';
+    const showStatus = (message, isError = false) => {
+      if (!statusEl) return;
+      statusEl.classList.remove('hidden');
+      statusEl.className = isError
+        ? 'p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-normal leading-relaxed'
+        : 'p-3.5 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-xs text-emerald-900 font-normal leading-relaxed';
+      statusEl.innerText = message;
+    };
 
     const initData = getInitData();
+    const user = getTelegramUser();
+    const telegramId = (user && user.id) || getSavedTelegramId() || null;
+
+    if (!initData) {
+      showStatus(
+        lang === 'kz'
+          ? 'Қате: өтінім жіберу үшін Telegram Mini App арқылы кіру қажет.'
+          : 'Ошибка: для отправки заявки откройте кабинет через Telegram Mini App.',
+        true
+      );
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = lang === 'kz' ? 'Өтінім жіберілуде...' : 'Отправка заявки...';
+    if (statusEl) statusEl.classList.add('hidden');
+
     const payload = {
       action: 'launch',
       initData,
+      telegram_id: telegramId,
       adcode: adcodeVal,
       link: finalLink,
       gender: document.getElementById('f-gender').value,
@@ -263,8 +288,10 @@ export function initLaunch() {
     };
 
     try {
-      if (initData) {
-        await postCabinetAction(payload);
+      const res = await postCabinetAction(payload);
+      if (!res || res.status !== 'ok') {
+        const errDetail = (res && res.details && res.details.message) || (res && res.message) || 'Backend error';
+        throw new Error(errDetail);
       }
 
       cabinetState.liveCampaigns.unshift({
@@ -275,11 +302,12 @@ export function initLaunch() {
       });
       renderCampaigns(cabinetState.liveCampaigns);
 
-      statusEl.classList.remove('hidden');
-      statusEl.innerText =
+      showStatus(
         lang === 'kz'
           ? 'Өтінім қабылданды! Іске қосу 24–48 сағат ішінде орындалады, хабарлама Telegram-ға келеді.'
-          : 'Заявка принята! Запуск выполняется менеджером, уведомление придет в Telegram.';
+          : 'Заявка принята! Запуск выполняется менеджером, уведомление придет в Telegram.',
+        false
+      );
       e.target.reset();
       buildWaLink('');
       cabinetState.selectedGeo = new Set(['Весь Казахстан']);
@@ -287,11 +315,13 @@ export function initLaunch() {
       updateGeoSummary();
       initAgeSelectors();
     } catch (err) {
-      statusEl.classList.remove('hidden');
-      statusEl.innerText =
+      console.error('Launch submit error:', err);
+      showStatus(
         lang === 'kz'
-          ? 'Өтінім қабылданды! Хабарлама Telegram-ға келеді.'
-          : 'Заявка принята! Уведомление о запуске придет в Telegram.';
+          ? `Өтінімді жіберу мүмкін болмады: ${err.message || 'Сервер қатесі'}`
+          : `Не удалось отправить заявку: ${err.message || 'Ошибка сервера'}`,
+        true
+      );
     } finally {
       btn.disabled = false;
       btn.innerText = I18N_CAB[cabinetState.currentLang].btn_submit_launch;

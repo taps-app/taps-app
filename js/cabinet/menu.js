@@ -13,6 +13,10 @@ const CABINET_VIEWS = [
   'faq'
 ];
 
+const VIEW_ALIASES = {
+  tariffs: 'calculator'
+};
+
 /**
  * Registers side-drawer toggle and section switching on `window`.
  */
@@ -31,11 +35,12 @@ export function initMenu() {
   };
 
   window.selectMenu = function (view) {
-    cabinetState.currentView = view;
+    const targetView = VIEW_ALIASES[view] || view;
+    cabinetState.currentView = targetView;
     CABINET_VIEWS.forEach((v) => {
       const viewEl = document.getElementById('view-' + v);
       const btnEl = document.getElementById('menu-btn-' + v);
-      if (v === view) {
+      if (v === targetView) {
         if (viewEl) viewEl.classList.remove('hidden');
         if (btnEl) {
           btnEl.className =
