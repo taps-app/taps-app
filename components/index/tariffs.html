@@ -1,0 +1,156 @@
+<!-- 6. ГОРИЗОНТАЛЬНАЯ КАРУСЕЛЬ ТАРИФОВ + КАЛЬКУЛЯТОР СВОЕЙ СБОРКИ -->
+<section class="space-y-3">
+  <div class="flex items-center justify-between px-1">
+    <span class="text-sm font-semibold text-[#0A0A0B]" data-i18n="tariffs_title">Тарифы подписки</span>
+    <span class="text-[11px] text-[#6B7280]" data-i18n="tariffs_swipe">Листайте влево →</span>
+  </div>
+
+  <!-- Сноска об акции до конца декабря -->
+  <div class="px-3.5 py-2.5 rounded-2xl bg-[#1877F2]/10 border border-[#1877F2]/20 flex items-center gap-2.5 text-[11px] text-[#0A0A0B]">
+    <svg class="w-4 h-4 text-[#1877F2] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span data-i18n="promo_december"><span class="font-semibold text-[#1877F2]">Акция до конца декабря:</span> годовой клубный доступ (обычно 20 000 ₸) идёт в подарок ко всем тарифам.</span>
+  </div>
+
+  <!-- Сноска: тариф — это услуга запуска, рекламный бюджет пополняется отдельно -->
+  <div class="px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200/80 flex items-start gap-2.5 text-[11px] text-[#6B7280] leading-relaxed">
+    <svg class="w-4 h-4 text-[#0A0A0B] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span data-i18n="tariff_note_budget"><span class="font-semibold text-[#0A0A0B]">Обратите внимание:</span> стоимость тарифа — это подписка за услугу запуска и сопровождения кампаний. <span class="font-medium text-[#0A0A0B]">Рекламный баланс (токены на показы) пополняется отдельно</span> от 35 000 ₸.</span>
+  </div>
+
+  <div id="tariffs-carousel" onscroll="updateTariffDots()"
+       class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 -mx-4 px-4">
+
+    <!-- Карточка 1: Start -->
+    <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-[#F2F4F7] text-[#6B7280]">Базовый // Start</span>
+          <span class="text-[10px] font-semibold text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-md" data-i18n="club_gift">Клуб в подарок</span>
+        </div>
+        <div class="text-2xl font-semibold text-[#0A0A0B]">15 000 ₸<span class="text-xs font-normal text-[#6B7280]" data-i18n="per_month"> / мес</span></div>
+        <div class="text-xs text-[#6B7280] space-y-1 pt-1">
+          <div data-i18n="t1_f1">• 1 рекламная кампания</div>
+          <div data-i18n="t1_f2">• 1 креатив внутри</div>
+          <div data-i18n="t1_f3">• + баланс от 35 000 токенов</div>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('btn-enter-cabinet').click()"
+              class="w-full py-2.5 rounded-xl bg-[#F2F4F7] hover:bg-slate-200 text-xs font-semibold text-[#0A0A0B] transition" data-i18n="btn_choose_start">
+        Выбрать Start
+      </button>
+    </div>
+
+    <!-- Карточка 2: Optimal -->
+    <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-md shadow-[#1877F2]/25 flex flex-col justify-between space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-white/20 text-white">Optimal</span>
+          <span class="text-[10px] font-semibold bg-white text-[#1877F2] px-2 py-0.5 rounded-md" data-i18n="club_gift">Клуб в подарок</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <div class="text-2xl font-semibold">39 000 ₸<span class="text-xs font-normal text-blue-100" data-i18n="per_month"> / мес</span></div>
+          <span class="text-xs text-blue-100 line-through">57 000 ₸</span>
+        </div>
+        <div class="text-xs text-blue-50 space-y-1 pt-1">
+          <div data-i18n="t2_f1">• 3 рекламные кампании</div>
+          <div data-i18n="t2_f2">• До 2 креативов в каждой</div>
+          <div data-i18n="t2_f3">• Выгода 18 000 ₸ в месяц</div>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('btn-enter-cabinet').click()"
+              class="w-full py-2.5 rounded-xl bg-white text-[#1877F2] text-xs font-semibold transition" data-i18n="btn_choose_optimal">
+        Выбрать Optimal
+      </button>
+    </div>
+
+    <!-- Карточка 3: Scale -->
+    <div class="w-[82%] shrink-0 snap-center p-5 rounded-3xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-md bg-[#1877F2]/10 text-[#1877F2]">Максимум // Scale</span>
+          <span class="text-[10px] font-semibold text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded-md" data-i18n="club_gift">Клуб в подарок</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <div class="text-2xl font-semibold text-[#0A0A0B]">69 000 ₸<span class="text-xs font-normal text-[#6B7280]" data-i18n="per_month"> / мес</span></div>
+          <span class="text-xs text-[#6B7280] line-through">114 000 ₸</span>
+        </div>
+        <div class="text-xs text-[#6B7280] space-y-1 pt-1">
+          <div data-i18n="t3_f1">• 6 рекламных кампаний</div>
+          <div data-i18n="t3_f2">• По 2 креатива в каждой</div>
+          <div data-i18n="t3_f3">• Выгода 45 000 ₸ в месяц</div>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('btn-enter-cabinet').click()"
+              class="w-full py-2.5 rounded-xl bg-[#F2F4F7] hover:bg-slate-200 text-xs font-semibold text-[#0A0A0B] transition" data-i18n="btn_choose_scale">
+        Выбрать Scale
+      </button>
+    </div>
+
+  </div>
+
+  <div class="flex items-center justify-center gap-1.5">
+    <span id="tdot-0" class="w-4 h-1.5 rounded-full bg-[#1877F2] transition-all"></span>
+    <span id="tdot-1" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></span>
+    <span id="tdot-2" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></span>
+  </div>
+
+  <!-- КАЛЬКУЛЯТОР СВОЕЙ СБОРКИ -->
+  <div class="p-5 rounded-3xl bg-white border border-slate-200/70 shadow-2xs space-y-4 mt-2">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="calc_title">Собрать свой тариф</h3>
+        <p class="text-[11px] text-[#6B7280] mt-0.5" data-i18n="calc_subtitle">Услуга запуска кампаний (без учёта бюджета)</p>
+      </div>
+      <span class="text-[10px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-1 rounded-full shrink-0" data-i18n="calc_badge">Калькулятор</span>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F2F4F7]">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-[#0A0A0B]" data-i18n="calc_camp_lbl">Рекламные кампании</div>
+          <div class="text-[10px] text-[#6B7280]" data-i18n="calc_camp_sub">15 000 ₸/мес за 1 РК (1 креатив включён)</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="stepCustomTariff('camp', -1)"
+                  class="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-[#0A0A0B] font-semibold text-base flex items-center justify-center hover:bg-slate-50 active:scale-95 transition select-none">−</button>
+          <span id="calc-camp-num" class="w-6 text-center text-sm font-semibold text-[#0A0A0B]">1</span>
+          <button type="button" onclick="stepCustomTariff('camp', 1)"
+                  class="w-8 h-8 rounded-xl bg-[#1877F2] text-white font-semibold text-base flex items-center justify-center hover:opacity-90 active:scale-95 transition select-none">+</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F2F4F7]">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-[#0A0A0B]" data-i18n="calc_creo_lbl">Всего креативов</div>
+          <div class="text-[10px] text-[#6B7280]" data-i18n="calc_creo_sub">Доп. креатив внутри РК: +4 000 ₸</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="stepCustomTariff('creo', -1)"
+                  class="w-8 h-8 rounded-xl bg-white border border-slate-200/80 text-[#0A0A0B] font-semibold text-base flex items-center justify-center hover:bg-slate-50 active:scale-95 transition select-none">−</button>
+          <span id="calc-creo-num" class="w-6 text-center text-sm font-semibold text-[#0A0A0B]">1</span>
+          <button type="button" onclick="stepCustomTariff('creo', 1)"
+                  class="w-8 h-8 rounded-xl bg-[#1877F2] text-white font-semibold text-base flex items-center justify-center hover:opacity-90 active:scale-95 transition select-none">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="calc-bundle-hint" class="hidden p-3 rounded-xl bg-[#10B981]/10 border border-[#10B981]/25 text-[11px] text-emerald-900 leading-relaxed"></div>
+
+    <div class="p-4 rounded-2xl bg-[#1877F2]/5 border border-[#1877F2]/15 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="calc_total_lbl">Услуга запуска за месяц</div>
+          <div id="calc-total" class="text-xl font-semibold text-[#0A0A0B] mt-0.5">15 000 ₸</div>
+          <div id="calc-sub" class="text-[11px] text-[#6B7280]">1 РК • 1 креат.</div>
+        </div>
+        <a id="calc-tg-btn" href="https://t.me/gymconnect_kz" target="_blank"
+           class="px-4 py-2.5 rounded-xl bg-[#1877F2] hover:opacity-95 text-white text-xs font-semibold shrink-0 transition" data-i18n="calc_cta">
+          Оформить →
+        </a>
+      </div>
+      <div class="text-[10px] text-[#6B7280] pt-2 border-t border-[#1877F2]/10" data-i18n="calc_budget_foot">
+        + рекламный бюджет на показы пополняется отдельно в кабинете (от 35 000 ₸).
+      </div>
+    </div>
+  </div>
+</section>

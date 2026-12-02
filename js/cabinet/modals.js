@@ -1,0 +1,155 @@
+import { PAYMENT_URL, TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
+import { validateTopupAmounts } from '../utils/validators.js';
+import { postCabinetAction } from '../services/api.js';
+import { cabinetState } from './state.js';
+import { I18N_CAB } from './i18n.js';
+
+export function getTopupTotals() {
+  const subSelect = document.getElementById('topup-sub-select');
+  const subCost = Math.max(0, Number(subSelect.value) || 0);
+  const subLabel = subSelect.options[subSelect.selectedIndex].getAttribute('data-label') || 'Подписка';
+  const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
+  return { subCost, subLabel, balAmount, total: subCost + balAmount };
+}
+
+export function updateTopupNoticeLanguage(lang) {
+  const manualNotice = document.getElementById('topup-manual-notice');
+  if (!manualNotice) return;
+  const { total } = getTopupTotals();
+  manualNotice.innerHTML =
+    lang === 'kz'
+      ? `Kaspi Pay сілтемесіне өтіп, қорытынды соманы (<span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span>) қолмен енгізіңіз. Төлегеннен кейін чекті міндетті түрде WhatsApp немесе Telegram-ға жіберіңіз.`
+      : `Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">${total.toLocaleString('ru-RU')} ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.`;
+}
+
+/**
+ * Registers all cabinet modal open/close and calculation actions on `window`.
+ */
+export function initModals() {
+  window.openCabDoc = function (key) {
+    const doc = I18N_CAB[cabinetState.currentLang].docs[key];
+    if (!doc) return;
+    document.getElementById('cab-doc-title').innerText = doc.title;
+    document.getElementById('cab-doc-body').innerHTML = doc.body;
+    document.getElementById('cab-doc-modal').classList.remove('hidden');
+  };
+
+  window.closeCabDoc = function () {
+    document.getElementById('cab-doc-modal').classList.add('hidden');
+  };
+
+  window.toggleAdcodeGuide = function (open) {
+    document.getElementById('adcode-modal').classList.toggle('hidden', !open);
+  };
+
+  window.openDeleteAccountModal = function () {
+    document.getElementById('delete-account-modal').classList.remove('hidden');
+  };
+
+  window.closeDeleteAccountModal = function () {
+    document.getElementById('delete-account-modal').classList.add('hidden');
+  };
+
+  window.openTopupModal = function (subPreset, balPreset) {
+    if (typeof subPreset === 'number') document.getElementById('topup-sub-select').value = String(subPreset);
+    if (typeof balPreset === 'number') document.getElementById('topup-amount-input').value = balPreset;
+    window.updateTopupCalc();
+    document.getElementById('topup-feedback').classList.add('hidden');
+    document.getElementById('topup-modal').classList.remove('hidden');
+  };
+
+  window.closeTopupModal = function () {
+    document.getElementById('topup-modal').classList.add('hidden');
+  };
+
+  window.setTopupPreset = function (val) {
+    document.getElementById('topup-amount-input').value = val;
+    window.updateTopupCalc();
+  };
+
+  window.updateTopupCalc = function () {
+    const { subCost, balAmount, total } = getTopupTotals();
+    const lang = cabinetState.currentLang;
+    document.getElementById('calc-sub-display').innerText = `${subCost.toLocaleString('ru-RU')} ₸`;
+    document.getElementById('calc-bal-display').innerText = `${balAmount.toLocaleString('ru-RU')} ${lang === 'kz' ? 'токен' : 'токенов'}`;
+    document.getElementById('calc-total-display').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+    const hintEl = document.getElementById('calc-manual-hint');
+    if (hintEl) hintEl.innerText = `${total.toLocaleString('ru-RU')} ₸`;
+  };
+
+  window.copyTopupTotal = function () {
+    const { total } = getTopupTotals();
+    const btn = document.getElementById('copy-total-btn');
+    if (navigator.clipboard) navigator.clipboard.writeText(String(total)).catch(() => {});
+    btn.innerText = cabinetState.currentLang === 'kz' ? 'Дайын ✓' : 'Готово ✓';
+    setTimeout(() => {
+      btn.innerText = I18N_CAB[cabinetState.currentLang].btn_copy;
+    }, 1500);
+  };
+
+  window.openKaspiPay = function (e) {
+    const { balAmount, total } = getTopupTotals();
+    if (!validateTopupAmounts(balAmount, total, cabinetState.currentLang)) {
+      e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    openExternalLink(PAYMENT_URL);
+  };
+
+  window.sendReceipt = function (channel) {
+    const lang = cabinetState.currentLang;
+    const { subCost, subLabel, balAmount, total } = getTopupTotals();
+    if (!validateTopupAmounts(balAmount, total, lang)) return;
+
+    const breakdown =
+      subCost > 0
+        ? `${subLabel} (${subCost.toLocaleString('ru-RU')} ₸) + Баланс ${balAmount.toLocaleString('ru-RU')} ток.`
+        : `Пополнение баланса ${balAmount.toLocaleString('ru-RU')} ток.`;
+
+    const user = getTelegramUser();
+    const uid = user ? user.id : 'не указан';
+    const userName = user ? user.first_name || 'Клиент' : 'Клиент';
+    const initData = getInitData();
+
+    if (initData) {
+      postCabinetAction({
+        action: 'topup_request',
+        initData,
+        amount: total,
+        subscription_amount: subCost,
+        balance_amount: balAmount
+      }).catch(() => {});
+    }
+
+    const textMsg =
+      lang === 'kz'
+        ? encodeURIComponent(
+            `Сәлеметсіз бе! Kaspi Pay арқылы төлем жасадым (TAPS by The Ali Agency), растау үшін чекті жіберемін:\n` +
+              `• Клиент: ${userName} (ID: ${uid})\n` +
+              `• Құрамы: ${breakdown}\n` +
+              `• Барлығы төленді: ${total.toLocaleString('ru-RU')} ₸`
+          )
+        : encodeURIComponent(
+            `Здравствуйте! Оплатил(а) через Kaspi Pay (TAPS by The Ali Agency), прикрепляю чек для подтверждения:\n` +
+              `• Клиент: ${userName} (ID: ${uid})\n` +
+              `• Состав: ${breakdown}\n` +
+              `• Итого оплачено: ${total.toLocaleString('ru-RU')} ₸`
+          );
+
+    const targetUrl =
+      channel === 'wa'
+        ? `https://wa.me/${WHATSAPP_SUPPORT_PHONE}?text=${textMsg}`
+        : `${TELEGRAM_SUPPORT_URL}?text=${textMsg}`;
+
+    const fb = document.getElementById('topup-feedback');
+    fb.classList.remove('hidden');
+    fb.innerText =
+      lang === 'kz'
+        ? 'Өтінім тіркелді! Ашылған чатқа Kaspi чегінің файлын немесе скриншотын тіркеңіз.'
+        : 'Заявка зафиксирована! Прикрепите файл или скриншот чека Kaspi в открывшемся чате.';
+
+    openExternalLink(targetUrl);
+  };
+}

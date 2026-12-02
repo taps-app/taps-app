@@ -1,0 +1,29 @@
+<!-- Верхняя панель -->
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/70 px-4 py-3">
+  <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="toggleDrawer(true)" aria-label="Открыть меню"
+              class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B] flex flex-col items-center justify-center gap-1.5 shrink-0 transition">
+        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
+        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
+        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
+      </button>
+      <div class="min-w-0">
+        <div id="cab-user-name" class="font-semibold text-sm text-[#0A0A0B] truncate">Клиент</div>
+        <!-- Вывод ADS ID наверх под имя -->
+        <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-mono font-medium truncate">ADS ID: ...</div>
+      </div>
+    </div>
+
+    <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5 shrink-0">
+      <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition">
+        RU
+      </button>
+      <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+        KZ
+      </button>
+    </div>
+  </div>
+</header>

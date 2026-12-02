@@ -1,0 +1,56 @@
+<!-- ЭКРАН 10: ДАННЫЕ АККАУНТА + УДАЛЕНИЕ КАБИНЕТА -->
+<div id="view-profile" class="hidden space-y-4">
+  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-4">
+    <div class="flex items-center gap-3.5 pb-3 border-b border-slate-100">
+      <div id="prof-avatar-wrap" class="w-12 h-12 rounded-2xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center font-semibold text-white text-lg shrink-0 overflow-hidden">
+        <span id="prof-avatar-letter">T</span>
+      </div>
+      <div class="min-w-0">
+        <h2 id="prof-full-name" class="text-sm font-semibold text-[#0A0A0B] truncate">Клиент</h2>
+        <div id="prof-nick-badge" class="text-xs font-normal text-[#1877F2] truncate">@username</div>
+      </div>
+    </div>
+
+    <div class="space-y-1 text-xs">
+      <div class="flex justify-between py-2.5 border-b border-slate-100">
+        <span class="text-[#6B7280]" data-i18n="prof_name">Имя:</span>
+        <span id="prof-first-name" class="font-medium text-[#0A0A0B]">—</span>
+      </div>
+      <div class="flex justify-between py-2.5 border-b border-slate-100">
+        <span class="text-[#6B7280]" data-i18n="prof_nick">Telegram никнейм:</span>
+        <span id="prof-username" class="font-medium text-[#0A0A0B]">—</span>
+      </div>
+      <div class="flex justify-between py-2.5 border-b border-slate-100">
+        <span class="text-[#6B7280]">Рекламный ADS ID:</span>
+        <span id="prof-ads-id" class="font-mono font-medium text-[#1877F2]">Ожидает привязки</span>
+      </div>
+      <div class="flex justify-between py-2.5 border-b border-slate-100">
+        <span class="text-[#6B7280]">Telegram ID (верификация):</span>
+        <span id="prof-tg-id" class="font-mono font-medium text-[#6B7280]">—</span>
+      </div>
+      <div class="flex justify-between py-2.5 border-b border-slate-100">
+        <span class="text-[#6B7280]" data-i18n="prof_lang">Язык Telegram:</span>
+        <span id="prof-lang" class="font-medium text-[#0A0A0B] uppercase">RU</span>
+      </div>
+      <div class="flex justify-between py-2.5">
+        <span class="text-[#6B7280]" data-i18n="prof_offer">Акцепт оферты и правил:</span>
+        <span class="font-medium text-[#10B981]" data-i18n="prof_offer_ok">Подтверждён ✓</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок удаления кабинета -->
+  <section class="bg-white rounded-3xl p-5 border border-red-100 shadow-2xs space-y-3">
+    <div>
+      <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="del_sec_title">Управление аккаунтом</h3>
+      <p class="text-[11px] text-[#6B7280] mt-0.5 leading-relaxed" data-i18n="del_sec_desc">
+        Вы можете удалить свой личный кабинет и очистить данные профиля в любой момент.
+      </p>
+    </div>
+    <button type="button" onclick="openDeleteAccountModal()"
+            class="w-full py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium text-xs transition flex items-center justify-center gap-2">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      <span data-i18n="del_btn">Удалить личный кабинет</span>
+    </button>
+  </section>
+</div>

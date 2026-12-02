@@ -1,0 +1,138 @@
+/* Парящая 3D-сцена импульса TAPS */
+@keyframes tapsFloat {
+  0%, 100% {
+    transform: translateY(0px) rotateX(1.8deg) rotateY(-1.2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotateX(0deg) rotateY(1.2deg);
+  }
+}
+
+.taps-float-scene {
+  perspective: 1100px;
+}
+
+.taps-float-card {
+  animation: tapsFloat 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+/* Мягкое вращение орбиты знака TAPS */
+@keyframes orbitPulse {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.taps-orbit-spin {
+  transform-origin: 50% 50%;
+  animation: orbitPulse 18s linear infinite;
+}
+
+@keyframes tapsOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.taps-logo-orbit {
+  transform-origin: 80px 80px;
+  animation: tapsOrbit 14s linear infinite;
+}
+
+@keyframes corePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.13); }
+}
+
+.taps-logo-core {
+  transform-origin: 80px 80px;
+  animation: corePulse 2.6s ease-in-out infinite;
+}
+
+/* Пульсирующее кольцо вокруг точки касания */
+@keyframes rippleRing {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+.taps-ripple {
+  transform-origin: 50% 50%;
+  animation: rippleRing 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes rippleOut {
+  0% { transform: scale(0.85); opacity: 0.7; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+.taps-ripple-a {
+  transform-origin: 80px 80px;
+  animation: rippleOut 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.taps-ripple-b {
+  transform-origin: 80px 80px;
+  animation: rippleOut 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.3s infinite;
+}
+
+/* Подсветка этапов запуска */
+@keyframes stepHighlight {
+  0%, 100% { border-color: rgba(226, 232, 240, 0.8); background-color: #F8FAFC; }
+  25% { border-color: rgba(24, 119, 242, 0.45); background-color: rgba(24, 119, 242, 0.05); }
+}
+
+.step-anim-1 { animation: stepHighlight 8s ease-in-out 0s infinite; }
+.step-anim-2 { animation: stepHighlight 8s ease-in-out 2s infinite; }
+.step-anim-3 { animation: stepHighlight 8s ease-in-out 4s infinite; }
+.step-anim-4 { animation: stepHighlight 8s ease-in-out 6s infinite; }
+
+/* Плавное появление секций */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.delay-100 { animation-delay: 0.08s; opacity: 0; }
+.delay-200 { animation-delay: 0.16s; opacity: 0; }
+.delay-300 { animation-delay: 0.24s; opacity: 0; }
+
+/* Блик на главной кнопке */
+@keyframes btnShimmer {
+  0% { transform: translateX(-130%) skewX(-20deg); }
+  45%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+.taps-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.taps-btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: btnShimmer 3.8s infinite;
+}

@@ -1,0 +1,66 @@
+<!-- 8. ПОЛНЫЙ ФИРМЕННЫЙ ФУТЕР -->
+<footer class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-4 text-[11px] text-[#6B7280]">
+  <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+          <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+          <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div>
+        <div class="text-xl font-bold tracking-tight text-[#0A0A0B] leading-none">TAPS</div>
+        <div class="text-[10px] text-[#6B7280] mt-0.5">Powered by The.Ali.Agency</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <a href="https://instagram.com/the.ali.agency" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+         class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+      </a>
+      <a href="https://t.me/gymconnect_kz" target="_blank" rel="noopener noreferrer" aria-label="Telegram"
+         class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M21 5L2 12.5l7 2.5M21 5l-3 15-9-5M21 5L9 15m0 0v5l3.5-3.5"/>
+        </svg>
+      </a>
+      <a href="https://wa.me/77783908519" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
+         class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B]/60 hover:text-[#0A0A0B] flex items-center justify-center transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/>
+          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Юридические реквизиты -->
+  <div class="space-y-1 text-[11px] text-[#6B7280]">
+    <div class="font-semibold text-[#0A0A0B]" data-i18n="legal_ip">ИП «ҚҰСАЙЫНОВ»</div>
+    <div data-i18n="legal_bin">• ИИН / БИН: <span class="font-mono text-[#0A0A0B]">990625301378</span> • КБе: 19</div>
+    <div data-i18n="legal_addr">• Юр. адрес: Алматинская обл., Талгарский р-н, с. Еламан, ул. Нурпейіс, 4/1</div>
+    <div data-i18n="legal_bank">• Банк: АО «Kaspi Bank» • БИК: CASPKZKA</div>
+    <div data-i18n="legal_iban">• Счёт (IBAN): <span class="font-mono text-[#0A0A0B]">KZ52722S000015674591</span></div>
+  </div>
+
+  <!-- Правовые документы столбиком (1, 2, 3, 4) -->
+  <div class="pt-2.5 border-t border-slate-100 space-y-2">
+    <div class="text-[11px] font-semibold text-[#0A0A0B]" data-i18n="docs_heading">Правовая документация:</div>
+    <div class="flex flex-col items-start space-y-2 text-xs text-[#1877F2]">
+      <button type="button" onclick="window.openLegalModal('offer')" class="hover:underline text-left" data-i18n="doc_1">1. Договор публичной оферты</button>
+      <button type="button" onclick="window.openLegalModal('privacy')" class="hover:underline text-left" data-i18n="doc_2">2. Политика конфиденциальности</button>
+      <button type="button" onclick="window.openLegalModal('pd')" class="hover:underline text-left" data-i18n="doc_3">3. Политика обработки персональных данных</button>
+      <button type="button" onclick="window.openLegalModal('tokens')" class="hover:underline text-left" data-i18n="doc_4">4. Правила использования токенов и невозврата</button>
+    </div>
+  </div>
+
+  <div class="text-[10px] text-[#6B7280] pt-1 border-t border-slate-100 leading-relaxed" data-i18n="footer_copy">
+    © 2026 TAPS by The Ali Agency. Сервис оказывает услуги технического размещения и показа рекламных объявлений.
+  </div>
+</footer>

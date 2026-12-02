@@ -1,0 +1,199 @@
+import { loadComponents } from '../core/component-loader.js';
+import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
+import { postAppsScript } from '../services/api.js';
+import { markUserRegistered } from '../services/auth.js';
+
+const I18N_REG = {
+  ru: {
+    back_home: 'На главную',
+    step_badge: 'Шаг 1 из 1 • Создание аккаунта',
+    reg_title: 'Завершение регистрации',
+    reg_subtitle: 'Проверьте данные профиля и подтвердите согласие с правилами платформы для входа в личный кабинет.',
+    tg_account_lbl: 'Аккаунт Telegram',
+    tg_detecting: 'Определение профиля...',
+    tg_user_default: 'Пользователь Telegram',
+    tg_guest: 'Гостевой вход (вне Telegram)',
+    name_lbl: 'Ваше имя',
+    name_placeholder: 'Введите ваше имя',
+    agree_html: `Я принимаю условия <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Публичной оферты</button>, <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Политики конфиденциальности</button>, даю согласие на <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">обработку персональных данных</button> и соглашаюсь с <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">правилами использования токенов</button>.`,
+    submit_btn: 'Создать кабинет и войти',
+    submitting_btn: 'Создание кабинета...',
+    alert_agree: 'Пожалуйста, подтвердите согласие с правилами и публичной офертой.',
+    docs: {
+      offer: {
+        title: 'Договор публичной оферты',
+        body: '<p>ИП «ҚҰСАЙЫНОВ» (ИИН/БИН 990625301378) предоставляет доступ к платформе TAPS by The Ali Agency для технического запуска и показа рекламных объявлений исключительно для белых ниш, разрешённых законодательством РК. Платформа отвечает за размещение и показы рекламы, а за конверсию в заявки и продажи отвечает рекламодатель.</p>'
+      },
+      privacy: {
+        title: 'Политика конфиденциальности',
+        body: '<p>Платформа TAPS by The Ali Agency не запрашивает и не хранит пароли от Instagram и Facebook. Переданные ссылки и коды публикаций используются исключительно для запуска рекламных кампаний и оформления закрывающих документов.</p>'
+      },
+      pd: {
+        title: 'Политика обработки персональных данных',
+        body: '<p>В соответствии с Законом РК «О персональных данных и их защите», Пользователь даёт согласие на обработку Telegram ID, имени и платёжных данных для работы в личном кабинете и выставления счетов.</p>'
+      },
+      tokens: {
+        title: 'Правила использования токенов и невозврата',
+        body: '<p>1 TAPS токен = 1 ₸. Минимальный дневной расход — 5 000 токенов/день, минимальное пополнение рекламного баланса — 35 000 токенов. После пополнения средства резервируются в рекламном шлюзе — обратный вывод токенов в тенге невозможен. При истечении подписки остаток токенов сохраняется на балансе до её продления.</p>'
+      }
+    }
+  },
+  kz: {
+    back_home: 'Басты бетке',
+    step_badge: '1-қадам • Аккаунт ашу',
+    reg_title: 'Тіркелуді аяқтау',
+    reg_subtitle: 'Жеке кабинетке кіру үшін профиль деректерін тексеріп, платформа ережелерімен келісіміңізді растаңыз.',
+    tg_account_lbl: 'Telegram аккаунты',
+    tg_detecting: 'Профиль анықталуда...',
+    tg_user_default: 'Telegram пайдаланушысы',
+    tg_guest: 'Қонақ ретінде кіру (Telegram-нан тыс)',
+    name_lbl: 'Сіздің есіміңіз',
+    name_placeholder: 'Есіміңізді енгізіңіз',
+    agree_html: `Мен <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Жария оферта</button>, <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Құпиялылық саясаты</button> шарттарын қабылдаймын, <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">дербес деректерді өңдеуге</button> келісім беремін және <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">токендерді пайдалану ережелерімен</button> келісемін.`,
+    submit_btn: 'Кабинет ашу және кіру',
+    submitting_btn: 'Кабинет ашылуда...',
+    alert_agree: 'Платформа ережелерімен және жария офертамен келісіміңізді растаңыз.',
+    docs: {
+      offer: {
+        title: 'Жария оферта шарты',
+        body: '<p>ЖК «ҚҰСАЙЫНОВ» (ЖСН/БСН 990625301378) ҚР заңнамасымен рұқсат етілген ақ нишалар үшін жарнамалық хабарландыруларды техникалық іске қосу және көрсету мақсатында TAPS by The Ali Agency платформасына қолжетімділік береді. Платформа жарнаманы орналастыру мен көрсетуге, ал өтінімдер мен сатылым конверсиясына жарнама беруші жауап береді.</p>'
+      },
+      privacy: {
+        title: 'Құпиялылық саясаты',
+        body: '<p>TAPS by The Ali Agency платформасы Instagram және Facebook құпиясөздерін сұрамайды және сақтамайды. Берілген сілтемелер мен жарияланым кодтары тек жарнамалық кампанияларды іске қосу және жабу құжаттарын рәсімдеу үшін пайдаланылады.</p>'
+      },
+      pd: {
+        title: 'Дербес деректерді өңдеу саясаты',
+        body: '<p>ҚР «Дербес деректер және оларды қорғау туралы» Заңына сәйкес Пайдаланушы жеке кабинетте жұмыс істеу және төлем шоттарын шығару үшін Telegram ID, есімі және төлем деректерін өңдеуге келісім береді.</p>'
+      },
+      tokens: {
+        title: 'Токендерді пайдалану және қайтармау ережелері',
+        body: '<p>1 TAPS токен = 1 ₸. Ең аз күндік шығын — күніне 5 000 токен, жарнама балансын ең аз толықтыру — 35 000 токен. Толықтырылғаннан кейін қаражат халықаралық жарнама шлюзінде резервтеледі — токендерді теңгеге кері шығару мүмкін емес. Жазылым мерзімі аяқталғанда қалған токендер ұзартқанға дейін баланста сақталады.</p>'
+      }
+    }
+  }
+};
+
+let currentLang = localStorage.getItem('taps_lang') || 'ru';
+
+function registerGlobals() {
+  window.setRegLang = function (lang) {
+    currentLang = lang === 'kz' ? 'kz' : 'ru';
+    localStorage.setItem('taps_lang', currentLang);
+    document.documentElement.lang = currentLang === 'kz' ? 'kk' : 'ru';
+
+    const btnRu = document.getElementById('lang-btn-ru');
+    const btnKz = document.getElementById('lang-btn-kz');
+    if (btnRu && btnKz) {
+      btnRu.className =
+        currentLang === 'ru'
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+      btnKz.className =
+        currentLang === 'kz'
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+    }
+
+    const dict = I18N_REG[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.innerText = dict[key];
+    });
+
+    const nameInput = document.getElementById('reg-name');
+    if (nameInput) nameInput.placeholder = dict.name_placeholder;
+
+    const agreeEl = document.getElementById('reg-agree-text');
+    if (agreeEl) agreeEl.innerHTML = dict.agree_html;
+
+    const submitLbl = document.getElementById('reg-submit-label');
+    if (submitLbl) submitLbl.innerText = dict.submit_btn;
+  };
+
+  window.openDoc = function (key) {
+    const doc = I18N_REG[currentLang].docs[key];
+    if (!doc) return;
+    document.getElementById('reg-modal-title').innerText = doc.title;
+    document.getElementById('reg-modal-body').innerHTML = doc.body;
+    document.getElementById('reg-modal').classList.remove('hidden');
+  };
+
+  window.closeDoc = function () {
+    document.getElementById('reg-modal').classList.add('hidden');
+  };
+}
+
+async function bootRegisterPage() {
+  initTelegramWebApp('#F2F4F7', '#F2F4F7');
+
+  try {
+    await loadComponents();
+    registerGlobals();
+    window.setRegLang(currentLang);
+
+    const user = getTelegramUser();
+    const nameInput = document.getElementById('reg-name');
+    const userPreview = document.getElementById('reg-tg-user');
+    const idBadge = document.getElementById('reg-tg-id');
+    const dict = I18N_REG[currentLang];
+
+    if (user) {
+      const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim();
+      userPreview.innerText = fullName || dict.tg_user_default;
+      idBadge.innerText = `ID: ${user.id}`;
+      if (fullName) nameInput.value = fullName;
+    } else {
+      userPreview.innerText = dict.tg_guest;
+    }
+
+    const form = document.getElementById('register-form');
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const activeDict = I18N_REG[currentLang];
+        if (!document.getElementById('reg-agree').checked) {
+          alert(activeDict.alert_agree);
+          return;
+        }
+
+        const btn = document.getElementById('reg-submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = `<span>${activeDict.submitting_btn}</span>`;
+
+        const customName = nameInput.value.trim();
+
+        if (user) {
+          localStorage.setItem(
+            'taps_profile_' + user.id,
+            JSON.stringify({
+              name: customName || user.first_name,
+              balance: 0,
+              sub_active: false
+            })
+          );
+        }
+        markUserRegistered(user ? user.id : null);
+
+        const initData = getInitData();
+        try {
+          if (initData) {
+            await postAppsScript({
+              action: 'register',
+              initData,
+              customName
+            });
+          }
+        } catch (err) {
+          console.error(err);
+        }
+
+        window.location.href = 'cabinet.html';
+      });
+    }
+  } catch (err) {
+    console.error('Register init error:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', bootRegisterPage);

@@ -1,0 +1,16 @@
+@keyframes bgMeshMove {
+  0%, 100% { background-position: 0% 0%, 100% 15%, 50% 60%; }
+  50% { background-position: 25% 12%, 75% 5%, 50% 50%; }
+}
+
+body {
+  background-color: #F2F4F7;
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(43, 139, 255, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 88% 18%, rgba(24, 119, 242, 0.15) 0%, transparent 44%),
+    radial-gradient(circle at 50% 65%, rgba(255, 255, 255, 0.94) 0%, transparent 68%);
+  background-size: 130% 130%;
+  animation: bgMeshMove 12s ease-in-out infinite;
+  color: #0A0A0B;
+  overflow-x: hidden;
+}

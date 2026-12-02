@@ -1,0 +1,81 @@
+<!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ТАРИФОВ И БАЛАНСА + ОТПРАВКА ЧЕКА -->
+<div id="topup-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="topup_modal_title">Расчёт и оплата через Kaspi Pay</h3>
+      <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center">✕</button>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step1">1. Выберите тариф подписки</label>
+        <select id="topup-sub-select" onchange="updateTopupCalc()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
+          <option value="0" data-label="Без подписки" data-i18n="opt_no_sub">Без подписки (только пополнение баланса) — 0 ₸</option>
+          <option value="15000" data-label="Базовый // START (15 000 ₸/мес)" selected>Базовый // START (1 РК) — 15 000 ₸/мес</option>
+          <option value="39000" data-label="Пакет Optimal (39 000 ₸/мес)">Пакет Optimal (3 РК) — 39 000 ₸/мес</option>
+          <option value="69000" data-label="Пакет Scale (69 000 ₸/мес)">Пакет Scale (6 РК) — 69 000 ₸/мес</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step2">2. Рекламный баланс (минимум 35 000 ₸)</label>
+        <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1000" value="35000"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-sm font-semibold text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
+        <div class="flex gap-1.5 mt-2">
+          <button type="button" onclick="setTopupPreset(35000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">35 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(50000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">50 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(100000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">100 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(200000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">200 000 ₸</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#F2F4F7] text-xs space-y-1.5">
+        <div class="flex justify-between">
+          <span class="text-[#6B7280]" data-i18n="calc_sub_lbl">Тариф подписки:</span>
+          <span id="calc-sub-display" class="font-medium text-[#0A0A0B]">15 000 ₸</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#6B7280]" data-i18n="calc_bal_lbl">На рекламный баланс:</span>
+          <span id="calc-bal-display" class="font-medium text-[#0A0A0B]">35 000 токенов</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
+          <span class="font-semibold text-[#0A0A0B]" data-i18n="calc_tot_lbl">Итого к оплате:</span>
+          <div class="flex items-center gap-2">
+            <span id="calc-total-display" class="text-base font-semibold text-[#1877F2]">50 000 ₸</span>
+            <button type="button" id="copy-total-btn" onclick="copyTopupTotal()"
+                    class="text-[11px] font-medium text-[#6B7280] bg-white border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100" data-i18n="btn_copy">
+              Копия
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-800 leading-relaxed" id="topup-manual-notice">
+        Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">50 000 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
+      </div>
+
+      <div class="space-y-2 pt-0.5">
+        <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
+           onclick="openKaspiPay(event)"
+           class="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
+          <span data-i18n="btn_go_kaspi">Перейти к оплате в Kaspi Pay</span>
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="sendReceipt('tg')"
+                  class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:opacity-95 transition font-medium text-xs text-white text-center" data-i18n="btn_receipt_tg">
+            Чек в Telegram
+          </button>
+          <button type="button" onclick="sendReceipt('wa')"
+                  class="py-2.5 px-3 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 transition font-medium text-xs text-[#0A0A0B] text-center" data-i18n="btn_receipt_wa">
+            Чек в WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div id="topup-feedback" class="hidden p-3 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-[11px] text-emerald-900 leading-relaxed"></div>
+    </div>
+  </div>
+</div>

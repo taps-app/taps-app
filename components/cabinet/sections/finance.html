@@ -1,0 +1,42 @@
+<!-- ЭКРАН 6: ПОДПИСКА И ФИНАНСЫ -->
+<div id="view-finance" class="hidden space-y-4">
+  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
+    <div>
+      <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_bal">Баланс</div>
+      <div id="fin-kpi-bal" class="text-2xl font-semibold text-[#0A0A0B] mt-0.5">0 ток.</div>
+    </div>
+    <button type="button" onclick="openTopupModal()"
+            class="px-4 py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-medium shrink-0" data-i18n="btn_topup_short">
+      Пополнить
+    </button>
+  </section>
+
+  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
+    <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="fin_cond_title">Условия подписки</h2>
+
+    <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2 text-xs">
+      <div class="flex justify-between">
+        <span class="text-[#6B7280]" data-i18n="fin_sub_lbl">Статус подписки:</span>
+        <span id="fin-sub-status" class="font-medium text-slate-700">Не активна</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[#6B7280]" data-i18n="fin_tariffs_lbl">Тарифы:</span>
+        <span class="font-medium text-[#0A0A0B]">Start (15k) / Optimal (39k) / Scale (69k)</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[#6B7280]" data-i18n="fin_min_lbl">Мин. пополнение баланса:</span>
+        <span class="font-medium text-[#0A0A0B]" data-i18n="fin_min_val">от 35 000 токенов</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-[#6B7280]" data-i18n="fin_rate_lbl">Курс баланса:</span>
+        <span class="font-medium text-[#0A0A0B]">1 TAPS токен = 1 ₸</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Показывается только при наличии живых записей с сервера -->
+  <section id="fin-history-section" class="hidden bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
+    <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="tab_hist_in">История пополнений</h3>
+    <div id="hist-list-topup" class="divide-y divide-slate-100 text-xs"></div>
+  </section>
+</div>

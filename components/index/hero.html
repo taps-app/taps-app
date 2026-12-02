@@ -1,0 +1,138 @@
+<!-- 2. HERO-СЦЕНА -->
+<section class="space-y-4">
+  <div class="space-y-2 text-left px-0.5">
+    <h1 class="text-[24px] sm:text-[26px] font-semibold tracking-[-0.03em] text-[#0A0A0B] leading-[1.2]">
+      <span data-i18n="hero_title_1">Запуск таргета в Instagram в один тап.</span>
+      <span class="block text-[#1877F2] mt-0.5" data-i18n="hero_title_2">На наших кабинетах и без таргетологов.</span>
+    </h1>
+    <p class="text-[13px] text-[#6B7280] leading-relaxed" data-i18n="hero_sub">
+      Экономьте до <span class="font-semibold text-[#0A0A0B]">300 000 ₸/мес</span> на услугах таргетолога и направляйте этот бюджет напрямую в рекламу.
+    </p>
+  </div>
+
+  <!-- Парящая 3D-карточка с оригинальным знаком TAPS -->
+  <div class="taps-float-scene">
+    <div class="taps-float-card taps-glass rounded-[28px] p-5 relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#2B8BFF]/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-[#1877F2]/15 blur-2xl pointer-events-none"></div>
+
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]"></span>
+          </span>
+          <span class="text-xs font-medium text-[#0A0A0B]" data-i18n="agent_online">ИИ-агент онлайн</span>
+        </div>
+        <span class="text-[11px] font-medium text-[#1877F2] bg-[#1877F2]/10 px-2.5 py-0.5 rounded-full truncate" data-i18n="agent_badge">
+          Забирает рутину вместо вас
+        </span>
+      </div>
+
+      <!-- Центральный анимированный логотип TAPS -->
+      <div class="relative flex items-center justify-center py-2">
+        <svg class="w-40 h-40" viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="80" r="68" stroke="rgba(24, 119, 242, 0.14)" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle class="taps-ripple-a" cx="80" cy="80" r="26" stroke="#2B8BFF" stroke-width="1.5"/>
+          <circle class="taps-ripple-b" cx="80" cy="80" r="26" stroke="#1877F2" stroke-width="1.2"/>
+
+          <g class="taps-logo-orbit">
+            <path d="M 129.5 73.0 A 50 50 0 1 1 90.4 31.1" stroke="url(#tapsRingGrad)" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="117" cy="43" r="7.5" fill="#1877F2"/>
+          </g>
+
+          <g class="taps-logo-core">
+            <circle cx="80" cy="80" r="19" fill="url(#tapsCoreGrad)"/>
+            <circle cx="80" cy="80" r="6" fill="#FFFFFF"/>
+          </g>
+
+          <defs>
+            <linearGradient id="tapsRingGrad" x1="30" y1="30" x2="130" y2="130" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2B8BFF"/>
+              <stop offset="1" stop-color="#1877F2"/>
+            </linearGradient>
+            <linearGradient id="tapsCoreGrad" x1="80" y1="61" x2="80" y2="99" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2B8BFF"/>
+              <stop offset="1" stop-color="#1877F2"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="absolute top-2 left-0 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl border border-slate-200/70 shadow-xs text-[11px] font-medium text-[#0A0A0B]" data-i18n="badge_token">
+          1 TAPS токен = 1 ₸
+        </div>
+        <div class="absolute bottom-2 right-0 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-xl border border-slate-200/70 shadow-xs text-[11px] font-medium text-[#10B981]" data-i18n="badge_white">
+          Только белые ниши
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200/60 text-center">
+        <div>
+          <div class="text-xs font-semibold text-[#0A0A0B]" data-i18n="stat_1_val">2 минуты</div>
+          <div class="text-[10px] text-[#6B7280] mt-0.5" data-i18n="stat_1_lbl">настройка</div>
+        </div>
+        <div class="border-x border-slate-200/60">
+          <div class="text-xs font-semibold text-[#0A0A0B]" data-i18n="stat_2_val">24–48 ч</div>
+          <div class="text-[10px] text-[#6B7280] mt-0.5" data-i18n="stat_2_lbl">запуск РК</div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-[#0A0A0B]" data-i18n="stat_3_val">В тенге</div>
+          <div class="text-[10px] text-[#6B7280] mt-0.5">Kaspi Gold / Red</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Главная кнопка входа -->
+  <div class="space-y-2">
+    <button id="btn-enter-cabinet"
+            class="taps-btn-shimmer w-full py-4 px-5 rounded-2xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-semibold text-sm text-white shadow-lg shadow-[#1877F2]/30 flex items-center justify-center gap-2">
+      <span data-i18n="cta_main">Запустить рекламу через Telegram</span>
+      <span>→</span>
+    </button>
+    <div class="text-center text-[11px] text-[#6B7280]" data-i18n="cta_sub">
+      Авторизация в 1 клик • Без пароля от Instagram
+    </div>
+  </div>
+
+  <!-- Наглядный визуальный блок «Как устроен сервис» -->
+  <div class="taps-glass rounded-3xl p-5 space-y-3.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <span class="text-sm font-semibold text-[#0A0A0B]" data-i18n="how_title">Как устроен сервис</span>
+      </div>
+      <span class="text-[10px] font-medium text-[#6B7280] bg-[#F2F4F7] px-2.5 py-1 rounded-full" data-i18n="how_badge">Прозрачная модель</span>
+    </div>
+
+    <p class="text-xs text-[#6B7280] leading-relaxed" data-i18n="how_desc">
+      <span class="font-semibold text-[#0A0A0B]">TAPS</span> — платформа автоматического запуска рекламы. Вы получаете тот же официальный таргет, что и через таргетолога или самостоятельную настройку, но без сложностей с кабинетами и валютными картами.
+    </p>
+
+    <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+      <div class="p-3 rounded-2xl bg-[#1877F2]/5 border border-[#1877F2]/15 space-y-1.5">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-[#1877F2]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span data-i18n="zone_taps_title">Зона TAPS</span>
+        </div>
+        <div class="text-xs text-[#0A0A0B]/80 leading-snug" data-i18n="zone_taps_desc">
+          Технический запуск, показы и замена кабинета при блокировке.
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-[#10B981]/5 border border-[#10B981]/15 space-y-1.5">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-[#10B981]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span data-i18n="zone_client_title">Ваша зона</span>
+        </div>
+        <div class="text-xs text-[#0A0A0B]/80 leading-snug" data-i18n="zone_client_desc">
+          Оффер, обработка заявок в WhatsApp и продажи клиентам.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-4 py-3">
+  <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+          <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
+          <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="font-semibold text-base text-[#0A0A0B] leading-none">taps CRM</div>
+        <div id="admin-email-badge" class="text-[11px] text-[#6B7280] truncate mt-0.5">—</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="refreshAllData()" id="refresh-btn"
+              class="px-3 py-2 rounded-xl bg-[#F2F4F7] hover:bg-slate-200 text-xs font-medium text-[#0A0A0B] transition">
+        Обновить
+      </button>
+      <button type="button" onclick="handleLogout()"
+              class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-medium text-red-600 transition">
+        Выйти
+      </button>
+    </div>
+  </div>
+</header>
