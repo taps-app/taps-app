@@ -272,7 +272,7 @@ function registerControlGlobals() {
     }
   };
 
-  // Глобальная функция для смены статуса рекламной кампании из CRM в один клик
+  // Глобальная функция для изменения статуса рекламной кампании в CRM в один клик
   window.updateCampaignStatus = async function (telegramId, newStatus) {
     try {
       const { error } = await supabaseClient
