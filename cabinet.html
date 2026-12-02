@@ -141,7 +141,8 @@
         </button>
         <div class="min-w-0">
           <div id="cab-user-name" class="font-semibold text-sm text-[#0A0A0B] truncate">Клиент</div>
-          <div id="cab-header-subtitle" class="text-[11px] text-[#6B7280] font-mono truncate">ID: ---</div>
+          <!-- Заменено с Telegram ID на Рекламный узел ID -->
+          <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-medium truncate">Рекламный узел: привязка...</div>
         </div>
       </div>
 
@@ -185,18 +186,34 @@
         </div>
       </section>
 
-      <!-- Блок 1: Рекламный баланс -->
-      <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3.5">
-        <div>
-          <div class="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="bal_title">Рекламный баланс</div>
-          <div id="cab-balance" class="text-3xl font-semibold text-[#0A0A0B] tracking-tight mt-1">0 токенов</div>
-          <div class="text-xs font-normal text-[#6B7280] mt-1.5 leading-snug">
-            <div>1 TAPS токен = 1 ₸</div>
-            <div data-i18n="bal_sub">Бюджет рекламного кабинета</div>
+      <!-- Единый блок: Рекламный баланс + Контроль бюджета (батарейка) -->
+      <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="bal_title">Рекламный баланс</div>
+            <div id="cab-balance" class="text-3xl font-semibold text-[#0A0A0B] tracking-tight mt-1">0 токенов</div>
+            <div class="text-xs font-normal text-[#6B7280] mt-1 leading-snug">
+              1 TAPS токен = 1 ₸ • Бюджет рекламного кабинета
+            </div>
+          </div>
+          <!-- Статус защищенного узла в шапке баланса -->
+          <span id="cabinet-ad-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 shrink-0 mt-1">
+            Ожидает привязки
+          </span>
+        </div>
+
+        <!-- Встроенная шкала контроля бюджета -->
+        <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-[#6B7280]" data-i18n="budget_control_lbl">Уровень рекламного бюджета</span>
+            <span id="battery-percent" class="font-mono font-bold text-[#1877F2]">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-white rounded-full p-0.5 overflow-hidden border border-slate-200/80">
+            <div id="battery-fill" class="h-full bg-gradient-to-r from-[#2B8BFF] to-[#10B981] rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="openTopupModal()"
                   class="py-3 px-3 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-medium text-xs text-white flex items-center justify-center shadow-xs" data-i18n="btn_topup">
             Пополнить баланс
@@ -207,44 +224,6 @@
           </button>
         </div>
       </section>
-
-      <!-- Визуальная плашка-батарейка баланса -->
-      <section class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-2xs space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-blue-50 text-[#1877F2] flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            </div>
-            <div>
-              <div class="text-[10px] uppercase font-semibold text-[#6B7280]">Контроль бюджета</div>
-              <div id="battery-status-label" class="text-xs font-semibold text-[#0A0A0B]">Уровень баланса</div>
-            </div>
-          </div>
-          <span id="battery-percent" class="text-xs font-mono font-bold text-[#1877F2]">0%</span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-100 rounded-full p-0.5 overflow-hidden border border-slate-200/60">
-          <div id="battery-fill" class="h-full bg-gradient-to-r from-[#2B8BFF] to-[#10B981] rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-      </section>
-
-      <!-- Блок защищенного рекламного узла Meta -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/70 shadow-2xs space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-[#6B7280]">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            </div>
-            <span class="text-xs font-semibold text-[#0A0A0B]">Рекламный узел Meta</span>
-          </div>
-          <span id="cabinet-ad-badge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
-            Ожидает привязки
-          </span>
-        </div>
-        <p class="text-[11px] text-[#6B7280] leading-relaxed">
-          Ваш аккаунт изолирован в целях безопасности. Реклама запускается через закрепленный за вами защищенный партнерский узел.
-        </p>
-      </section>
-
 
       <!-- Отдельная плашка: Заказ креативов -->
       <section class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
@@ -891,7 +870,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDAtQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4VIky5JHgqN-Jqwlk/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyyBDATQtTFYHq8--wn983RN-QxLh3pleoqgMe9FoX8cDPA6NE4Vlky5JHgqN-Jqwlk/exec';
     const PAYMENT_URL = 'https://pay.kaspi.kz/pay/sblxzk95';
 
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -1168,7 +1147,7 @@
         creo_page_sub: `Жарнама платформасының талаптарына сай видео (Reels) және статикалық баннерлер жасаймыз.`,
         creo_1_title: `Видео-креатив (Reels / Stories)`,
         creo_1_price: `15 000 ₸ бастап`,
-        creo_1_desc: `Сценарий, монтаж, динамикалық субтитрлер, дыбыстау және сату воронкасына бейімдеу.`,
+        creo_1_desc: `Сценарий, монтаж, динамикалық субтитрлер, дыбыстау және сатылым воронкасына бейімдеу.`,
         creo_2_title: `Статикалық дизайн / Карусель`,
         creo_2_price: `7 000 ₸ бастап`,
         creo_2_desc: `Оффер, тауарды немесе қызметті таргетке визуалды қаптау.`,
@@ -1826,7 +1805,6 @@
       const letter = firstName.charAt(0).toUpperCase() || 'T';
 
       document.getElementById('cab-user-name').innerText = firstName;
-      document.getElementById('cab-header-subtitle').innerText = `ID: ${user.id}`;
       document.getElementById('drawer-user-name').innerText = fullName;
       document.getElementById('drawer-user-nick').innerText = nick;
       document.getElementById('drawer-user-id').innerText = `ID: ${user.id}`;
@@ -1905,24 +1883,34 @@
 
             if (data.status === 'ok') {
               const balNum = Number(data.balance || 0);
-              // Обновляем батарейку баланса (шкала до 100 000 токенов)
               const pct = Math.min(100, Math.max(3, (balNum / 100000) * 100));
               const fillEl = document.getElementById('battery-fill');
               const pctEl = document.getElementById('battery-percent');
               if (fillEl) fillEl.style.width = pct + '%';
               if (pctEl) pctEl.innerText = Math.round(pct) + '%';
 
-              // Обновляем защищенный рекламный узел Meta
               const badgeEl = document.getElementById('cabinet-ad-badge');
-              if (badgeEl) {
-                if (data.ad_account_suffix) {
-                  badgeEl.innerText = '••••••' + data.ad_account_suffix;
-                  badgeEl.className = 'text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600';
-                } else {
+              const headerSub = document.getElementById('cab-header-subtitle');
+
+              if (data.ad_account_suffix) {
+                const nodeText = '••••••' + data.ad_account_suffix;
+                if (badgeEl) {
+                  badgeEl.innerText = nodeText;
+                  badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 shrink-0 mt-1';
+                }
+                if (headerSub) {
+                  headerSub.innerText = `Рекламный узел: ${nodeText}`;
+                }
+              } else {
+                if (badgeEl) {
                   badgeEl.innerText = 'Ожидает привязки';
-                  badgeEl.className = 'text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+                  badgeEl.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 shrink-0 mt-1';
+                }
+                if (headerSub) {
+                  headerSub.innerText = 'Рекламный узел: ожидание привязки';
                 }
               }
+
               balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${currentLang === 'kz' ? 'токен' : 'токенов'}`;
               if (finBalEl) finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
               updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active));
@@ -2012,7 +2000,7 @@
               statusEl.classList.remove('hidden');
               statusEl.innerText = currentLang === 'kz'
                 ? 'Өтінім қабылданды! Іске қосу 24–48 сағат ішінде орындалады, хабарлама Telegram-ға келеді.'
-                : 'Заявка принята! Средний запуск займёт 24–48 часов (обычно быстрее), уведомление придёт в Telegram.';
+                : 'Заявка принята! Средний запуск займёт 24–48 часов (обычно быстрее), уведомление придет в Telegram.';
               e.target.reset();
               buildWaLink('');
               selectedGeo = new Set(['Весь Казахстан']);
