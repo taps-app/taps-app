@@ -9,9 +9,29 @@ import { I18N_CAB } from './i18n.js';
 export function getTopupTotals() {
   const subSelect = document.getElementById('topup-sub-select');
   const subCost = Math.max(0, Number(subSelect.value) || 0);
-  const subLabel = subSelect.options[subSelect.selectedIndex].getAttribute('data-label') || 'Подписка';
+  const tariff = subCost >= 69000 ? 'Scale' : subCost >= 39000 ? 'Optimal' : subCost >= 15000 ? 'Start' : '';
+  const isKz = cabinetState.currentLang === 'kz';
+  const defaultLabel =
+    subCost >= 69000
+      ? isKz
+        ? 'Scale пакеті (69 000 ₸/ай)'
+        : 'Пакет Scale (69 000 ₸/мес)'
+      : subCost >= 39000
+      ? isKz
+        ? 'Optimal пакеті (39 000 ₸/ай)'
+        : 'Пакет Optimal (39 000 ₸/мес)'
+      : subCost >= 15000
+      ? isKz
+        ? 'Базалық // START (15 000 ₸/ай)'
+        : 'Базовый // START (15 000 ₸/мес)'
+      : isKz
+      ? 'Жазылымсыз'
+      : 'Без подписки';
+  const selectedOpt = subSelect.options[subSelect.selectedIndex];
+  const subLabel =
+    (isKz ? selectedOpt.getAttribute('data-label-kz') : selectedOpt.getAttribute('data-label')) || defaultLabel;
   const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
-  return { subCost, subLabel, balAmount, total: subCost + balAmount };
+  return { subCost, subLabel, tariff, balAmount, total: subCost + balAmount };
 }
 
 export function updateTopupNoticeLanguage(lang) {
@@ -101,7 +121,7 @@ export function initModals() {
 
   window.sendReceipt = function (channel) {
     const lang = cabinetState.currentLang;
-    const { subCost, subLabel, balAmount, total } = getTopupTotals();
+    const { subCost, subLabel, tariff, balAmount, total } = getTopupTotals();
     if (!validateTopupAmounts(balAmount, total, lang)) return;
 
     const breakdown =
@@ -122,6 +142,7 @@ export function initModals() {
         amount: total,
         subscription_amount: subCost,
         balance_amount: balAmount,
+        tariff,
         breakdown
       }).catch(() => {});
     }

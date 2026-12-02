@@ -4,6 +4,7 @@ import { showToast } from '../utils/toast.js';
 import { postAppsScript } from '../services/api.js';
 import {
   fetchAllCrmRecords,
+  fetchClientByTelegramId,
   getSession,
   signInWithEmail,
   signOutAdmin,
@@ -16,6 +17,79 @@ import {
 let allClients = [];
 let allPayments = [];
 let allCampaigns = [];
+const pendingPaymentIds = new Set();
+
+function getClientBalance(client) {
+  if (!client) return 0;
+  const raw = client.balance !== undefined && client.balance !== null ? client.balance : client.balance_tokens;
+  return Number(raw || 0);
+}
+
+function detectTariffFromAmount(subAmt, fallbackTariff = '') {
+  if (fallbackTariff) return String(fallbackTariff).trim();
+  if (subAmt >= 69000) return 'Scale';
+  if (subAmt >= 39000) return 'Optimal';
+  if (subAmt >= 15000) return 'Start';
+  return '';
+}
+
+/**
+ * Resolves subscription fee, token top-up amount, and tariff from either
+ * structured payment columns or textual `breakdown` / `description`.
+ */
+function parsePaymentParts(payment) {
+  const totalAmt = Math.max(0, Number(payment.amount || 0));
+  let subAmt = Math.max(0, Number(payment.subscription_amount || 0));
+  let balAmt = Math.max(0, Number(payment.balance_amount || 0));
+  let tariff = String(payment.tariff || '').trim();
+
+  if (subAmt > 0 || balAmt > 0) {
+    if (balAmt === 0 && subAmt === 0 && totalAmt > 0) {
+      balAmt = totalAmt;
+    }
+    return {
+      subAmt,
+      tokensToAdd: balAmt,
+      tariff: detectTariffFromAmount(subAmt, tariff)
+    };
+  }
+
+  const text = `${payment.breakdown || ''} ${payment.description || ''} ${tariff}`.toLowerCase();
+  if (text.includes('scale') || text.includes('69 000') || text.includes('69000')) {
+    subAmt = 69000;
+    tariff = tariff || 'Scale';
+  } else if (text.includes('optimal') || text.includes('39 000') || text.includes('39000')) {
+    subAmt = 39000;
+    tariff = tariff || 'Optimal';
+  } else if (text.includes('start') || text.includes('15 000') || text.includes('15000')) {
+    subAmt = 15000;
+    tariff = tariff || 'Start';
+  }
+
+  if (subAmt > 0 && totalAmt >= subAmt) {
+    balAmt = totalAmt - subAmt;
+  } else if (subAmt === 0) {
+    balAmt = totalAmt;
+  }
+
+  return { subAmt, tokensToAdd: balAmt, tariff: detectTariffFromAmount(subAmt, tariff) };
+}
+
+function formatPaymentDate(rawDate) {
+  if (!rawDate) return '';
+  if (typeof rawDate === 'string' && /^\d{2}\.\d{2}\.\d{4}$/.test(rawDate.trim())) {
+    return rawDate.trim();
+  }
+  const d = new Date(rawDate);
+  if (Number.isNaN(d.getTime())) return String(rawDate);
+  return d.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
 
 function resolveClientStatusMeta(client) {
   const rawStatus = String(client.account_status || '').trim().toLowerCase();
@@ -68,7 +142,7 @@ function renderClients() {
       const statusMeta = resolveClientStatusMeta(c);
       const subActive = Boolean(c.subscription_active);
       const tariff = c.tariff || 'Start';
-      const bal = Number(c.balance || 0);
+      const bal = getClientBalance(c);
 
       return `
       <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-3">
@@ -175,20 +249,23 @@ function renderPayments() {
         ? 'bg-red-50 text-red-600'
         : 'bg-amber-50 text-amber-700';
 
-      const subAmt = Number(p.subscription_amount || 0);
-      const balAmt = Number(p.balance_amount || 0);
+      const { subAmt, tokensToAdd } = parsePaymentParts(p);
       const breakdown =
-        subAmt > 0 || balAmt > 0
-          ? `Подписка: ${subAmt.toLocaleString('ru-RU')} ₸ • Баланс: ${balAmt.toLocaleString('ru-RU')} ток.`
-          : 'Пополнение баланса';
+        subAmt > 0
+          ? `Подписка: ${subAmt.toLocaleString('ru-RU')} ₸ • Баланс: ${tokensToAdd.toLocaleString('ru-RU')} ток.`
+          : p.breakdown
+          ? escapeHtml(p.breakdown)
+          : `Пополнение баланса: ${tokensToAdd.toLocaleString('ru-RU')} ток.`;
+      const dateStr = formatPaymentDate(p.created_at || p.date);
 
       return `
       <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-2.5 text-xs">
         <div class="flex justify-between items-start gap-2">
-          <div>
-            <div class="font-semibold text-sm">${clientName} <span class="text-xs font-normal text-[#6B7280]">(ID: ${p.telegram_id})</span></div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">${clientName} <span class="text-xs font-normal text-[#6B7280]">(ID: ${p.telegram_id})</span></div>
             <div class="text-[#1877F2] font-semibold mt-0.5">${Number(p.amount || 0).toLocaleString('ru-RU')} ₸</div>
             <div class="text-[11px] text-[#6B7280] mt-0.5">${breakdown}</div>
+            ${dateStr ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(dateStr)}</div>` : ''}
           </div>
           <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">${escapeHtml(status)}</span>
         </div>
@@ -196,12 +273,12 @@ function renderPayments() {
         ${
           !isConfirmed && !isRejected && p.id !== undefined
             ? `<div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="confirmPayment('${p.id}')"
-                        class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition">
+                <button type="button" id="pay-confirm-btn-${p.id}" onclick="confirmPayment('${p.id}')"
+                        class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-medium transition">
                   Подтвердить и начислить ✓
                 </button>
-                <button type="button" onclick="rejectPayment('${p.id}')"
-                        class="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium transition">
+                <button type="button" id="pay-reject-btn-${p.id}" onclick="rejectPayment('${p.id}')"
+                        class="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-60 text-red-600 font-medium transition">
                   Отклонить
                 </button>
               </div>`
@@ -277,9 +354,20 @@ function renderCampaigns() {
 
 async function syncClientToScript(payload) {
   try {
-    await postAppsScript(payload);
+    const res = await postAppsScript(payload);
+    if (!res || res.status !== 'ok') {
+      const msg = (res && res.message) || 'Backend error';
+      console.warn('Apps Script sync notice:', payload.action, msg);
+      return {
+        ok: false,
+        unknownAction: String(msg).toLowerCase().includes('unknown action'),
+        message: msg
+      };
+    }
+    return { ok: true, data: res };
   } catch (err) {
     console.warn('Apps Script sync warning:', err);
+    return { ok: false, unknownAction: false, message: err.message || 'Network error' };
   }
 }
 
@@ -394,75 +482,140 @@ function registerControlGlobals() {
     const client = allClients.find((c) => String(c.telegram_id) === String(tid));
     if (!client) return;
 
-    const currentBal = Number(client.balance || 0);
+    const currentBal = getClientBalance(client);
     const nextBal = mode === 'add' ? currentBal + delta : Math.max(0, currentBal - delta);
 
-    const { error } = await updateClientFields(tid, { balance: nextBal });
+    const { error } = await updateClientFields(tid, { balance: nextBal, balance_tokens: nextBal });
     if (error) {
       showToast('Ошибка: ' + error.message);
       return;
     }
 
-    await syncClientToScript({
+    const syncRes = await syncClientToScript({
       action: 'update_client_balance',
       telegram_id: tid,
-      balance: nextBal
+      balance: nextBal,
+      balance_tokens: nextBal
     });
 
-    showToast(`Баланс обновлён: ${nextBal.toLocaleString('ru-RU')} ток. ✓`);
+    showToast(
+      syncRes.unknownAction
+        ? `Баланс в Supabase обновлён: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
+        : `Баланс обновлён: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
+    );
     await refreshAllData();
   };
 
   window.confirmPayment = async function (paymentId) {
-    const payment = allPayments.find((p) => String(p.id) === String(paymentId));
+    const key = String(paymentId);
+    if (pendingPaymentIds.has(key)) return;
+
+    const payment = allPayments.find((p) => String(p.id) === key);
     if (!payment) return;
+    if (String(payment.status || '').toLowerCase().includes('подтвержд')) return;
 
-    const tid = payment.telegram_id;
-    const subAmt = Number(payment.subscription_amount || 0);
-    const tokensToAdd =
-      Number(payment.balance_amount) > 0
-        ? Number(payment.balance_amount)
-        : subAmt === 0
-        ? Number(payment.amount || 0)
-        : 0;
-
-    const { error: payErr } = await updatePaymentStatus(paymentId, 'Подтверждён');
-    if (payErr) {
-      showToast('Ошибка: ' + payErr.message);
-      return;
+    const confirmBtn = document.getElementById(`pay-confirm-btn-${paymentId}`);
+    const rejectBtn = document.getElementById(`pay-reject-btn-${paymentId}`);
+    pendingPaymentIds.add(key);
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = 'Начисление...';
     }
+    if (rejectBtn) rejectBtn.disabled = true;
 
-    const client = allClients.find((c) => String(c.telegram_id) === String(tid));
-    if (client) {
-      const nextBal = Number(client.balance || 0) + tokensToAdd;
-      const updates = { balance: nextBal };
-      if (subAmt > 0) {
-        updates.subscription_active = true;
-        if (subAmt >= 69000) updates.tariff = 'Scale';
-        else if (subAmt >= 39000) updates.tariff = 'Optimal';
-        else if (subAmt >= 15000) updates.tariff = 'Start';
+    try {
+      const tid = payment.telegram_id;
+      const { subAmt, tokensToAdd, tariff } = parsePaymentParts(payment);
+
+      let client = allClients.find((c) => String(c.telegram_id) === String(tid));
+      if (!client && tid) {
+        client = await fetchClientByTelegramId(tid).catch(() => null);
       }
-      await updateClientFields(tid, updates);
-      await syncClientToScript({
+      if (!client) {
+        showToast('Клиент не найден в Supabase (clients)');
+        return;
+      }
+
+      const nextBal = getClientBalance(client) + tokensToAdd;
+      const updates = { balance: nextBal, balance_tokens: nextBal };
+      if (subAmt > 0 || payment.tariff) {
+        updates.subscription_active = true;
+        if (tariff) updates.tariff = tariff;
+      }
+
+      const { error: clientErr } = await updateClientFields(tid, updates);
+      if (clientErr) {
+        showToast('Ошибка обновления клиента: ' + clientErr.message);
+        return;
+      }
+
+      const { error: payErr } = await updatePaymentStatus(paymentId, 'Подтверждён');
+      if (payErr) {
+        showToast('Баланс обновлён, но ошибка статуса платежа: ' + payErr.message);
+        await refreshAllData();
+        return;
+      }
+
+      const syncRes = await syncClientToScript({
         action: 'confirm_payment',
         telegram_id: tid,
         payment_id: paymentId,
+        amount: Number(payment.amount || 0),
+        subscription_amount: subAmt,
+        tokens_added: tokensToAdd,
         ...updates
       });
-    }
 
-    showToast('Оплата подтверждена и баланс начислен ✓');
-    await refreshAllData();
+      showToast(
+        syncRes.unknownAction
+          ? 'Оплата подтверждена и баланс начислен в Supabase ✓'
+          : 'Оплата подтверждена, баланс начислен и уведомление отправлено ✓'
+      );
+      await refreshAllData();
+    } catch (err) {
+      console.error('Confirm payment error:', err);
+      showToast('Ошибка при подтверждении оплаты');
+    } finally {
+      pendingPaymentIds.delete(key);
+      if (confirmBtn) confirmBtn.disabled = false;
+      if (rejectBtn) rejectBtn.disabled = false;
+    }
   };
 
   window.rejectPayment = async function (paymentId) {
-    const { error } = await updatePaymentStatus(paymentId, 'Отклонён');
-    if (error) {
-      showToast('Ошибка: ' + error.message);
-      return;
+    const key = String(paymentId);
+    if (pendingPaymentIds.has(key)) return;
+    const payment = allPayments.find((p) => String(p.id) === key);
+
+    const confirmBtn = document.getElementById(`pay-confirm-btn-${paymentId}`);
+    const rejectBtn = document.getElementById(`pay-reject-btn-${paymentId}`);
+    pendingPaymentIds.add(key);
+    if (confirmBtn) confirmBtn.disabled = true;
+    if (rejectBtn) rejectBtn.disabled = true;
+
+    try {
+      const { error } = await updatePaymentStatus(paymentId, 'Отклонён');
+      if (error) {
+        showToast('Ошибка: ' + error.message);
+        return;
+      }
+
+      if (payment) {
+        await syncClientToScript({
+          action: 'reject_payment',
+          telegram_id: payment.telegram_id,
+          payment_id: paymentId,
+          amount: Number(payment.amount || 0)
+        });
+      }
+
+      showToast('Заявка на оплату отклонена');
+      await refreshAllData();
+    } finally {
+      pendingPaymentIds.delete(key);
+      if (confirmBtn) confirmBtn.disabled = false;
+      if (rejectBtn) rejectBtn.disabled = false;
     }
-    showToast('Заявка на оплату отклонена');
-    await refreshAllData();
   };
 
   window.updateCampaignStatus = async function (campaignId, telegramId, newStatus) {
@@ -473,14 +626,21 @@ function registerControlGlobals() {
         return;
       }
 
-      await syncClientToScript({
+      const campaign = allCampaigns.find((c) => String(c.id) === String(campaignId));
+      const syncRes = await syncClientToScript({
         action: 'update_campaign_status',
         campaign_id: campaignId,
         telegram_id: telegramId,
-        status: newStatus
+        status: newStatus,
+        adcode: (campaign && campaign.adcode) || '',
+        link: (campaign && campaign.link) || ''
       });
 
-      showToast(`Статус изменен на: "${newStatus}" ✓`);
+      showToast(
+        syncRes.unknownAction
+          ? `Статус в Supabase: "${newStatus}" ✓ (уведомление в TG требует экшен в Code.gs)`
+          : `Статус "${newStatus}" сохранён, уведомление отправлено ✓`
+      );
       await refreshAllData();
     } catch (err) {
       console.error('Status update error:', err);

@@ -1,6 +1,6 @@
 <!-- МОДАЛЬНОЕ ОКНО 2: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ЛИЧНОГО КАБИНЕТА -->
-<div id="delete-account-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+<div id="delete-account-modal" onclick="if(event.target===this) closeDeleteAccountModal()" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <h3 class="text-sm font-semibold text-red-600" data-i18n="del_modal_title">Удаление личного кабинета</h3>
       <button type="button" onclick="closeDeleteAccountModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center">✕</button>

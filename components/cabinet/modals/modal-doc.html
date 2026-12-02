@@ -1,5 +1,5 @@
 <!-- МОДАЛЬНОЕ ОКНО 4: ПРОСМОТР ЮРИДИЧЕСКИХ ДОКУМЕНТОВ -->
-<div id="cab-doc-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
+<div id="cab-doc-modal" onclick="if(event.target===this) closeCabDoc()" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
   <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[80vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
       <h3 id="cab-doc-title" class="text-sm font-semibold text-[#0A0A0B]">Документ</h3>

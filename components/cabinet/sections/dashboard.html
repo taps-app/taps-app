@@ -76,14 +76,14 @@
 
   <!-- Информационный блок статуса активации (без оранжевого цвета) -->
   <section class="bg-white rounded-3xl p-4 border border-slate-200/70 shadow-2xs space-y-2">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <span class="text-xs font-semibold text-[#0A0A0B]" data-i18n="act_status_title">Статус активации кабинета</span>
       </div>
-      <span id="cabinet-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+      <span id="cabinet-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">
         На проверке
       </span>
     </div>
@@ -98,7 +98,7 @@
       <div>
         <div class="text-[11px] font-medium uppercase tracking-wider text-[#6B7280]" data-i18n="bal_title">Рекламный баланс</div>
         <div id="cab-balance" class="text-3xl font-semibold text-[#0A0A0B] tracking-tight mt-1">0 ₸</div>
-        <div id="cab-rate-note" class="text-xs font-normal text-[#6B7280] mt-1 leading-snug">
+        <div id="cab-rate-note" class="text-xs font-normal text-[#6B7280] mt-1 leading-snug" data-i18n="bal_rate_note">
           1 TAPS токен = 1 ₸ • Бюджет рекламного кабинета
         </div>
       </div>
@@ -160,9 +160,9 @@
 
   <!-- Блок 3: Активные рекламные кампании -->
   <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-2">
       <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="active_rk_title">Активные рекламные кампании</h2>
-      <button type="button" onclick="selectMenu('launch')" class="text-xs font-medium text-[#1877F2]" data-i18n="btn_create_rk">+ Создать</button>
+      <button type="button" onclick="selectMenu('launch')" class="text-xs font-medium text-[#1877F2] shrink-0" data-i18n="btn_create_rk">+ Создать</button>
     </div>
     <div id="cab-campaigns-list" class="space-y-2.5"></div>
   </section>

@@ -80,7 +80,13 @@ export function applyCabinetAccountData(data = {}) {
   cabinetState.accountData = data;
   applyBackendProfile(data);
 
-  const balNum = Number(data.balance || 0);
+  const rawBal =
+    data.balance !== undefined && data.balance !== null && Number(data.balance) > 0
+      ? data.balance
+      : data.balance_tokens !== undefined && data.balance_tokens !== null
+      ? data.balance_tokens
+      : data.balance;
+  const balNum = Number(rawBal || 0);
   const explicitPct =
     data.budget_level !== undefined && data.budget_level !== null
       ? Number(data.budget_level)

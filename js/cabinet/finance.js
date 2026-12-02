@@ -7,7 +7,13 @@ import { I18N_CAB } from './i18n.js';
  */
 export function renderFinanceSummary(data = {}) {
   const lang = cabinetState.currentLang;
-  const balNum = Number(data.balance || 0);
+  const rawBal =
+    data.balance !== undefined && data.balance !== null && Number(data.balance) > 0
+      ? data.balance
+      : data.balance_tokens !== undefined && data.balance_tokens !== null
+      ? data.balance_tokens
+      : data.balance;
+  const balNum = Number(rawBal || 0);
 
   const finBalEl = document.getElementById('fin-kpi-bal');
   if (finBalEl) {
@@ -96,7 +102,12 @@ export function renderTopupHistory(list) {
       const absAmount = Math.abs(rawAmount);
       const sign = isDebit ? '−' : '+';
       const amountClass = isDebit ? 'text-red-600' : 'text-[#1877F2]';
-      const title = item.breakdown || item.description || item.title || (isDebit ? 'Списание за рекламу' : 'Kaspi Pay');
+      const isKz = cabinetState.currentLang === 'kz';
+      const title =
+        item.breakdown ||
+        item.description ||
+        item.title ||
+        (isDebit ? (isKz ? 'Жарнама шығыны' : 'Списание за рекламу') : 'Kaspi Pay');
       const dateStr = item.date || item.created_at || '';
       const statusStr = item.status || '';
 
@@ -104,7 +115,7 @@ export function renderTopupHistory(list) {
       <div class="py-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="font-medium text-[#0A0A0B] truncate">${escapeHtml(title)}</div>
-          <div class="text-[11px] text-[#6B7280]">${escapeHtml(dateStr)}${statusStr ? (dateStr ? ' • ' : '') + escapeHtml(statusStr) : ''}</div>
+          <div class="text-[11px] text-[#6B7280] break-words">${escapeHtml(dateStr)}${statusStr ? (dateStr ? ' • ' : '') + escapeHtml(statusStr) : ''}</div>
         </div>
         <span class="font-semibold ${amountClass} shrink-0">${sign}${absAmount.toLocaleString('ru-RU')} ₸</span>
       </div>

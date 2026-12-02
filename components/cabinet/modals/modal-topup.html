@@ -1,9 +1,9 @@
 <!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ТАРИФОВ И БАЛАНСА + ОТПРАВКА ЧЕКА -->
-<div id="topup-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
+<div id="topup-modal" onclick="if(event.target===this) closeTopupModal()" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
       <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="topup_modal_title">Расчёт и оплата через Kaspi Pay</h3>
-      <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center shrink-0">✕</button>
     </div>
 
     <div class="space-y-3">
@@ -11,10 +11,10 @@
         <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step1">1. Выберите тариф подписки</label>
         <select id="topup-sub-select" onchange="updateTopupCalc()"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
-          <option value="0" data-label="Без подписки" data-i18n="opt_no_sub">Без подписки (только пополнение баланса) — 0 ₸</option>
-          <option value="15000" data-label="Базовый // START (15 000 ₸/мес)" selected>Базовый // START (1 РК) — 15 000 ₸/мес</option>
-          <option value="39000" data-label="Пакет Optimal (39 000 ₸/мес)">Пакет Optimal (3 РК) — 39 000 ₸/мес</option>
-          <option value="69000" data-label="Пакет Scale (69 000 ₸/мес)">Пакет Scale (6 РК) — 69 000 ₸/мес</option>
+          <option value="0" data-label="Без подписки" data-label-kz="Жазылымсыз" data-i18n="opt_no_sub">Без подписки (только пополнение баланса) — 0 ₸</option>
+          <option value="15000" data-label="Базовый // START (15 000 ₸/мес)" data-label-kz="Базалық // START (15 000 ₸/ай)" data-i18n="opt_sub_start" selected>Базовый // START (1 РК) — 15 000 ₸/мес</option>
+          <option value="39000" data-label="Пакет Optimal (39 000 ₸/мес)" data-label-kz="Optimal пакеті (39 000 ₸/ай)" data-i18n="opt_sub_optimal">Пакет Optimal (3 РК) — 39 000 ₸/мес</option>
+          <option value="69000" data-label="Пакет Scale (69 000 ₸/мес)" data-label-kz="Scale пакеті (69 000 ₸/ай)" data-i18n="opt_sub_scale">Пакет Scale (6 РК) — 69 000 ₸/мес</option>
         </select>
       </div>
 
@@ -22,11 +22,11 @@
         <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step2">2. Рекламный баланс (минимум 35 000 ₸)</label>
         <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1000" value="35000"
                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-sm font-semibold text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
-        <div class="flex gap-1.5 mt-2">
-          <button type="button" onclick="setTopupPreset(35000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">35 000 ₸</button>
-          <button type="button" onclick="setTopupPreset(50000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">50 000 ₸</button>
-          <button type="button" onclick="setTopupPreset(100000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">100 000 ₸</button>
-          <button type="button" onclick="setTopupPreset(200000)" class="px-2.5 py-1 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200">200 000 ₸</button>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2">
+          <button type="button" onclick="setTopupPreset(35000)" class="px-2.5 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">35 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(50000)" class="px-2.5 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">50 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(100000)" class="px-2.5 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">100 000 ₸</button>
+          <button type="button" onclick="setTopupPreset(200000)" class="px-2.5 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">200 000 ₸</button>
         </div>
       </div>
 

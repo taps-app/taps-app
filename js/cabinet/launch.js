@@ -93,11 +93,18 @@ function renderGeoOptions(filterText = '') {
 
 function updateGeoSummary() {
   const arr = Array.from(cabinetState.selectedGeo);
+  const isKz = cabinetState.currentLang === 'kz';
   const summaryEl = document.getElementById('geo-selected-summary');
   const countEl = document.getElementById('geo-count-label');
-  if (summaryEl) summaryEl.innerText = arr.length > 0 ? arr.join(', ') : '...';
+  if (summaryEl) {
+    if (arr.length === 1 && arr[0] === 'Весь Казахстан' && isKz) {
+      summaryEl.innerText = 'Бүкіл Қазақстан';
+    } else {
+      summaryEl.innerText = arr.length > 0 ? arr.join(', ') : '...';
+    }
+  }
   if (countEl) {
-    countEl.innerText = `${cabinetState.currentLang === 'kz' ? 'Таңдалды' : 'Выбрано'}: ${arr.length}`;
+    countEl.innerText = `${isKz ? 'Таңдалды' : 'Выбрано'}: ${arr.length}`;
   }
 }
 
@@ -115,6 +122,8 @@ function initAgeSelectors() {
   fromEl.innerHTML = fromHtml;
   toEl.innerHTML = toHtml;
 }
+
+export { updateGeoSummary };
 
 /**
 - Initializes campaign launch form controls, geo picker, WA builder, and submission.

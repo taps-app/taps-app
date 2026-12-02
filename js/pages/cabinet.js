@@ -13,7 +13,7 @@ import { cabinetState } from '../cabinet/state.js';
 import { initCabinetI18n } from '../cabinet/i18n.js';
 import { initMenu } from '../cabinet/menu.js';
 import { applyCabinetAccountData, initDashboard, updateSubscriptionUI } from '../cabinet/dashboard.js';
-import { buildWaLink, initLaunch } from '../cabinet/launch.js';
+import { buildWaLink, initLaunch, updateGeoSummary } from '../cabinet/launch.js';
 import { initCampaigns, renderCampaigns } from '../cabinet/campaigns.js';
 import { initCreatives } from '../cabinet/creatives.js';
 import { extractTransactions, renderFinanceSummary, renderTopupHistory } from '../cabinet/finance.js';
@@ -24,10 +24,22 @@ import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 let isRefreshing = false;
 let lastRefreshAt = 0;
 
+function resolveBalanceValue(source = {}) {
+  if (source.balance !== undefined && source.balance !== null && Number(source.balance) > 0) {
+    return Number(source.balance);
+  }
+  if (source.balance_tokens !== undefined && source.balance_tokens !== null) {
+    return Number(source.balance_tokens || 0);
+  }
+  return Number(source.balance || 0);
+}
+
 function normalizeAccountPayload(source = {}) {
   const cleanAds = extractAdsSuffix(source.ad_account_suffix || source.ads_id || source.ad_account_id || '');
+  const bal = resolveBalanceValue(source);
   return {
     ...source,
+    balance: bal,
     ad_account_suffix: cleanAds,
     account_status:
       source.account_status || source.activation_status || source.client_status || (cleanAds ? 'active' : 'unverified')
@@ -186,8 +198,10 @@ async function bootCabinetPage() {
     initCabinetI18n({
       onAfterLangChange(lang) {
         updateTopupNoticeLanguage(lang);
+        if (typeof window.updateTopupCalc === 'function') window.updateTopupCalc();
         updateSubscriptionUI(cabinetState.isSubActiveState);
         buildWaLink();
+        updateGeoSummary();
         renderCampaigns(cabinetState.liveCampaigns);
         renderTopupHistory(cabinetState.liveTopups);
         renderBillingHistory(cabinetState.liveBillingHistory);

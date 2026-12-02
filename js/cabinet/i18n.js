@@ -30,6 +30,7 @@ export const I18N_CAB = {
     act_status_desc: `Активация выполняется за короткое время. Наш менеджер напишет вам для уточнения деталей кабинета и активации.`,
     budget_control_lbl: `Уровень рекламного бюджета`,
     bal_title: `Рекламный баланс`,
+    bal_rate_note: `1 TAPS токен = 1 ₸ • Бюджет рекламного кабинета`,
     bal_sub: `Бюджет рекламного кабинета`,
     btn_topup: `Пополнить баланс`,
     btn_launch_main: `+ Запустить РК`,
@@ -78,6 +79,7 @@ export const I18N_CAB = {
     btn_new_rk: `+ Новая РК`,
     tariffs_page_title: `Тарифы подписки taps`,
     tariffs_page_sub: `Акция до конца декабря: годовой клубный доступ (20 000 ₸) в подарок ко всем тарифам.`,
+    t1_tag: `Базовый // Start`,
     t1_name: `1 рекламная кампания`,
     per_month: `/ мес`,
     t1_desc: `1 РК на 30 дней • 1 креатив • Баланс от 35 000 токенов/мес.`,
@@ -86,6 +88,7 @@ export const I18N_CAB = {
     t2_name: `Пакет Optimal`,
     t2_desc: `3 РК на 30 дней (выгода 18 000 ₸) • До 2 креативов в каждой.`,
     btn_choose_optimal: `Выбрать Optimal`,
+    t3_tag: `Максимум // Scale`,
     t3_name: `Пакет Scale`,
     t3_desc: `6 РК на 30 дней (выгода 45 000 ₸) • По 2 креатива в каждой.`,
     btn_choose_scale: `Выбрать Scale`,
@@ -140,6 +143,8 @@ export const I18N_CAB = {
     cfaq_4_a: `Платформа обеспечивает технический запуск рекламы и показы объявлений, а за конверсию в продажи и обработку обращений отвечает рекламодатель.`,
     prof_name: `Имя:`,
     prof_nick: `Telegram никнейм:`,
+    prof_ads_lbl: `Рекламный ADS ID:`,
+    prof_tg_id_lbl: `Telegram ID (верификация):`,
     prof_lang: `Язык Telegram:`,
     prof_offer: `Акцепт оферты и правил:`,
     prof_offer_ok: `Подтверждён ✓`,
@@ -149,6 +154,16 @@ export const I18N_CAB = {
     topup_modal_title: `Расчёт и оплата через Kaspi Gold / Red`,
     topup_step1: `1. Выберите тариф подписки`,
     opt_no_sub: `Без подписки (только пополнение баланса) — 0 ₸`,
+    opt_sub_start: `Базовый // START (1 РК) — 15 000 ₸/мес`,
+    opt_sub_optimal: `Пакет Optimal (3 РК) — 39 000 ₸/мес`,
+    opt_sub_scale: `Пакет Scale (6 РК) — 69 000 ₸/мес`,
+    ph_wa_text: `Здравствуйте! Пишу по поводу акции 1+1`,
+    ph_site_url: `https://kaspi.kz/shop/... или https://vash-site.kz`,
+    ph_creo_note: `Например: нужен 1 видео-креатив для магазина одежды в Алматы`,
+    ph_bill_comp: `Например: ИП «Али» / ТОО «Трейд КЗ»`,
+    ph_bill_bin: `12 цифр БИН или ИИН`,
+    ph_bill_addr: `г. Алматы, ул. Абая, д. 10`,
+    ph_bill_phone: `+7 777 000 00 00`,
     topup_step2: `2. Рекламный баланс (минимум 35 000 ₸)`,
     calc_sub_lbl: `Тариф подписки:`,
     calc_bal_lbl: `На рекламный баланс:`,
@@ -212,6 +227,7 @@ export const I18N_CAB = {
     act_status_desc: `Белсендіру қысқа уақыт ішінде орындалады. Менеджеріміз кабинет пен іске қосу бөлшектерін нақтылау үшін сізге жазады.`,
     budget_control_lbl: `Жарнама бюджетінің деңгейі`,
     bal_title: `Жарнама балансы`,
+    bal_rate_note: `1 TAPS токен = 1 ₸ • Жарнама кабинетінің бюджеті`,
     bal_sub: `Жарнама кабинетінің бюджеті`,
     btn_topup: `Балансты толықтыру`,
     btn_launch_main: `+ Жарнама қосу`,
@@ -260,6 +276,7 @@ export const I18N_CAB = {
     btn_new_rk: `+ Жаңа ЖК`,
     tariffs_page_title: `taps жазылым тарифтері`,
     tariffs_page_sub: `Желтоқсан соңына дейін акция: жылдық клубтық мәртебе (20 000 ₸) барлық тарифтерге сыйлыққа.`,
+    t1_tag: `Базалық // Start`,
     t1_name: `1 жарнамалық кампания`,
     per_month: `/ ай`,
     t1_desc: `30 күнге 1 ЖК • 1 креатив • Баланс айына 35 000 токеннен.`,
@@ -268,6 +285,7 @@ export const I18N_CAB = {
     t2_name: `Optimal пакеті`,
     t2_desc: `30 күнге 3 ЖК (18 000 ₸ үнем) • Әрқайсысында 2 креативке дейін.`,
     btn_choose_optimal: `Optimal таңдау`,
+    t3_tag: `Максимум // Scale`,
     t3_name: `Scale пакеті`,
     t3_desc: `30 күнге 6 ЖК (45 000 ₸ үнем) • Әрқайсысында 2 креативтен.`,
     btn_choose_scale: `Scale таңдау`,
@@ -322,6 +340,8 @@ export const I18N_CAB = {
     cfaq_4_a: `Платформа жарнаманы техникалық іске қосу мен көрсетуді қамтамасыз етіп, сатылым конверсиясы мен өтінімдерді өңдеуге жарнама беруші жауап береді.`,
     prof_name: `Есімі:`,
     prof_nick: `Telegram никнеймі:`,
+    prof_ads_lbl: `Жарнамалық ADS ID:`,
+    prof_tg_id_lbl: `Telegram ID (верификация):`,
     prof_lang: `Telegram тілі:`,
     prof_offer: `Оферта мен ережелер акцепті:`,
     prof_offer_ok: `Расталды ✓`,
@@ -331,6 +351,16 @@ export const I18N_CAB = {
     topup_modal_title: `Kaspi Gold / Red арқылы есептеу және төлеу`,
     topup_step1: `1. Жазылым тарифін таңдаңыз`,
     opt_no_sub: `Жазылымсыз (тек балансты толықтыру) — 0 ₸`,
+    opt_sub_start: `Базалық // START (1 ЖК) — 15 000 ₸/ай`,
+    opt_sub_optimal: `Optimal пакеті (3 ЖК) — 39 000 ₸/ай`,
+    opt_sub_scale: `Scale пакеті (6 ЖК) — 69 000 ₸/ай`,
+    ph_wa_text: `Сәлеметсіз бе! 1+1 акциясы бойынша жазып отырмын`,
+    ph_site_url: `https://kaspi.kz/shop/... немесе https://vash-site.kz`,
+    ph_creo_note: `Мысалы: Алматыдағы киім дүкеніне 1 видео-креатив қажет`,
+    ph_bill_comp: `Мысалы: ЖК «Али» / ЖШС «Трейд КЗ»`,
+    ph_bill_bin: `12 санды БСН немесе ЖСН`,
+    ph_bill_addr: `Алматы қ., Абай даңғылы, 10-үй`,
+    ph_bill_phone: `+7 777 000 00 00`,
     topup_step2: `2. Жарнама балансы (кемінде 35 000 ₸)`,
     calc_sub_lbl: `Жазылым тарифі:`,
     calc_bal_lbl: `Жарнама балансына:`,
@@ -394,11 +424,21 @@ export function initCabinetI18n({ onAfterLangChange }) {
       if (dict[key]) el.innerHTML = dict[key];
     });
 
-    const adcodeInput = document.getElementById('f-adcode');
-    if (adcodeInput) adcodeInput.placeholder = dict.ph_adcode;
-
-    const geoSearch = document.getElementById('geo-search-input');
-    if (geoSearch) geoSearch.placeholder = dict.ph_geo_search;
+    const placeholderMap = [
+      ['f-adcode', dict.ph_adcode],
+      ['geo-search-input', dict.ph_geo_search],
+      ['wa-text-input', dict.ph_wa_text],
+      ['site-url-input', dict.ph_site_url],
+      ['creo-order-note', dict.ph_creo_note],
+      ['b-company', dict.ph_bill_comp],
+      ['b-bin', dict.ph_bill_bin],
+      ['b-address', dict.ph_bill_addr],
+      ['b-phone', dict.ph_bill_phone]
+    ];
+    placeholderMap.forEach(([id, value]) => {
+      const el = document.getElementById(id);
+      if (el && value) el.placeholder = value;
+    });
 
     const adcodeList = document.getElementById('adcode-steps-list');
     if (adcodeList) adcodeList.innerHTML = dict.adcode_steps;

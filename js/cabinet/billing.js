@@ -2,6 +2,7 @@ import { getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { validateBillingAmount } from '../utils/validators.js';
+import { getSavedTelegramId } from '../services/auth.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 
@@ -78,7 +79,7 @@ export function initBilling() {
     const bin = document.getElementById('b-bin').value.trim();
     const address = document.getElementById('b-address').value.trim();
     const phone = document.getElementById('b-phone').value.trim();
-    const tgId = user ? user.id : '—';
+    const tgId = (user && user.id) || getSavedTelegramId() || '—';
 
     const msg =
       lang === 'kz'
