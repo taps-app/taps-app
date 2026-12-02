@@ -188,25 +188,27 @@ export function applyCabinetAccountData(data = {}) {
  * Initializes the dashboard promo slider and binds `window.setSlide`.
  */
 export function initDashboard() {
+  const totalSlides = 3;
+
   window.setSlide = function (index) {
     cabinetState.currentSlide = index;
     const track = document.getElementById('slider-track');
     if (track) track.style.transform = `translateX(calc(-${index * 100}% - ${index * 12}px))`;
-    const d0 = document.getElementById('slide-dot-0');
-    const d1 = document.getElementById('slide-dot-1');
-    if (d0) {
-      d0.className =
-        index === 0 ? 'w-4 h-1.5 rounded-full bg-[#1877F2] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
-    }
-    if (d1) {
-      d1.className =
-        index === 1 ? 'w-4 h-1.5 rounded-full bg-[#1877F2] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
+
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.getElementById(`slide-dot-${i}`);
+      if (dot) {
+        dot.className =
+          index === i
+            ? 'w-4 h-1.5 rounded-full bg-[#1877F2] transition-all'
+            : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all';
+      }
     }
   };
 
   if (sliderIntervalId) clearInterval(sliderIntervalId);
   sliderIntervalId = setInterval(() => {
-    cabinetState.currentSlide = (cabinetState.currentSlide + 1) % 2;
+    cabinetState.currentSlide = (cabinetState.currentSlide + 1) % totalSlides;
     window.setSlide(cabinetState.currentSlide);
   }, 5500);
 }
