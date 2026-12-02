@@ -8,7 +8,7 @@ import {
   markUserRegistered,
   saveProfileCache
 } from '../services/auth.js';
-import { fetchClientByTelegramId } from '../services/supabase.js';
+import { fetchClientByTelegramId, fetchClientCampaignsAndPayments } from '../services/supabase.js';
 import { cabinetState } from '../cabinet/state.js';
 import { initCabinetI18n } from '../cabinet/i18n.js';
 import { initMenu } from '../cabinet/menu.js';
@@ -55,10 +55,10 @@ function applyFullCabinetState(merged, user, resolvedUid) {
 
 /**
  * Hybrid loader:
- * 1. Reads Supabase `clients` first for instant `account_status` & `ad_account_suffix` (~100ms).
- * 2. Always fetches full financial profile (balance, budget level, tariff, campaigns,
- *    transactions/topups) from `SCRIPT_URL` with `cache: 'no-store'` and `_t=Date.now()`,
- *    merging without losing Supabase status/ADS ID.
+ * 1. Queries Supabase (`clients`, and optionally `campaigns`/`payments`) for live CRM state.
+ * 2. Always fetches full backend profile from `SCRIPT_URL` (`cache: 'no-store'`, `_t=Date.now()`).
+ * 3. Merges them cleanly so CRM edits in Supabase (status, ADS ID, balance, subscription,
+ *    campaign statuses) are never overwritten by stale Apps Script values.
  */
 async function fetchFreshCabinetData({ user, resolvedUid, initData, fallbackToCache = false }) {
   if (isRefreshing) return;
@@ -66,10 +66,15 @@ async function fetchFreshCabinetData({ user, resolvedUid, initData, fallbackToCa
 
   try {
     let sbData = null;
+    let sbLists = null;
     let apiData = null;
 
-    const sbPromise = resolvedUid
+    const sbClientPromise = resolvedUid
       ? fetchClientByTelegramId(resolvedUid).catch(() => null)
+      : Promise.resolve(null);
+
+    const sbListsPromise = resolvedUid
+      ? fetchClientCampaignsAndPayments(resolvedUid).catch(() => null)
       : Promise.resolve(null);
 
     const apiPromise = initData
@@ -79,44 +84,65 @@ async function fetchFreshCabinetData({ user, resolvedUid, initData, fallbackToCa
         })
       : Promise.resolve(null);
 
-    // 1. Быстрый приоритетный отклик из Supabase (статус и ADS ID)
-    const clientRow = await sbPromise;
+    const clientRow = await sbClientPromise;
     if (clientRow) {
       sbData = normalizeAccountPayload(clientRow);
       applyFullCabinetState(sbData, user, resolvedUid);
     }
 
-    // 2. Полный профиль с бэкенда SCRIPT_URL (баланс, уровень бюджета, подписка, история)
-    const data = await apiPromise;
+    const [listsResult, data] = await Promise.all([sbListsPromise, apiPromise]);
+    sbLists = listsResult;
+
     if (data && data.status === 'ok') {
       apiData = normalizeAccountPayload(data);
+    }
 
-      cabinetState.liveCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
-      renderCampaigns(cabinetState.liveCampaigns);
+    const campaigns =
+      sbLists && Array.isArray(sbLists.campaigns)
+        ? sbLists.campaigns
+        : apiData && Array.isArray(apiData.campaigns)
+        ? apiData.campaigns
+        : cabinetState.liveCampaigns;
 
-      cabinetState.liveTopups = extractTransactions(data);
-      renderTopupHistory(cabinetState.liveTopups);
+    cabinetState.liveCampaigns = campaigns;
+    renderCampaigns(cabinetState.liveCampaigns);
 
-      cabinetState.liveBillingHistory = Array.isArray(data.invoices)
-        ? data.invoices
-        : Array.isArray(data.billing_history)
-        ? data.billing_history
+    const transactions =
+      sbLists && Array.isArray(sbLists.payments) && sbLists.payments.length > 0
+        ? sbLists.payments
+        : apiData
+        ? extractTransactions(apiData)
+        : cabinetState.liveTopups;
+
+    cabinetState.liveTopups = transactions;
+    renderTopupHistory(cabinetState.liveTopups);
+
+    if (apiData) {
+      cabinetState.liveBillingHistory = Array.isArray(apiData.invoices)
+        ? apiData.invoices
+        : Array.isArray(apiData.billing_history)
+        ? apiData.billing_history
         : [];
+    }
+    renderBillingHistory(cabinetState.liveBillingHistory);
 
+    if (sbData || apiData) {
       const merged = {
+        ...(apiData || {}),
         ...(sbData || {}),
-        ...apiData,
-        // Сохраняем актуальные status/ADS ID из Supabase, если SCRIPT_URL их не вернул
-        ad_account_suffix: (sbData && sbData.ad_account_suffix) || apiData.ad_account_suffix,
-        account_status:
-          (sbData && sbData.account_status) || apiData.account_status
+        ad_account_suffix: sbData ? sbData.ad_account_suffix : apiData.ad_account_suffix,
+        account_status: sbData ? sbData.account_status : apiData.account_status,
+        balance:
+          sbData && sbData.balance !== undefined && sbData.balance !== null
+            ? Number(sbData.balance)
+            : Number((apiData && apiData.balance) || 0),
+        subscription_active:
+          sbData && typeof sbData.subscription_active === 'boolean'
+            ? sbData.subscription_active
+            : Boolean(apiData && apiData.subscription_active),
+        tariff: (sbData && sbData.tariff) || (apiData && apiData.tariff) || ''
       };
-
       applyFullCabinetState(merged, user, resolvedUid);
-    } else {
-      renderCampaigns(cabinetState.liveCampaigns);
-      renderTopupHistory(cabinetState.liveTopups);
-      renderBillingHistory(cabinetState.liveBillingHistory);
     }
 
     if (!sbData && !apiData && fallbackToCache) {

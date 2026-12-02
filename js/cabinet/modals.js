@@ -2,6 +2,7 @@ import { PAYMENT_URL, TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_PHONE } from '../co
 import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { validateTopupAmounts } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
+import { getSavedTelegramId } from '../services/auth.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 
@@ -109,7 +110,7 @@ export function initModals() {
         : `Пополнение баланса ${balAmount.toLocaleString('ru-RU')} ток.`;
 
     const user = getTelegramUser();
-    const uid = user ? user.id : 'не указан';
+    const uid = (user && user.id) || getSavedTelegramId() || 'не указан';
     const userName = user ? user.first_name || 'Клиент' : 'Клиент';
     const initData = getInitData();
 
@@ -117,9 +118,11 @@ export function initModals() {
       postCabinetAction({
         action: 'topup_request',
         initData,
+        telegram_id: uid,
         amount: total,
         subscription_amount: subCost,
-        balance_amount: balAmount
+        balance_amount: balAmount,
+        breakdown
       }).catch(() => {});
     }
 

@@ -181,7 +181,14 @@ export function applyCabinetAccountData(data = {}) {
     finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
   }
 
-  updateSubscriptionUI(balNum > 0 || Boolean(data.subscription_active) || Boolean(data.sub_active));
+  const explicitSub =
+    typeof data.subscription_active === 'boolean'
+      ? data.subscription_active
+      : typeof data.sub_active === 'boolean'
+      ? data.sub_active
+      : null;
+
+  updateSubscriptionUI(explicitSub !== null ? explicitSub : balNum > 0);
 }
 
 /**

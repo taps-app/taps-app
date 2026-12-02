@@ -17,7 +17,13 @@ export function renderFinanceSummary(data = {}) {
   const tariffEl = document.getElementById('fin-tariff-val');
   if (tariffEl) {
     const tariff = String(data.tariff || data.plan || '').trim();
-    const isSub = Boolean(data.subscription_active) || Boolean(data.sub_active) || balNum > 0;
+    const explicitSub =
+      typeof data.subscription_active === 'boolean'
+        ? data.subscription_active
+        : typeof data.sub_active === 'boolean'
+        ? data.sub_active
+        : null;
+    const isSub = explicitSub !== null ? explicitSub : balNum > 0;
     if (tariff) {
       tariffEl.innerText = tariff;
     } else if (isSub) {

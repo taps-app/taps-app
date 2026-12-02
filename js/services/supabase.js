@@ -83,12 +83,12 @@ export async function updateClientAdSuffix(telegramId, suffix) {
 }
 
 /**
-- Saves both `account_status` and `ad_account_suffix` in a single request
-- without clearing `ad_account_suffix` on status transitions.
+ * Saves `account_status`, `ad_account_suffix`, and optional subscription fields
+ * without clearing `ad_account_suffix` on status transitions.
  */
-export async function updateClientAccountStatus(telegramId, accountStatus, suffix) {
+export async function updateClientAccountStatus(telegramId, accountStatus, suffix, extraFields = {}) {
   const sb = getSupabaseClient();
-  const payload = { account_status: accountStatus };
+  const payload = { account_status: accountStatus, ...extraFields };
   if (typeof suffix === 'string') {
     payload.ad_account_suffix = suffix;
   }
@@ -96,4 +96,50 @@ export async function updateClientAccountStatus(telegramId, accountStatus, suffi
     .from('clients')
     .update(payload)
     .eq('telegram_id', telegramId);
+}
+
+export async function updateClientFields(telegramId, fields) {
+  const sb = getSupabaseClient();
+  return sb
+    .from('clients')
+    .update(fields)
+    .eq('telegram_id', telegramId);
+}
+
+export async function updatePaymentStatus(paymentId, status) {
+  const sb = getSupabaseClient();
+  return sb
+    .from('payments')
+    .update({ status })
+    .eq('id', paymentId);
+}
+
+export async function updateCampaignById(campaignId, telegramId, status) {
+  const sb = getSupabaseClient();
+  if (campaignId !== undefined && campaignId !== null && campaignId !== '') {
+    return sb
+      .from('campaigns')
+      .update({ status })
+      .eq('id', campaignId);
+  }
+  return sb
+    .from('campaigns')
+    .update({ status })
+    .eq('telegram_id', telegramId);
+}
+
+export async function fetchClientCampaignsAndPayments(telegramId) {
+  if (!window.supabase || !telegramId) return null;
+  const sb = getSupabaseClient();
+  const [cpRes, pRes] = await Promise.all([
+    sb.from('campaigns').select('*').eq('telegram_id', telegramId).order('created_at', { ascending: false }),
+    sb.from('payments').select('*').eq('telegram_id', telegramId).order('created_at', { ascending: false })
+  ]);
+  if (cpRes.error && pRes.error) {
+    throw cpRes.error;
+  }
+  return {
+    campaigns: cpRes.error ? null : cpRes.data || [],
+    payments: pRes.error ? null : pRes.data || []
+  };
 }

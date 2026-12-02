@@ -4,6 +4,20 @@ import { escapeHtml } from '../utils/formatters.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 
+function getCampaignBadgeClass(statusText) {
+  const s = String(statusText || '').toLowerCase();
+  if (s.includes('запущ') || s.includes('актив') || s.includes('белсен')) {
+    return 'text-emerald-700 bg-emerald-50';
+  }
+  if (s.includes('пауз') || s.includes('приостанов')) {
+    return 'text-amber-700 bg-amber-50';
+  }
+  if (s.includes('отклон') || s.includes('қабылданба')) {
+    return 'text-red-600 bg-red-50';
+  }
+  return 'text-[#1877F2] bg-white';
+}
+
 /**
  * Renders campaigns in both dashboard preview and full campaigns section.
  */
@@ -32,8 +46,10 @@ export function renderCampaigns(campaigns) {
 
   const cardsHtml = campaigns
     .map((c) => {
-      const name = escapeHtml(c.name || c.adcode || 'Кампания');
+      const rawName = String(c.name || c.adcode || 'Кампания');
+      const name = escapeHtml(rawName);
       const status = escapeHtml(c.status || (lang === 'kz' ? 'Модерацияда' : 'На модерации'));
+      const badgeClass = getCampaignBadgeClass(c.status);
       const budget = escapeHtml(c.budget || `${c.spend_kzt || 0} ток.`);
       const city = escapeHtml(c.city || 'Весь Казахстан');
       return `
@@ -43,14 +59,14 @@ export function renderCampaigns(campaigns) {
               <div class="font-semibold text-xs text-[#0A0A0B] truncate">${name}</div>
               <div class="text-[11px] text-[#6B7280] mt-0.5 truncate">${city} • ${budget}</div>
             </div>
-            <span class="text-[10px] font-medium text-[#1877F2] bg-white px-2 py-0.5 rounded-md shrink-0">${status}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${badgeClass}">${status}</span>
           </div>
           <div class="flex items-center gap-2 pt-1 border-t border-slate-200/60">
-            <button type="button" onclick="requestCampaignAction('${name}', 'pause')"
+            <button type="button" data-campaign-name="${name}" onclick="requestCampaignAction(this.dataset.campaignName, 'pause')"
                     class="flex-1 py-1.5 px-2.5 rounded-lg bg-white text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-50">
               ${pauseLabel}
             </button>
-            <button type="button" onclick="requestCampaignAction('${name}', 'budget')"
+            <button type="button" data-campaign-name="${name}" onclick="requestCampaignAction(this.dataset.campaignName, 'budget')"
                     class="flex-1 py-1.5 px-2.5 rounded-lg bg-white text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-50">
               ${budgetLabel}
             </button>
