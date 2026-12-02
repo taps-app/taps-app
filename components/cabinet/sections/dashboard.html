@@ -1,65 +1,65 @@
 <!-- ЭКРАН 1: ГЛАВНАЯ -->
 <div id="view-dashboard" class="space-y-3.5">
 
-  <!-- Новостной слайдер (3 карточки с действиями) -->
+  <!-- Новостной слайдер (3 карточки в едином светлом стиле) -->
   <section class="overflow-hidden">
     <div id="slider-track" class="flex gap-3 transition-transform duration-300 ease-out">
       
-      <!-- Слайд 1: Клубный статус в подарок -->
-      <div onclick="openTopupModal()" class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-br from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
+      <!-- Слайд 1: Акция до конца декабря (Фирменный синий) -->
+      <div onclick="selectMenu('tariffs')" class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white shadow-sm shadow-[#1877F2]/20 border border-white/20 cursor-pointer active:scale-[0.99] transition flex flex-col justify-between">
         <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1.5 relative z-10">
-            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide1_tag">
+          <div class="space-y-1.5">
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide1_tag">
               Акция до конца декабря
             </span>
-            <h3 class="text-sm font-bold pt-0.5 leading-snug" data-i18n="slide1_title">Годовой клубный статус — в подарок</h3>
-            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Оформите любую подписку до конца декабря и не платите клубный взнос.</p>
+            <h3 class="text-sm font-semibold pt-0.5 leading-snug" data-i18n="slide1_title">Годовой клубный статус — в подарок</h3>
+            <p class="text-xs text-blue-100 leading-relaxed" data-i18n="slide1_desc">Оформите любую подписку до конца декабря и не платите клубный взнос (0 ₸ за вход).</p>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+          <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
           </div>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-medium text-white/95">
+        <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-medium text-white">
           <span data-i18n="slide1_cta">Выбрать подписку без взноса</span>
           <span>→</span>
         </div>
       </div>
 
-      <!-- Слайд 2: Пополнение через Kaspi Gold и Red -->
-      <div onclick="openTopupModal()" class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-br from-[#1E293B] to-[#0F172A] text-white shadow-sm border border-white/10 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
+      <!-- Слайд 2: Пополнение через Kaspi Gold и Red (Чистый белый стиль) -->
+      <div onclick="openTopupModal()" class="w-full shrink-0 rounded-3xl p-5 bg-white text-[#0A0A0B] shadow-2xs border border-slate-200/80 cursor-pointer active:scale-[0.99] transition flex flex-col justify-between">
         <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1.5 relative z-10">
-            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider bg-[#F14635]/90 text-white px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">
-              Kaspi Gold / Red
+          <div class="space-y-1.5">
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-[#F14635]/10 text-[#F14635] px-2.5 py-0.5 rounded-full" data-i18n="slide2_tag">
+              Kaspi Gold / Kaspi Red
             </span>
-            <h3 class="text-sm font-bold pt-0.5 leading-snug" data-i18n="slide2_title">Быстрое пополнение баланса</h3>
-            <p class="text-xs text-slate-300 leading-relaxed" data-i18n="slide2_desc">Мгновенное пополнение через Kaspi Gold или в рассрочку Kaspi Red на любые тарифы.</p>
+            <h3 class="text-sm font-semibold pt-0.5 leading-snug text-[#0A0A0B]" data-i18n="slide2_title">Удобное пополнение на все тарифы</h3>
+            <p class="text-xs text-[#6B7280] leading-relaxed" data-i18n="slide2_desc">Быстрая оплата через Kaspi Gold или в рассрочку Kaspi Red без лишних комиссий.</p>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <div class="w-9 h-9 rounded-2xl bg-[#F14635]/10 text-[#F14635] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           </div>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] font-medium text-slate-200">
-          <span data-i18n="slide2_cta">Пополнить баланс сейчас</span>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1877F2]">
+          <span data-i18n="slide2_cta">Пополнить баланс</span>
           <span>→</span>
         </div>
       </div>
 
-      <!-- Слайд 3: Видеокреативы под ключ -->
-      <div onclick="selectMenu('creatives')" class="w-full shrink-0 rounded-3xl p-5 bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white shadow-sm shadow-teal-900/15 border border-white/20 cursor-pointer active:scale-[0.99] transition relative overflow-hidden">
+      <!-- Слайд 3: Видеокреативы под ключ (Чистый белый стиль с синим акцентом) -->
+      <div onclick="selectMenu('creatives')" class="w-full shrink-0 rounded-3xl p-5 bg-white text-[#0A0A0B] shadow-2xs border border-slate-200/80 cursor-pointer active:scale-[0.99] transition flex flex-col justify-between">
         <div class="flex items-start justify-between gap-3">
-          <div class="space-y-1.5 relative z-10">
-            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full" data-i18n="slide3_tag">
+          <div class="space-y-1.5">
+            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider bg-[#1877F2]/10 text-[#1877F2] px-2.5 py-0.5 rounded-full" data-i18n="slide3_tag">
               Продакшн под ключ
             </span>
-            <h3 class="text-sm font-bold pt-0.5 leading-snug" data-i18n="slide3_title">Нет креатива? Закажите видео в TAPS</h3>
-            <p class="text-xs text-teal-50 leading-relaxed" data-i18n="slide3_desc">Свои мобилографы и видеографы: сценарий, модель, съёмка и монтаж под ключ.</p>
+            <h3 class="text-sm font-semibold pt-0.5 leading-snug text-[#0A0A0B]" data-i18n="slide3_title">Нет креатива? Снимем видео под ключ</h3>
+            <p class="text-xs text-[#6B7280] leading-relaxed" data-i18n="slide3_desc">Свои мобилографы и видеографы: сценарий, модель, съёмка и монтаж для вашей рекламы.</p>
           </div>
-          <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <div class="w-9 h-9 rounded-2xl bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
           </div>
         </div>
-        <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-medium text-white/95">
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#1877F2]">
           <span data-i18n="slide3_cta">Заказать видеокреатив</span>
           <span>→</span>
         </div>
