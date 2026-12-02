@@ -81,7 +81,20 @@ export function applyCabinetAccountData(data = {}) {
   applyBackendProfile(data);
 
   const balNum = Number(data.balance || 0);
-  const pct = Math.min(100, Math.max(3, (balNum / 100000) * 100));
+  const explicitPct =
+    data.budget_level !== undefined && data.budget_level !== null
+      ? Number(data.budget_level)
+      : data.budget_percent !== undefined && data.budget_percent !== null
+      ? Number(data.budget_percent)
+      : null;
+
+  const pct =
+    explicitPct !== null && Number.isFinite(explicitPct)
+      ? Math.min(100, Math.max(0, explicitPct))
+      : balNum > 0
+      ? Math.min(100, Math.max(3, (balNum / 100000) * 100))
+      : 0;
+
   const fillEl = document.getElementById('battery-fill');
   const pctEl = document.getElementById('battery-percent');
   if (fillEl) fillEl.style.width = pct + '%';

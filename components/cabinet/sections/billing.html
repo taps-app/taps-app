@@ -37,7 +37,7 @@
       <div>
         <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="bill_amt_lbl">Сумма пополнения баланса (минимум 200 000 ₸)</label>
         <div class="flex items-center rounded-xl bg-[#F2F4F7] focus-within:bg-white focus-within:border-[#1877F2] border border-transparent overflow-hidden">
-          <input type="number" id="b-amount" required min="200000" step="10000" value="200000"
+          <input type="number" id="b-amount" required min="200000" step="10000" placeholder="200000"
                  class="w-full px-3.5 py-2.5 bg-transparent text-xs font-semibold text-[#0A0A0B] outline-none">
           <span class="px-3 py-2.5 text-[11px] font-medium text-[#6B7280] bg-slate-200/50 shrink-0" data-i18n="bill_amt_unit">₸ (+ подписка)</span>
         </div>
@@ -47,5 +47,10 @@
         Сформировать счёт и запросить документы →
       </button>
     </form>
+  </section>
+
+  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
+    <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="bill_hist_title">Заявки на счёт и документы</h3>
+    <div id="billing-history-list" class="divide-y divide-slate-100 text-xs"></div>
   </section>
 </div>

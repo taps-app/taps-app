@@ -16,8 +16,8 @@ import { applyCabinetAccountData, initDashboard, updateSubscriptionUI } from '..
 import { buildWaLink, initLaunch } from '../cabinet/launch.js';
 import { initCampaigns, renderCampaigns } from '../cabinet/campaigns.js';
 import { initCreatives } from '../cabinet/creatives.js';
-import { renderTopupHistory } from '../cabinet/finance.js';
-import { initBilling } from '../cabinet/billing.js';
+import { extractTransactions, renderFinanceSummary, renderTopupHistory } from '../cabinet/finance.js';
+import { initBilling, renderBillingHistory, renderBillingSection } from '../cabinet/billing.js';
 import { applyTelegramProfile, initProfileActions } from '../cabinet/profile.js';
 import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 
@@ -34,87 +34,104 @@ function normalizeAccountPayload(source = {}) {
   };
 }
 
+function applyFullCabinetState(merged, user, resolvedUid) {
+  applyCabinetAccountData(merged);
+  renderFinanceSummary(merged);
+  renderBillingSection(merged);
+
+  if (resolvedUid) {
+    saveProfileCache(resolvedUid, {
+      telegram_id: resolvedUid,
+      first_name: merged.first_name || merged.name || (user && user.first_name) || '',
+      username: merged.username || (user && user.username) || '',
+      ad_account_suffix: merged.ad_account_suffix || '',
+      account_status: merged.account_status || '',
+      tariff: merged.tariff || '',
+      balance: Number(merged.balance || 0),
+      subscription_active: Boolean(merged.subscription_active)
+    });
+  }
+}
+
 /**
- * Fetches fresh client data: Supabase `clients` first (~100ms), falling back
- * immediately to `SCRIPT_URL` (`cache: 'no-store'`, `_t=Date.now()`) on 401/empty.
+ * Hybrid loader:
+ * 1. Reads Supabase `clients` first for instant `account_status` & `ad_account_suffix` (~100ms).
+ * 2. Always fetches full financial profile (balance, budget level, tariff, campaigns,
+ *    transactions/topups) from `SCRIPT_URL` with `cache: 'no-store'` and `_t=Date.now()`,
+ *    merging without losing Supabase status/ADS ID.
  */
 async function fetchFreshCabinetData({ user, resolvedUid, initData, fallbackToCache = false }) {
   if (isRefreshing) return;
   isRefreshing = true;
 
   try {
-    let loadedFresh = false;
-    let supabaseHadPermission = false;
+    let sbData = null;
+    let apiData = null;
 
-    // 1. Быстрый приоритетный канал: Supabase `clients`
-    if (resolvedUid) {
-      try {
-        const clientRow = await fetchClientByTelegramId(resolvedUid);
-        supabaseHadPermission = true;
-        if (clientRow) {
-          loadedFresh = true;
-          const normalizedSb = normalizeAccountPayload(clientRow);
-          applyCabinetAccountData(normalizedSb);
-          saveProfileCache(resolvedUid, {
-            telegram_id: resolvedUid,
-            first_name: normalizedSb.first_name || normalizedSb.name || (user && user.first_name) || '',
-            username: normalizedSb.username || (user && user.username) || '',
-            ad_account_suffix: normalizedSb.ad_account_suffix,
-            account_status: normalizedSb.account_status,
-            balance: Number(normalizedSb.balance || 0),
-            subscription_active: Boolean(normalizedSb.subscription_active)
-          });
-        }
-      } catch (sbErr) {
-        // 401 permission denied / RLS -> сразу переключаемся на SCRIPT_URL без задержки
-      }
+    const sbPromise = resolvedUid
+      ? fetchClientByTelegramId(resolvedUid).catch(() => null)
+      : Promise.resolve(null);
+
+    const apiPromise = initData
+      ? postCabinetAction({ action: 'auth', initData }).catch((err) => {
+          console.error('Cabinet auth error:', err);
+          return null;
+        })
+      : Promise.resolve(null);
+
+    // 1. Быстрый приоритетный отклик из Supabase (статус и ADS ID)
+    const clientRow = await sbPromise;
+    if (clientRow) {
+      sbData = normalizeAccountPayload(clientRow);
+      applyFullCabinetState(sbData, user, resolvedUid);
     }
 
-    // 2. Fallback (или подгрузка кампаний/истории пополнений) через SCRIPT_URL без кэширования
-    if (initData) {
-      try {
-        const data = await postCabinetAction({ action: 'auth', initData });
-        if (data && data.status === 'ok') {
-          cabinetState.liveCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
-          renderCampaigns(cabinetState.liveCampaigns);
+    // 2. Полный профиль с бэкенда SCRIPT_URL (баланс, уровень бюджета, подписка, история)
+    const data = await apiPromise;
+    if (data && data.status === 'ok') {
+      apiData = normalizeAccountPayload(data);
 
-          cabinetState.liveTopups = Array.isArray(data.topups) ? data.topups : [];
-          renderTopupHistory(cabinetState.liveTopups);
+      cabinetState.liveCampaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
+      renderCampaigns(cabinetState.liveCampaigns);
 
-          if (!loadedFresh || !supabaseHadPermission) {
-            loadedFresh = true;
-            const normalizedApi = normalizeAccountPayload(data);
-            applyCabinetAccountData(normalizedApi);
+      cabinetState.liveTopups = extractTransactions(data);
+      renderTopupHistory(cabinetState.liveTopups);
 
-            if (resolvedUid) {
-              saveProfileCache(resolvedUid, {
-                telegram_id: resolvedUid,
-                first_name: normalizedApi.first_name || (user && user.first_name) || '',
-                username: normalizedApi.username || (user && user.username) || '',
-                ad_account_suffix: normalizedApi.ad_account_suffix,
-                account_status: normalizedApi.account_status,
-                balance: Number(normalizedApi.balance || 0),
-                subscription_active: Boolean(normalizedApi.subscription_active)
-              });
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Cabinet auth error:', err);
-      }
+      cabinetState.liveBillingHistory = Array.isArray(data.invoices)
+        ? data.invoices
+        : Array.isArray(data.billing_history)
+        ? data.billing_history
+        : [];
+
+      const merged = {
+        ...(sbData || {}),
+        ...apiData,
+        // Сохраняем актуальные status/ADS ID из Supabase, если SCRIPT_URL их не вернул
+        ad_account_suffix: (sbData && sbData.ad_account_suffix) || apiData.ad_account_suffix,
+        account_status:
+          (sbData && sbData.account_status) || apiData.account_status
+      };
+
+      applyFullCabinetState(merged, user, resolvedUid);
+    } else {
+      renderCampaigns(cabinetState.liveCampaigns);
+      renderTopupHistory(cabinetState.liveTopups);
+      renderBillingHistory(cabinetState.liveBillingHistory);
     }
 
-    if (!loadedFresh && fallbackToCache) {
+    if (!sbData && !apiData && fallbackToCache) {
       const cachedProfile = getSavedProfile(resolvedUid);
       if (cachedProfile) {
-        applyCabinetAccountData(
+        applyFullCabinetState(
           normalizeAccountPayload({
             telegram_id: resolvedUid,
             ...cachedProfile
-          })
+          }),
+          user,
+          resolvedUid
         );
       } else {
-        applyCabinetAccountData({ telegram_id: resolvedUid || '', balance: 0 });
+        applyFullCabinetState({ telegram_id: resolvedUid || '', balance: 0 }, user, resolvedUid);
       }
     }
 
@@ -147,8 +164,10 @@ async function bootCabinetPage() {
         buildWaLink();
         renderCampaigns(cabinetState.liveCampaigns);
         renderTopupHistory(cabinetState.liveTopups);
+        renderBillingHistory(cabinetState.liveBillingHistory);
         if (cabinetState.accountData) {
           applyCabinetAccountData(cabinetState.accountData);
+          renderFinanceSummary(cabinetState.accountData);
         }
       }
     });

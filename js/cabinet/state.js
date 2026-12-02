@@ -11,5 +11,6 @@ export const cabinetState = {
   isSubActiveState: false,
   accountData: null,
   liveCampaigns: [],
-  liveTopups: []
+  liveTopups: [],
+  liveBillingHistory: []
 };

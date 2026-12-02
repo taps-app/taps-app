@@ -1,7 +1,64 @@
 import { getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { escapeHtml } from '../utils/formatters.js';
 import { validateBillingAmount } from '../utils/validators.js';
 import { cabinetState } from './state.js';
+import { I18N_CAB } from './i18n.js';
+
+/**
+ * Renders B2B billing/invoice requests or clean empty state, and pre-fills saved requisites.
+ */
+export function renderBillingSection(data = {}) {
+  if (data.company) {
+    const compEl = document.getElementById('b-company');
+    if (compEl && !compEl.value) compEl.value = data.company;
+  }
+  if (data.bin) {
+    const binEl = document.getElementById('b-bin');
+    if (binEl && !binEl.value) binEl.value = data.bin;
+  }
+  if (data.legal_address) {
+    const addrEl = document.getElementById('b-address');
+    if (addrEl && !addrEl.value) addrEl.value = data.legal_address;
+  }
+  if (data.phone) {
+    const phoneEl = document.getElementById('b-phone');
+    if (phoneEl && !phoneEl.value) phoneEl.value = data.phone;
+  }
+
+  const list = Array.isArray(data.invoices)
+    ? data.invoices
+    : Array.isArray(data.billing_history)
+    ? data.billing_history
+    : cabinetState.liveBillingHistory;
+
+  renderBillingHistory(list);
+}
+
+export function renderBillingHistory(list) {
+  const container = document.getElementById('billing-history-list');
+  if (!container) return;
+
+  const dict = I18N_CAB[cabinetState.currentLang];
+  if (!Array.isArray(list) || list.length === 0) {
+    container.innerHTML = `<div class="py-4 text-center text-xs text-[#6B7280]">${dict.bill_hist_empty}</div>`;
+    return;
+  }
+
+  container.innerHTML = list
+    .map(
+      (inv) => `
+      <div class="py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-medium text-[#0A0A0B] truncate">${escapeHtml(inv.company || 'Счёт ИП / ТОО')}</div>
+          <div class="text-[11px] text-[#6B7280]">${escapeHtml(inv.date || inv.created_at || '')}${inv.status ? ' • ' + escapeHtml(inv.status) : ''}</div>
+        </div>
+        <span class="font-semibold text-[#1877F2] shrink-0">${Number(inv.amount || 0).toLocaleString('ru-RU')} ₸</span>
+      </div>
+    `
+    )
+    .join('');
+}
 
 /**
  * Initializes the B2B invoice & closing documents (АВР/ЭСФ) form.
