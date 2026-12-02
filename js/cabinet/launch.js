@@ -117,7 +117,7 @@ function initAgeSelectors() {
 }
 
 /**
- * Initializes campaign launch form controls, geo picker, WA builder, and submission.
+- Initializes campaign launch form controls, geo picker, WA builder, and submission.
  */
 export function initLaunch() {
   window.handleWaPhoneMask = function (input) {
@@ -206,8 +206,12 @@ export function initLaunch() {
   const launchForm = document.getElementById('cab-launch-form');
   if (!launchForm) return;
 
+  let isSubmitting = false; // Защита от двойного нажатия (дублей)
+
   launchForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return; // Блокируем повторный клик
+
     const lang = cabinetState.currentLang;
     const finalLink =
       cabinetState.destMode === 'wa'
@@ -271,6 +275,7 @@ export function initLaunch() {
       return;
     }
 
+    isSubmitting = true;
     btn.disabled = true;
     btn.innerText = lang === 'kz' ? 'Өтінім жіберілуде...' : 'Отправка заявки...';
     if (statusEl) statusEl.classList.add('hidden');
@@ -323,6 +328,7 @@ export function initLaunch() {
         true
       );
     } finally {
+      isSubmitting = false;
       btn.disabled = false;
       btn.innerText = I18N_CAB[cabinetState.currentLang].btn_submit_launch;
     }
