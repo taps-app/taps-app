@@ -8,7 +8,7 @@ import {
   signInWithEmail,
   signOutAdmin,
   updateClientAccountStatus,
-  supabaseClient
+  getSupabaseClient
 } from '../services/supabase.js';
 
 let allClients = [];
@@ -285,7 +285,8 @@ function registerControlGlobals() {
   // Глобальная функция для изменения статуса рекламной кампании в CRM в один клик
   window.updateCampaignStatus = async function (telegramId, newStatus) {
     try {
-      const { error } = await supabaseClient
+      const sb = getSupabaseClient();
+      const { error } = await sb
         .from('campaigns')
         .update({ status: newStatus })
         .eq('telegram_id', telegramId);
