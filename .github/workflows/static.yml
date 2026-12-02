@@ -27,13 +27,18 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare clean build folder
+        run: |
+          mkdir -p ./public
+          # Копируем только файлы сайта, исключая скрытые системные файлы и .git
+          cp -r index.html control-taps.html css js core services assets ./public/ 2>/dev/null || true
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: github-pages
-          path: '.'
+          path: ./public/
           if-no-files-found: error
-          include-hidden-files: false
 
       - name: Deploy to GitHub Pages
         id: deployment
