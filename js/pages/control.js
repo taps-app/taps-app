@@ -7,7 +7,8 @@ import {
   getSession,
   signInWithEmail,
   signOutAdmin,
-  updateClientAccountStatus
+  updateClientAccountStatus,
+  supabaseClient
 } from '../services/supabase.js';
 
 let allClients = [];
@@ -140,20 +141,39 @@ function renderCampaigns() {
   container.innerHTML = allCampaigns
     .map(
       (c) => `
-      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-2 text-xs">
+      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-3 text-xs">
         <div class="flex justify-between items-start gap-2">
           <div>
             <div class="font-semibold text-sm">${escapeHtml(c.first_name || 'Клиент')} <span class="text-[#1877F2] font-normal">${escapeHtml(c.username || '')}</span> (ID: ${c.telegram_id})</div>
             <div class="text-[#6B7280]">Партнерский код: <code class="font-mono text-[#0A0A0B]">${escapeHtml(c.adcode || '—')}</code></div>
           </div>
-          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+          <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${
+            (c.status || '').includes('Одобрен') || (c.status || '').includes('Запущен') || (c.status || '').includes('Активна')
+              ? 'bg-emerald-50 text-emerald-600' 
+              : (c.status || '').includes('Отклон') 
+              ? 'bg-red-50 text-red-600' 
+              : 'bg-amber-50 text-amber-700'
+          }">
             ${escapeHtml(c.status || 'На модерации')}
           </span>
         </div>
+
         <div class="p-2.5 rounded-xl bg-[#F2F4F7] space-y-1">
           <div>Ссылка: <a href="${escapeHtml(c.link || '#')}" target="_blank" class="text-[#1877F2] underline truncate inline-block max-w-full">${escapeHtml(c.link || '—')}</a></div>
           <div>ГЕО: ${escapeHtml(c.city || '—')} | Аудитория: Пол: ${escapeHtml(c.gender || 'Все')}, Возраст: ${escapeHtml(c.age || '—')}</div>
           <div>Бюджет / Лимит: <strong>${escapeHtml(String(c.budget || '—'))}</strong></div>
+        </div>
+
+        <!-- Кнопки управления статусом РК -->
+        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Активна (Запущено)')"
+                  class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition text-center">
+            ✅ Одобрить и запустить
+          </button>
+          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Отклонена')"
+                  class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium transition text-center">
+            ❌ Отклонить
+          </button>
         </div>
       </div>
     `
@@ -249,6 +269,27 @@ function registerControlGlobals() {
     } finally {
       if (saveBtn) saveBtn.disabled = false;
       if (selectEl) selectEl.disabled = false;
+    }
+  };
+
+  // Глобальная функция для смены статуса рекламной кампании из CRM в один клик
+  window.updateCampaignStatus = async function (telegramId, newStatus) {
+    try {
+      const { error } = await supabaseClient
+        .from('campaigns')
+        .update({ status: newStatus })
+        .eq('telegram_id', telegramId);
+
+      if (error) {
+        showToast('Ошибка обновления: ' + error.message);
+        return;
+      }
+
+      showToast(`Статус изменен на: "${newStatus}" ✓`);
+      await refreshAllData();
+    } catch (err) {
+      console.error('Status update error:', err);
+      showToast('Ошибка при обновлении статуса');
     }
   };
 }
