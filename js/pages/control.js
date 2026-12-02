@@ -148,11 +148,13 @@ function renderCampaigns() {
             <div class="text-[#6B7280]">Партнерский код: <code class="font-mono text-[#0A0A0B]">${escapeHtml(c.adcode || '—')}</code></div>
           </div>
           <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${
-            (c.status || '').includes('Одобрен') || (c.status || '').includes('Запущен') || (c.status || '').includes('Активна')
+            (c.status || '').includes('Запущен') || (c.status || '').includes('Активна')
               ? 'bg-emerald-50 text-emerald-600' 
+              : (c.status || '').includes('Приостановлен') 
+              ? 'bg-amber-50 text-amber-700' 
               : (c.status || '').includes('Отклон') 
               ? 'bg-red-50 text-red-600' 
-              : 'bg-amber-50 text-amber-700'
+              : 'bg-slate-100 text-slate-700'
           }">
             ${escapeHtml(c.status || 'На модерации')}
           </span>
@@ -164,14 +166,22 @@ function renderCampaigns() {
           <div>Бюджет / Лимит: <strong>${escapeHtml(String(c.budget || '—'))}</strong></div>
         </div>
 
-        <!-- Кнопки управления статусом РК -->
-        <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Активна (Запущено)')"
-                  class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition text-center">
-            ✅ Одобрить и запустить
+        <!-- Гибкое управление статусами РК в CRM -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Запущено')"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11px] transition">
+            ▶ Запущено
+          </button>
+          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Приостановлено')"
+                  class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium text-[11px] transition">
+            ⏸ Пауза
+          </button>
+          <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'На модерации')"
+                  class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium text-[11px] transition">
+            ⏳ На модерации
           </button>
           <button type="button" onclick="updateCampaignStatus('${c.telegram_id}', 'Отклонена')"
-                  class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-medium transition text-center">
+                  class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-medium text-[11px] transition">
             ❌ Отклонить
           </button>
         </div>
