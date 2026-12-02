@@ -18,7 +18,7 @@ import { initCampaigns, renderCampaigns } from '../cabinet/campaigns.js';
 import { initCreatives } from '../cabinet/creatives.js';
 import { extractTransactions, renderFinanceSummary, renderTopupHistory } from '../cabinet/finance.js';
 import { initBilling, renderBillingHistory, renderBillingSection } from '../cabinet/billing.js';
-import { applyTelegramProfile, initProfileActions } from '../cabinet/profile.js';
+import { applyTelegramProfile, initProfileActions, renderLegalConsentStatus } from '../cabinet/profile.js';
 import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 
 let isRefreshing = false;
@@ -50,6 +50,7 @@ function applyFullCabinetState(merged, user, resolvedUid) {
   applyCabinetAccountData(merged);
   renderFinanceSummary(merged);
   renderBillingSection(merged);
+  renderLegalConsentStatus(merged, resolvedUid);
 
   if (resolvedUid) {
     saveProfileCache(resolvedUid, {
@@ -60,7 +61,9 @@ function applyFullCabinetState(merged, user, resolvedUid) {
       account_status: merged.account_status || '',
       tariff: merged.tariff || '',
       balance: Number(merged.balance || 0),
-      subscription_active: Boolean(merged.subscription_active)
+      subscription_active: Boolean(merged.subscription_active),
+      legal_accepted: Boolean(merged.legal_accepted || merged.accepted_terms),
+      legal_accepted_at: merged.legal_accepted_at || merged.accepted_terms_at || ''
     });
   }
 }
@@ -208,6 +211,9 @@ async function bootCabinetPage() {
         if (cabinetState.accountData) {
           applyCabinetAccountData(cabinetState.accountData);
           renderFinanceSummary(cabinetState.accountData);
+          renderLegalConsentStatus(cabinetState.accountData);
+        } else {
+          renderLegalConsentStatus({});
         }
       }
     });
@@ -218,6 +224,9 @@ async function bootCabinetPage() {
     localStorage.removeItem('taps_topups_' + uidKey);
 
     window.setCabLang(cabinetState.currentLang);
+    if (window.location.hash === '#rules' && typeof window.selectMenu === 'function') {
+      window.selectMenu('rules');
+    }
 
     if (user) {
       applyTelegramProfile(user);

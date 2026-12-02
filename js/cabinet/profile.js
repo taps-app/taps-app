@@ -1,7 +1,13 @@
 import { getInitData, getTelegramUser } from '../core/telegram.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { postCabinetAction } from '../services/api.js';
-import { clearUserRegistration } from '../services/auth.js';
+import {
+  clearUserRegistration,
+  formatConsentTimestamp,
+  getSavedLegalConsent,
+  getSavedTelegramId,
+  isUserRegisteredLocally
+} from '../services/auth.js';
 import { cabinetState } from './state.js';
 
 /**
@@ -79,6 +85,46 @@ export function applyBackendProfile(data) {
   if (tgId) {
     const profTgId = document.getElementById('prof-tg-id');
     if (profTgId) profTgId.innerText = String(tgId);
+  }
+}
+
+/**
+ * Updates the legal consent confirmation banner inside the Rules screen.
+ */
+export function renderLegalConsentStatus(data = {}, userId = null) {
+  const el = document.getElementById('cab-legal-consent-text');
+  if (!el) return;
+
+  const user = getTelegramUser();
+  const uid = userId || (data && (data.telegram_id || data.tg_id)) || (user && user.id) || getSavedTelegramId();
+  const savedConsent = getSavedLegalConsent(uid);
+
+  const rawDate =
+    (data && (data.legal_accepted_at || data.accepted_terms_at)) ||
+    (savedConsent && savedConsent.legal_accepted_at) ||
+    '';
+
+  const isAccepted =
+    Boolean(rawDate) ||
+    Boolean(data && (data.legal_accepted || data.accepted_terms)) ||
+    Boolean(savedConsent && savedConsent.legal_accepted) ||
+    isUserRegisteredLocally(uid);
+
+  const formattedDate = rawDate ? formatConsentTimestamp(rawDate) : '';
+  const isKz = cabinetState.currentLang === 'kz';
+
+  if (formattedDate) {
+    el.innerText = isKz
+      ? `Сіз Оферта мен платформаның барлық ережелерінің шарттарын қабылдадыңыз: ${formattedDate}`
+      : `Вы приняли условия Оферты и всех правил платформы: ${formattedDate}`;
+  } else if (isAccepted) {
+    el.innerText = isKz
+      ? 'Сіз Оферта мен платформаның барлық ережелерінің шарттарын қабылдадыңыз: Акцепт белсенді'
+      : 'Вы приняли условия Оферты и всех правил платформы: Акцепт активен';
+  } else {
+    el.innerText = isKz
+      ? 'Оферта мен платформа ережелерімен танысу міндетті'
+      : 'Ознакомьтесь с условиями Оферты и правил платформы';
   }
 }
 

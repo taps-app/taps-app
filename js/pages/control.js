@@ -143,6 +143,17 @@ function renderClients() {
       const subActive = Boolean(c.subscription_active);
       const tariff = c.tariff || 'Start';
       const bal = getClientBalance(c);
+      const legalAt = c.legal_accepted_at || c.accepted_terms_at || '';
+      const legalAccepted = Boolean(c.legal_accepted || c.accepted_terms || legalAt);
+      const legalBadgeHtml = legalAccepted
+        ? `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-medium flex items-center justify-between gap-2">
+             <span>✅ Акцепт оферты и правил</span>
+             <span class="font-mono text-[10px]">${escapeHtml(legalAt ? formatPaymentDate(legalAt) : 'Подтверждён')}</span>
+           </div>`
+        : `<div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-[#6B7280] text-[11px] flex items-center justify-between gap-2">
+             <span>Акцепт оферты</span>
+             <span class="text-[10px]">Не зафиксирован</span>
+           </div>`;
 
       return `
       <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-3">
@@ -162,6 +173,9 @@ function renderClients() {
             </span>
           </div>
         </div>
+
+        <!-- Статус согласия с офертой -->
+        ${legalBadgeHtml}
 
         <!-- Баланс и быстрое управление токенами -->
         <div class="p-2.5 rounded-xl bg-[#F2F4F7] text-xs space-y-2">

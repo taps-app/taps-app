@@ -1,7 +1,8 @@
 import { loadComponents } from '../core/component-loader.js';
 import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
 import { postAppsScript } from '../services/api.js';
-import { markUserRegistered } from '../services/auth.js';
+import { formatConsentTimestamp, markUserRegistered, saveLegalConsent } from '../services/auth.js';
+import { persistLegalConsentToSupabase } from '../services/supabase.js';
 
 const I18N_REG = {
   ru: {
@@ -15,7 +16,7 @@ const I18N_REG = {
     tg_guest: 'Гостевой вход (вне Telegram)',
     name_lbl: 'Ваше имя',
     name_placeholder: 'Введите ваше имя',
-    agree_html: `Я принимаю условия <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Публичной оферты</button>, <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Политики конфиденциальности</button>, даю согласие на <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">обработку персональных данных</button> и соглашаюсь с <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">правилами использования токенов</button>.`,
+    agree_html: `Я принимаю условия <a href="legal.html?doc=offer" class="text-[#1877F2] underline">Договора публичной оферты</a>, <a href="legal.html?doc=privacy" class="text-[#1877F2] underline">Политики конфиденциальности</a>, <a href="legal.html?doc=pd" class="text-[#1877F2] underline">Политики обработки персональных данных</a> и <a href="legal.html?doc=tokens" class="text-[#1877F2] underline">Правил использования токенов и невозврата</a> (ИП «ҚҰСАЙЫНОВ», ИИН 990625301378).`,
     submit_btn: 'Создать кабинет и войти',
     submitting_btn: 'Создание кабинета...',
     alert_agree: 'Пожалуйста, подтвердите согласие с правилами и публичной офертой.',
@@ -49,7 +50,7 @@ const I18N_REG = {
     tg_guest: 'Қонақ ретінде кіру (Telegram-нан тыс)',
     name_lbl: 'Сіздің есіміңіз',
     name_placeholder: 'Есіміңізді енгізіңіз',
-    agree_html: `Мен <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Жария оферта</button>, <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Құпиялылық саясаты</button> шарттарын қабылдаймын, <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">дербес деректерді өңдеуге</button> келісім беремін және <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">токендерді пайдалану ережелерімен</button> келісемін.`,
+    agree_html: `Мен <a href="legal.html?doc=offer" class="text-[#1877F2] underline">Жария оферта шартының</a>, <a href="legal.html?doc=privacy" class="text-[#1877F2] underline">Құпиялылық саясатының</a>, <a href="legal.html?doc=pd" class="text-[#1877F2] underline">Дербес деректерді өңдеу саясатының</a> және <a href="legal.html?doc=tokens" class="text-[#1877F2] underline">Токендерді пайдалану және қайтармау ережелерінің</a> талаптарын қабылдаймын (ЖК «ҚҰСАЙЫНОВ», ЖСН 990625301378).`,
     submit_btn: 'Кабинет ашу және кіру',
     submitting_btn: 'Кабинет ашылуда...',
     alert_agree: 'Платформа ережелерімен және жария офертамен келісіміңізді растаңыз.',
@@ -147,15 +148,30 @@ async function bootRegisterPage() {
       userPreview.innerText = dict.tg_guest;
     }
 
+    const consentCheckbox = document.getElementById('legal-consent-checkbox');
+    const submitBtn = document.getElementById('reg-submit-btn');
+    const syncConsentButtonState = () => {
+      if (submitBtn && consentCheckbox) {
+        submitBtn.disabled = !consentCheckbox.checked;
+      }
+    };
+    if (consentCheckbox) {
+      consentCheckbox.addEventListener('change', syncConsentButtonState);
+      syncConsentButtonState();
+    }
+
     const form = document.getElementById('register-form');
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const activeDict = I18N_REG[currentLang];
-        if (!document.getElementById('reg-agree').checked) {
+        if (!consentCheckbox || !consentCheckbox.checked) {
           alert(activeDict.alert_agree);
           return;
         }
+
+        const acceptedAtIso = new Date().toISOString();
+        const acceptedAtLocal = formatConsentTimestamp(acceptedAtIso);
 
         const btn = document.getElementById('reg-submit-btn');
         btn.disabled = true;
@@ -163,13 +179,16 @@ async function bootRegisterPage() {
 
         const customName = nameInput.value.trim();
 
+        saveLegalConsent(user ? user.id : null, acceptedAtIso);
         if (user) {
           localStorage.setItem(
             'taps_profile_' + user.id,
             JSON.stringify({
               name: customName || user.first_name,
               balance: 0,
-              sub_active: false
+              sub_active: false,
+              legal_accepted: true,
+              legal_accepted_at: acceptedAtIso
             })
           );
         }
@@ -181,8 +200,16 @@ async function bootRegisterPage() {
             await postAppsScript({
               action: 'register',
               initData,
-              customName
+              customName,
+              legal_accepted: true,
+              legal_accepted_at: acceptedAtIso,
+              legal_accepted_local: acceptedAtLocal,
+              accepted_terms: true,
+              accepted_terms_at: acceptedAtIso
             });
+          }
+          if (user && user.id) {
+            await persistLegalConsentToSupabase(user.id, acceptedAtIso);
           }
         } catch (err) {
           console.error(err);

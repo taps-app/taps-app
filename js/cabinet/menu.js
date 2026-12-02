@@ -55,6 +55,12 @@ export function initMenu() {
       }
     });
 
+    if (window.history && window.history.replaceState) {
+      try {
+        window.history.replaceState(null, '', '#' + targetView);
+      } catch (e) {}
+    }
+
     window.toggleDrawer(false);
     window.scrollTo(0, 0);
   };

@@ -31,22 +31,21 @@
     <!-- Обязательная галочка согласия -->
     <div class="p-3.5 rounded-2xl bg-[#F2F4F7]/80 border border-slate-200/60">
       <label class="flex items-start gap-2.5 cursor-pointer select-none">
-        <input type="checkbox" id="reg-agree" required
+        <input type="checkbox" id="legal-consent-checkbox" required
                class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1877F2] focus:ring-[#1877F2] shrink-0">
         <span id="reg-agree-text" class="text-[11px] text-[#6B7280] leading-relaxed">
           Я принимаю условия
-          <button type="button" onclick="openDoc('offer')" class="text-[#1877F2] underline font-medium">Публичной оферты</button>,
-          <button type="button" onclick="openDoc('privacy')" class="text-[#1877F2] underline font-medium">Политики конфиденциальности</button>,
-          даю согласие на
-          <button type="button" onclick="openDoc('pd')" class="text-[#1877F2] underline font-medium">обработку персональных данных</button>
-          и соглашаюсь с
-          <button type="button" onclick="openDoc('tokens')" class="text-[#1877F2] underline font-medium">правилами использования токенов</button>.
+          <a href="legal.html?doc=offer" class="text-[#1877F2] underline">Договора публичной оферты</a>,
+          <a href="legal.html?doc=privacy" class="text-[#1877F2] underline">Политики конфиденциальности</a>,
+          <a href="legal.html?doc=pd" class="text-[#1877F2] underline">Политики обработки персональных данных</a> и
+          <a href="legal.html?doc=tokens" class="text-[#1877F2] underline">Правил использования токенов и невозврата</a>
+          (ИП «ҚҰСАЙЫНОВ», ИИН 990625301378).
         </span>
       </label>
     </div>
 
-    <button type="submit" id="reg-submit-btn"
-            class="taps-btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] transition font-semibold text-[13px] text-white shadow-md shadow-[#1877F2]/25 flex items-center justify-center gap-1.5">
+    <button type="submit" id="reg-submit-btn" disabled
+            class="taps-btn-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition font-semibold text-[13px] text-white shadow-md shadow-[#1877F2]/25 flex items-center justify-center gap-1.5">
       <span id="reg-submit-label">Создать кабинет и войти</span>
       <span>→</span>
     </button>

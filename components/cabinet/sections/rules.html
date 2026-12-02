@@ -1,24 +1,29 @@
 <!-- ЭКРАН 8: ПРАВИЛА И ОФЕРТА -->
 <div id="view-rules" class="hidden space-y-4">
-  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-2">
+  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
     <h2 class="text-base font-semibold text-[#0A0A0B]" data-i18n="rules_title">Правила и документы платформы</h2>
     <div class="divide-y divide-slate-100 text-xs">
-      <button type="button" onclick="openCabDoc('offer')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2]">
+      <a href="legal.html?doc=offer" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2] transition">
         <span data-i18n="doc_1">1. Договор публичной оферты</span>
-        <span class="text-[#6B7280]">→</span>
-      </button>
-      <button type="button" onclick="openCabDoc('privacy')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2]">
+        <span class="text-[#6B7280] shrink-0">→</span>
+      </a>
+      <a href="legal.html?doc=privacy" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2] transition">
         <span data-i18n="doc_2">2. Политика конфиденциальности</span>
-        <span class="text-[#6B7280]">→</span>
-      </button>
-      <button type="button" onclick="openCabDoc('pd')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2]">
+        <span class="text-[#6B7280] shrink-0">→</span>
+      </a>
+      <a href="legal.html?doc=pd" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2] transition">
         <span data-i18n="doc_3">3. Политика обработки персональных данных</span>
-        <span class="text-[#6B7280]">→</span>
-      </button>
-      <button type="button" onclick="openCabDoc('tokens')" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2]">
+        <span class="text-[#6B7280] shrink-0">→</span>
+      </a>
+      <a href="legal.html?doc=tokens" class="w-full py-3.5 flex items-center justify-between text-left font-normal text-[#0A0A0B] hover:text-[#1877F2] transition">
         <span data-i18n="doc_4">4. Правила использования токенов и невозврата</span>
-        <span class="text-[#6B7280]">→</span>
-      </button>
+        <span class="text-[#6B7280] shrink-0">→</span>
+      </a>
+    </div>
+
+    <!-- Блок подтверждения акцепта Оферты и правил -->
+    <div id="cab-legal-consent-box" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-900 leading-relaxed font-medium">
+      ✅ <span id="cab-legal-consent-text">Вы приняли условия Оферты и всех правил платформы</span>
     </div>
   </section>
 </div>

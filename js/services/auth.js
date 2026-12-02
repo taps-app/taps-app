@@ -42,12 +42,63 @@ export function saveProfileCache(userId, profile) {
   }
 }
 
+export function formatConsentTimestamp(rawValue) {
+  if (!rawValue) return '';
+  const date = new Date(rawValue);
+  if (Number.isNaN(date.getTime())) return String(rawValue);
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+}
+
+export function saveLegalConsent(userId, acceptedAtIso) {
+  const payload = {
+    legal_accepted: true,
+    legal_accepted_at: acceptedAtIso || new Date().toISOString()
+  };
+  try {
+    const serialized = JSON.stringify(payload);
+    localStorage.setItem('taps_legal_consent', serialized);
+    if (userId) {
+      localStorage.setItem('taps_legal_consent_' + userId, serialized);
+    } else {
+      localStorage.setItem('taps_legal_consent_guest', serialized);
+    }
+  } catch (e) {
+    // Ignore storage quota errors
+  }
+  return payload;
+}
+
+export function getSavedLegalConsent(userId) {
+  const keys = [];
+  if (userId) keys.push('taps_legal_consent_' + userId);
+  keys.push('taps_legal_consent_guest', 'taps_legal_consent');
+
+  for (const key of keys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.legal_accepted) return parsed;
+      }
+    } catch (e) {
+      // Ignore malformed storage entries
+    }
+  }
+  return null;
+}
+
 export function clearUserRegistration(userId, callback) {
   const uid = userId || 'guest';
   localStorage.removeItem('taps_reg_' + uid);
   localStorage.removeItem('taps_profile_' + uid);
   localStorage.removeItem('taps_launches_' + uid);
   localStorage.removeItem('taps_topups_' + uid);
+  localStorage.removeItem('taps_legal_consent_' + uid);
   cloudStorageRemove('taps_registered', callback);
 }
 

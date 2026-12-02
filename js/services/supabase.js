@@ -100,10 +100,45 @@ export async function updateClientAccountStatus(telegramId, accountStatus, suffi
 
 export async function updateClientFields(telegramId, fields) {
   const sb = getSupabaseClient();
+  if (!sb) return { data: null, error: null };
   return sb
     .from('clients')
     .update(fields)
     .eq('telegram_id', telegramId);
+}
+
+/**
+ * Best-effort persistence of legal consent timestamp in Supabase `clients`
+ * without breaking callers when RLS or optional columns differ.
+ */
+export async function persistLegalConsentToSupabase(telegramId, acceptedAtIso) {
+  const sb = getSupabaseClient();
+  if (!sb || !telegramId || !acceptedAtIso) return null;
+  try {
+    const firstTry = await sb
+      .from('clients')
+      .update({
+        accepted_terms: true,
+        accepted_terms_at: acceptedAtIso,
+        legal_accepted: true,
+        legal_accepted_at: acceptedAtIso
+      })
+      .eq('telegram_id', telegramId);
+
+    if (!firstTry.error) return firstTry;
+
+    // Fallback if `legal_accepted*` columns do not exist yet and only `accepted_terms*` are present
+    const secondTry = await sb
+      .from('clients')
+      .update({
+        accepted_terms: true,
+        accepted_terms_at: acceptedAtIso
+      })
+      .eq('telegram_id', telegramId);
+    return secondTry;
+  } catch (err) {
+    return null;
+  }
 }
 
 export async function updatePaymentStatus(paymentId, status) {
