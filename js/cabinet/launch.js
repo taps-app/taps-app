@@ -206,11 +206,11 @@ export function initLaunch() {
   const launchForm = document.getElementById('cab-launch-form');
   if (!launchForm) return;
 
-  let isSubmitting = false; // Защита от двойного нажатия (дублей)
+  let isSubmitting = false; // Защита от дублей при двойном клике
 
   launchForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (isSubmitting) return; // Блокируем повторный клик
+    if (isSubmitting) return; // Предотвращаем повторную отправку
 
     const lang = cabinetState.currentLang;
     const finalLink =
@@ -307,12 +307,14 @@ export function initLaunch() {
       });
       renderCampaigns(cabinetState.liveCampaigns);
 
+      // Подробное информативное сообщение для клиента (Пункт Б)
       showStatus(
         lang === 'kz'
-          ? 'Өтінім қабылданды! Іске қосу 24–48 сағат ішінде орындалады, хабарлама Telegram-ға келеді.'
-          : 'Заявка принята! Запуск выполняется менеджером, уведомление придет в Telegram.',
+          ? '✅ Өтінім сәтті қабылданды!\n\n• Менеджер деректерді тексеріп жатыр (іске қосу 24–48 сағат ішінде орындалады).\n• Қажет болса, біз сізге Telegram-дағы жеке хабарламаға жазамыз.\n• Егер сіз сілтемеде немесе бюджетте қате жіберсеңіз, қолдау қызметіне хабарласыңыз.'
+          : '✅ Заявка успешно принята!\n\n• Менеджер проверяет данные (запуск выполняется в течение 24–48 часов).\n• Мы свяжемся с вами в личных сообщениях Telegram при необходимости.\n• Если вы ошиблись со ссылкой или бюджетом, пожалуйста, обратитесь в поддержку.',
         false
       );
+
       e.target.reset();
       buildWaLink('');
       cabinetState.selectedGeo = new Set(['Весь Казахстан']);
