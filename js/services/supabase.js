@@ -3,10 +3,13 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../core/config.js';
 let clientInstance = null;
 
 /**
-- Lazily initializes and returns the Supabase client.
+ * Lazily initializes and returns the Supabase client.
  */
 export function getSupabaseClient() {
   if (!clientInstance) {
+    if (typeof window === 'undefined' || !window.supabase) {
+      return null;
+    }
     clientInstance = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: {
         fetch: (url, options = {}) => fetch(url, { ...options, cache: 'no-store' })
@@ -16,12 +19,13 @@ export function getSupabaseClient() {
   return clientInstance;
 }
 
-// Экспортируем готовый инстанс, чтобы его можно было импортировать как `supabase`
-export const supabase = getSupabaseClient();
+// Экспортируем готовые инстансы (если CDN Supabase уже загружен), сохраняя совместимость имён
+export const supabase = typeof window !== 'undefined' && window.supabase ? getSupabaseClient() : null;
+export const supabaseClient = supabase;
 
 export async function getSession() {
-  if (!window.supabase) return null;
   const sb = getSupabaseClient();
+  if (!sb) return null;
   const { data } = await sb.auth.getSession();
   return data.session;
 }
