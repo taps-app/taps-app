@@ -4,6 +4,7 @@
  * (Project Settings -> Script Properties) либо вставить напрямую в константы ниже.
  */
 const ADMIN_CHAT_ID = '1463087181';
+const EXTRA_ADMIN_CHAT_IDS = ['8120357675'];
 const SUPABASE_URL = 'https://xqtcccswcbgfvqvxwydj.supabase.co';
 
 function getConfig_() {
@@ -94,6 +95,20 @@ function sendTelegramMessage(chatId, htmlText, extra) {
   }
 }
 
+function notifyAdmins_(htmlText) {
+  const recipients = [ADMIN_CHAT_ID].concat(EXTRA_ADMIN_CHAT_IDS || []);
+  const seen = {};
+  let firstResult = null;
+  for (let i = 0; i < recipients.length; i++) {
+    const cid = String(recipients[i] || '').trim();
+    if (!cid || seen[cid]) continue;
+    seen[cid] = true;
+    const res = sendTelegramMessage(cid, htmlText);
+    if (!firstResult) firstResult = res;
+  }
+  return firstResult;
+}
+
 function notifyAdminNewRegistration_(clientInfo) {
   const telegramId = String(clientInfo.telegram_id || '');
   const firstName = escapeHtml_(clientInfo.first_name || 'Без имени');
@@ -112,7 +127,7 @@ function notifyAdminNewRegistration_(clientInfo) {
     '💬 <a href="tg://user?id=' + encodeURIComponent(telegramId) + '">Открыть чат с клиентом</a>'
   ].join('\n');
 
-  return sendTelegramMessage(ADMIN_CHAT_ID, message);
+  return notifyAdmins_(message);
 }
 
 function supabaseRequest_(path, method, payload) {
@@ -282,7 +297,7 @@ function doPost(e) {
         '💰 Лимит: ' + escapeHtml_(data.budget || '—'),
         '💬 <a href="tg://user?id=' + encodeURIComponent(tid) + '">Открыть чат с клиентом</a>'
       ].join('\n');
-      sendTelegramMessage(ADMIN_CHAT_ID, msg);
+      notifyAdmins_(msg);
 
       return jsonResponse_({ status: 'ok' });
     }
@@ -309,7 +324,7 @@ function doPost(e) {
         '📦 Состав: ' + escapeHtml_(data.breakdown || '—'),
         '💬 <a href="tg://user?id=' + encodeURIComponent(tid) + '">Открыть чат с клиентом</a>'
       ].join('\n');
-      sendTelegramMessage(ADMIN_CHAT_ID, msg);
+      notifyAdmins_(msg);
 
       return jsonResponse_({ status: 'ok' });
     }

@@ -31,14 +31,20 @@ import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 let isRefreshing = false;
 let lastRefreshAt = 0;
 
+const ADMIN_TELEGRAM_IDS = new Set(['1463087181', '8120357675']);
+const ADMIN_USERNAMES = new Set(['dattabanee', 'gymconnect_kz']);
+
 function renderOwnerAdminControl() {
   const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
     ? window.Telegram.WebApp.initDataUnsafe.user
     : null;
+  const normalizedUsername = tgUser && tgUser.username
+    ? String(tgUser.username).trim().replace(/^@+/, '').toLowerCase()
+    : '';
   const isOwner = Boolean(
     tgUser &&
-      (String(tgUser.id) === '1463087181' ||
-        String(tgUser.username || '').toLowerCase() === 'dattabanee')
+      (ADMIN_TELEGRAM_IDS.has(String(tgUser.id)) ||
+        (normalizedUsername && ADMIN_USERNAMES.has(normalizedUsername)))
   );
 
   const headerSlot = document.getElementById('owner-crm-slot');

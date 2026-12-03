@@ -210,8 +210,9 @@ function renderClients() {
             class="hover:bg-slate-50/90 cursor-pointer transition-colors group">
           <td class="px-4 py-3.5 align-middle">
             <div class="font-bold text-sm text-[#0F172A] leading-snug">${escapeHtml(c.first_name || 'Клиент')}</div>
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
               ${usernameHtml}
+              <span class="text-slate-300 select-none">•</span>
               <span class="text-[11px] font-mono tabular-nums font-medium text-[#475569]">ID: ${tid}</span>
               ${legalPill}
             </div>
