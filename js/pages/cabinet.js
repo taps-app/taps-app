@@ -1,5 +1,12 @@
 import { loadComponents } from '../core/component-loader.js';
-import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
+import {
+  enableAutoAnimate,
+  getInitData,
+  getTelegramUser,
+  initTelegramWebApp,
+  refreshLucideIcons,
+  triggerHaptic
+} from '../core/telegram.js';
 import { extractAdsSuffix } from '../utils/formatters.js';
 import { postCabinetAction } from '../services/api.js';
 import {
@@ -183,7 +190,7 @@ async function fetchFreshCabinetData({ user, resolvedUid, initData, fallbackToCa
 }
 
 async function bootCabinetPage() {
-  initTelegramWebApp('#FFFFFF', '#F2F4F7');
+  initTelegramWebApp('#F6F8FB', '#F6F8FB');
 
   try {
     // Строго ждём полной вставки всех HTML-компонентов перед работой с DOM и запросами
@@ -200,6 +207,7 @@ async function bootCabinetPage() {
 
     initCabinetI18n({
       onAfterLangChange(lang) {
+        triggerHaptic('light');
         updateTopupNoticeLanguage(lang);
         if (typeof window.updateTopupCalc === 'function') window.updateTopupCalc();
         updateBillingTokenPreview();
@@ -216,6 +224,7 @@ async function bootCabinetPage() {
         } else {
           renderLegalConsentStatus({});
         }
+        refreshLucideIcons();
       }
     });
 
@@ -225,6 +234,14 @@ async function bootCabinetPage() {
     localStorage.removeItem('taps_topups_' + uidKey);
 
     window.setCabLang(cabinetState.currentLang);
+    refreshLucideIcons();
+    enableAutoAnimate([
+      '#cab-campaigns-list',
+      '#cab-all-campaigns-list',
+      '#hist-list-topup',
+      '#billing-history-list',
+      '#geo-options-scroll'
+    ]);
     if (window.location.hash === '#rules' && typeof window.selectMenu === 'function') {
       window.selectMenu('rules');
     }

@@ -1,42 +1,42 @@
 <!-- ЭКРАН 6: ПОДПИСКА И ФИНАНСЫ -->
 <div id="view-finance" class="hidden space-y-4">
-  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs flex items-center justify-between gap-3">
+  <section class="fintech-card rounded-2xl p-5 flex items-center justify-between gap-3">
     <div>
-      <div class="text-[10px] font-medium text-[#6B7280] uppercase" data-i18n="kpi_bal">Баланс</div>
-      <div id="fin-kpi-bal" class="text-2xl font-semibold text-[#0A0A0B] mt-0.5">0 ₸</div>
+      <div class="text-[11px] font-semibold text-[#64748B] uppercase tracking-[0.06em]" data-i18n="kpi_bal">Баланс</div>
+      <div id="fin-kpi-bal" class="text-2xl font-bold text-[#0F172A] tracking-[-0.02em] tabular-nums mt-0.5">0 ₸</div>
     </div>
     <button type="button" onclick="openTopupModal()"
-            class="px-4 py-2.5 rounded-xl bg-[#1877F2] text-white text-xs font-medium shrink-0" data-i18n="btn_topup_short">
+            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] text-white text-xs font-semibold shrink-0 shadow-[0_4px_14px_-2px_rgba(24,119,242,0.35)] active:scale-[0.97] transition-all duration-150 ease-out" data-i18n="btn_topup_short">
       Пополнить
     </button>
   </section>
 
-  <section class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
-    <h2 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="fin_cond_title">Условия подписки</h2>
+  <section class="fintech-card rounded-2xl p-5 space-y-3">
+    <h2 class="text-[15px] tracking-[-0.015em] font-semibold text-[#0F172A]" data-i18n="fin_cond_title">Условия подписки</h2>
 
-    <div class="p-3.5 rounded-2xl bg-[#F2F4F7] space-y-2 text-xs">
+    <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-900/[0.05] space-y-2.5 text-xs">
       <div class="flex justify-between gap-2">
-        <span class="text-[#6B7280]" data-i18n="fin_sub_lbl">Статус подписки:</span>
-        <span id="fin-sub-status" class="font-medium text-slate-700">—</span>
+        <span class="text-[#64748B]" data-i18n="fin_sub_lbl">Статус подписки:</span>
+        <span id="fin-sub-status" class="font-semibold text-slate-700">—</span>
       </div>
       <div class="flex justify-between gap-2">
-        <span class="text-[#6B7280]" data-i18n="fin_tariffs_lbl">Текущий тариф:</span>
-        <span id="fin-tariff-val" class="font-medium text-[#0A0A0B]">—</span>
+        <span class="text-[#64748B]" data-i18n="fin_tariffs_lbl">Текущий тариф:</span>
+        <span id="fin-tariff-val" class="font-semibold text-[#0F172A]">—</span>
       </div>
       <div class="flex justify-between gap-2">
-        <span class="text-[#6B7280]" data-i18n="fin_min_lbl">Мин. пополнение баланса:</span>
-        <span id="fin-min-val" class="font-medium text-[#0A0A0B]">—</span>
+        <span class="text-[#64748B]" data-i18n="fin_min_lbl">Мин. пополнение баланса:</span>
+        <span id="fin-min-val" class="font-semibold tabular-nums text-[#0F172A]">—</span>
       </div>
       <div class="flex justify-between gap-2">
-        <span class="text-[#6B7280]" data-i18n="fin_rate_lbl">Курс баланса:</span>
-        <span id="fin-rate-val" class="font-medium text-[#0A0A0B]">—</span>
+        <span class="text-[#64748B]" data-i18n="fin_rate_lbl">Курс баланса:</span>
+        <span id="fin-rate-val" class="font-semibold tabular-nums text-[#0F172A]">—</span>
       </div>
     </div>
   </section>
 
-  <!-- История пополнений и списаний (всегда видима, с аккуратным пустым состоянием) -->
-  <section id="fin-history-section" class="bg-white rounded-3xl p-5 border border-slate-200/70 shadow-2xs space-y-3">
-    <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="tab_hist_in">История пополнений и списаний</h3>
+  <!-- История пополнений и списаний -->
+  <section id="fin-history-section" class="fintech-card rounded-2xl p-5 space-y-3">
+    <h3 class="text-[15px] tracking-[-0.015em] font-semibold text-[#0F172A]" data-i18n="tab_hist_in">История пополнений и списаний</h3>
     <div id="hist-list-topup" class="divide-y divide-slate-100 text-xs"></div>
   </section>
 </div>

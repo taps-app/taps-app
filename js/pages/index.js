@@ -1,6 +1,6 @@
 import { loadComponents } from '../core/component-loader.js';
 import { getTokenPriceKzt, MIN_DAILY_TOKEN_BUDGET, MIN_TOKEN_TOPUP, TELEGRAM_SUPPORT_URL } from '../core/config.js';
-import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
+import { enableAutoAnimate, getInitData, getTelegramUser, initTelegramWebApp, refreshLucideIcons, triggerHaptic } from '../core/telegram.js';
 import { postAppsScript } from '../services/api.js';
 import { checkCloudRegistered, isUserRegisteredLocally, markUserRegistered } from '../services/auth.js';
 
@@ -249,6 +249,7 @@ function registerIndexGlobals() {
     const bodyEl = document.getElementById('legal-modal-body');
     if (!modal || !LEGAL_DOCS[docKey]) return;
 
+    triggerHaptic('light');
     titleEl.innerText = LEGAL_DOCS[docKey].title;
     bodyEl.innerHTML = LEGAL_DOCS[docKey].body;
     modal.classList.remove('hidden');
@@ -263,14 +264,15 @@ function registerIndexGlobals() {
     const answer = btnEl.parentElement.querySelector('.faq-answer');
     const icon = btnEl.querySelector('.faq-icon');
     if (!answer) return;
+    triggerHaptic('light');
     const isHidden = answer.classList.contains('hidden');
     answer.classList.toggle('hidden');
     if (icon) {
       icon.innerText = isHidden ? '−' : '+';
       icon.classList.toggle('bg-[#1877F2]', isHidden);
       icon.classList.toggle('text-white', isHidden);
-      icon.classList.toggle('bg-[#F2F4F7]', !isHidden);
-      icon.classList.toggle('text-[#6B7280]', !isHidden);
+      icon.classList.toggle('bg-slate-100', !isHidden);
+      icon.classList.toggle('text-[#64748B]', !isHidden);
     }
   };
 
@@ -284,12 +286,12 @@ function registerIndexGlobals() {
     if (btnRu && btnKz) {
       btnRu.className =
         currentLang === 'ru'
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]';
       btnKz.className =
         currentLang === 'kz'
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]';
     }
 
     const dict = I18N_INDEX[currentLang];
@@ -299,6 +301,7 @@ function registerIndexGlobals() {
     });
 
     window.stepCustomTariff('refresh', 0);
+    refreshLucideIcons();
   };
 
   window.updateTariffDots = function () {
@@ -317,6 +320,7 @@ function registerIndexGlobals() {
   };
 
   window.stepCustomTariff = function (type, delta) {
+    if (type !== 'refresh') triggerHaptic('light');
     if (type === 'camp') {
       customCamp = Math.max(1, Math.min(30, customCamp + delta));
       if (customCreo < customCamp) customCreo = customCamp;
@@ -395,12 +399,14 @@ function registerIndexGlobals() {
 }
 
 async function bootIndexPage() {
-  initTelegramWebApp('#F2F4F7', '#F2F4F7');
+  initTelegramWebApp('#F6F8FB', '#F6F8FB');
 
   try {
     await loadComponents();
     registerIndexGlobals();
     window.setSiteLang(currentLang);
+    refreshLucideIcons();
+    enableAutoAnimate(['#faq-accordion-list']);
 
     const user = getTelegramUser();
     const userId = user ? user.id : null;

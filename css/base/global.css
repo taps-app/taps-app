@@ -3,52 +3,70 @@
 :root {
   --taps-blue: #1877F2;
   --taps-sky: #2B8BFF;
-  --taps-midnight: #0A0A0B;
-  --taps-cloud: #F2F4F7;
-  --taps-slate: #6B7280;
+  --taps-midnight: #0F172A;
+  --taps-bg: #F6F8FB;
+  --taps-slate: #64748B;
   --taps-green: #10B981;
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--taps-cloud);
+  background-color: var(--taps-bg);
+  background-image:
+    radial-gradient(ellipse 85% 40% at 50% -10%, rgba(24, 119, 242, 0.09) 0%, transparent 72%),
+    radial-gradient(circle at 12% 4%, rgba(43, 139, 255, 0.08) 0%, transparent 44%),
+    radial-gradient(circle at 88% 12%, rgba(24, 119, 242, 0.06) 0%, transparent 40%);
   color: var(--taps-midnight);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Футуристичный воздушный фон со световыми сферами TAPS Blue & Sky */
-.taps-future-bg {
-  background-color: #F2F4F7;
-  background-image:
-    radial-gradient(circle at 12% 6%, rgba(43, 139, 255, 0.14) 0%, transparent 45%),
-    radial-gradient(circle at 88% 16%, rgba(24, 119, 242, 0.12) 0%, transparent 42%),
-    radial-gradient(circle at 50% 60%, rgba(255, 255, 255, 0.85) 0%, transparent 65%);
+h1, h2, h3 {
+  letter-spacing: -0.02em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Swiss Clean Bento Card */
+.fintech-card,
+.taps-glass-card,
+.taps-glass {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 4px 20px -2px rgba(15, 23, 42, 0.04),
+    0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+/* Тарифы/баланс/цифры */
+.fintech-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Поля ввода формата Light Fintech (>= 48px) */
+.fintech-input {
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  transition: all 0.15s ease-out;
+}
+
+.fintech-input:focus {
+  background-color: #FFFFFF;
+  border-color: #1877F2;
+  box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.14);
 }
 
 /* Фирменный градиент иконки Sky -> TAPS Blue */
 .taps-brand-gradient {
   background: linear-gradient(180deg, #2B8BFF 0%, #1877F2 100%);
-}
-
-/* Стеклянный глассморфизм карточки будущего */
-.taps-glass-card {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 24px 48px -16px rgba(24, 119, 242, 0.12),
-    0 4px 16px -2px rgba(10, 10, 11, 0.04);
-}
-
-.taps-glass {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 20px 44px -16px rgba(24, 119, 242, 0.14),
-    0 4px 14px -2px rgba(10, 10, 11, 0.04);
 }
 
 .no-scrollbar::-webkit-scrollbar {

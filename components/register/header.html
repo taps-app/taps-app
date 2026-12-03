@@ -1,19 +1,20 @@
 <!-- Фирменная шапка + переключатель RU / KZ -->
 <header class="flex items-center justify-between gap-2">
-  <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] bg-white/90 px-3 py-2 rounded-xl border border-slate-200/80 shadow-2xs transition">
-    <span>←</span>
+  <a href="index.html" onclick="triggerHaptic('light')"
+     class="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A] bg-white px-3 py-2 rounded-xl border border-slate-900/[0.06] shadow-xs active:scale-[0.97] transition-all duration-150 ease-out">
+    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
     <span data-i18n="back_home">На главную</span>
   </a>
 
   <div class="flex items-center gap-2">
     <!-- Переключатель языка RU / KZ -->
-    <div class="inline-flex items-center bg-white/90 border border-slate-200/80 rounded-full p-0.5 shadow-2xs">
+    <div class="inline-flex items-center bg-white border border-slate-900/[0.06] rounded-full p-0.5 shadow-xs">
       <button type="button" id="lang-btn-ru" onclick="setRegLang('ru')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition">
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white active:scale-[0.97] transition-all duration-150 ease-out">
         RU
       </button>
       <button type="button" id="lang-btn-kz" onclick="setRegLang('kz')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] active:scale-[0.97] transition-all duration-150 ease-out">
         KZ
       </button>
     </div>
@@ -26,7 +27,7 @@
           <circle cx="71.5" cy="28.5" r="5.5" fill="#FFFFFF"/>
         </svg>
       </div>
-      <span class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps</span>
+      <span class="font-semibold text-xl tracking-[-0.03em] text-[#0F172A] leading-none">taps</span>
     </div>
   </div>
 </header>

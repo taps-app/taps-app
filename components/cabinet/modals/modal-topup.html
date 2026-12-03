@@ -1,16 +1,19 @@
 <!-- МОДАЛЬНОЕ ОКНО 1: КАЛЬКУЛЯТОР ТАРИФОВ И БАЛАНСА + ОТПРАВКА ЧЕКА -->
-<div id="topup-modal" onclick="if(event.target===this) closeTopupModal()" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-xl border border-slate-200 space-y-3.5 max-h-[92vh] overflow-y-auto">
+<div id="topup-modal" onclick="if(event.target===this) closeTopupModal()" class="hidden fixed inset-0 bg-[#0F172A]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="fintech-sheet bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_-12px_40px_-8px_rgba(15,23,42,0.18)] border border-slate-900/[0.06] space-y-4 max-h-[92vh] overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="topup_modal_title">Расчёт и оплата через Kaspi Pay</h3>
-      <button type="button" onclick="closeTopupModal()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center shrink-0">✕</button>
+      <h3 class="text-[15px] tracking-[-0.015em] font-semibold text-[#0F172A]" data-i18n="topup_modal_title">Расчёт и оплата через Kaspi Pay</h3>
+      <button type="button" onclick="closeTopupModal()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[#64748B] hover:text-[#0F172A] flex items-center justify-center shrink-0 active:scale-[0.97] transition-all duration-150">
+        <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+      </button>
     </div>
 
-    <div class="space-y-3">
+    <div class="space-y-3.5">
       <div>
-        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step1">1. Выберите тариф подписки</label>
+        <label class="block text-xs font-semibold text-[#0F172A] mb-1.5" data-i18n="topup_step1">1. Выберите тариф подписки</label>
         <select id="topup-sub-select" onchange="updateTopupCalc()"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
+                class="fintech-input w-full px-3.5 py-2.5 text-xs font-semibold text-[#0F172A]">
           <option value="0" data-label="Без подписки" data-label-kz="Жазылымсыз" data-i18n="opt_no_sub">Без подписки (только пополнение баланса) — 0 ₸</option>
           <option value="15000" data-label="Базовый // START (15 000 ₸/мес)" data-label-kz="Базалық // START (15 000 ₸/ай)" data-i18n="opt_sub_start" selected>Базовый // START (1 РК) — 15 000 ₸/мес</option>
           <option value="39000" data-label="Пакет Optimal (39 000 ₸/мес)" data-label-kz="Optimal пакеті (39 000 ₸/ай)" data-i18n="opt_sub_optimal">Пакет Optimal (3 РК) — 39 000 ₸/мес</option>
@@ -19,74 +22,74 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step2">2. Рекламный баланс (токены TAPS, от 70 шт.)</label>
+        <label class="block text-xs font-semibold text-[#0F172A] mb-1.5" data-i18n="topup_step2">2. Рекламный баланс (токены TAPS, от 70 шт.)</label>
         <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1" value="70"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-sm font-semibold text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2">
-          <button type="button" onclick="setTopupPreset(70)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">70 ток. ($70)</button>
-          <button type="button" onclick="setTopupPreset(100)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">100 ток. ($100)</button>
-          <button type="button" onclick="setTopupPreset(150)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">150 ток. ($150)</button>
-          <button type="button" onclick="setTopupPreset(300)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">300 ток. ($300)</button>
+               class="fintech-input w-full px-3.5 py-2.5 text-base font-bold tabular-nums text-[#0F172A]">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">
+          <button type="button" onclick="setTopupPreset(70)" class="px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[11px] font-semibold tabular-nums text-[#0F172A] hover:bg-slate-100 whitespace-nowrap text-center active:scale-[0.97] transition-all duration-150">70 ток. ($70)</button>
+          <button type="button" onclick="setTopupPreset(100)" class="px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[11px] font-semibold tabular-nums text-[#0F172A] hover:bg-slate-100 whitespace-nowrap text-center active:scale-[0.97] transition-all duration-150">100 ток. ($100)</button>
+          <button type="button" onclick="setTopupPreset(150)" class="px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[11px] font-semibold tabular-nums text-[#0F172A] hover:bg-slate-100 whitespace-nowrap text-center active:scale-[0.97] transition-all duration-150">150 ток. ($150)</button>
+          <button type="button" onclick="setTopupPreset(300)" class="px-2.5 py-2 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[11px] font-semibold tabular-nums text-[#0F172A] hover:bg-slate-100 whitespace-nowrap text-center active:scale-[0.97] transition-all duration-150">300 ток. ($300)</button>
         </div>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-[#F2F4F7] text-xs space-y-1.5">
+      <div class="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-900/[0.06] text-xs space-y-2">
         <div class="flex justify-between gap-2">
-          <span class="text-[#6B7280] shrink-0" data-i18n="calc_sub_lbl">Запуск и тариф (30 дн.):</span>
-          <span id="calc-sub-display" class="font-medium text-[#0A0A0B] text-right">15 000 ₸</span>
+          <span class="text-[#64748B] shrink-0" data-i18n="calc_sub_lbl">Запуск и тариф (30 дн.):</span>
+          <span id="calc-sub-display" class="font-semibold tabular-nums text-[#0F172A] text-right">15 000 ₸</span>
         </div>
         <div class="flex justify-between items-start gap-2">
-          <span class="text-[#6B7280] shrink-0" data-i18n="calc_bal_lbl">Выбрано:</span>
-          <span id="calc-bal-display" class="font-medium text-[#0A0A0B] text-right">70 токенов TAPS (= $70 рекламного бюджета)</span>
+          <span class="text-[#64748B] shrink-0" data-i18n="calc_bal_lbl">Выбрано:</span>
+          <span id="calc-bal-display" class="font-semibold tabular-nums text-[#0F172A] text-right">70 токенов TAPS (= $70 рекламного бюджета)</span>
         </div>
-        <div class="flex justify-between gap-2 text-[11px] text-[#6B7280]">
+        <div class="flex justify-between gap-2 text-[11px] text-[#64748B]">
           <span data-i18n="calc_bal_kzt_lbl">Стоимость токенов в ₸:</span>
-          <span id="calc-bal-kzt-display" class="font-medium text-[#0A0A0B]">50 750 ₸</span>
+          <span id="calc-bal-kzt-display" class="font-semibold tabular-nums text-[#0F172A]">50 750 ₸</span>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
-          <span class="font-semibold text-[#0A0A0B]" data-i18n="calc_tot_lbl">Итого к оплате:</span>
+        <div class="flex items-center justify-between pt-2.5 border-t border-slate-200/80">
+          <span class="font-semibold text-[#0F172A]" data-i18n="calc_tot_lbl">Итого к оплате:</span>
           <div class="flex items-center gap-2">
-            <span id="calc-total-display" class="text-base font-semibold text-[#1877F2]">65 750 ₸</span>
+            <span id="calc-total-display" class="text-lg font-bold tracking-[-0.02em] tabular-nums text-[#1877F2]">65 750 ₸</span>
             <button type="button" id="copy-total-btn" onclick="copyTopupTotal()"
-                    class="text-[11px] font-medium text-[#6B7280] bg-white border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100" data-i18n="btn_copy">
+                    class="text-[11px] font-semibold text-[#64748B] bg-white border border-slate-200/90 px-2.5 py-1 rounded-lg hover:bg-slate-100 active:scale-[0.97] transition-all duration-150" data-i18n="btn_copy">
               Копия
             </button>
           </div>
         </div>
-        <p class="text-[10px] text-[#6B7280] pt-1.5 border-t border-slate-200/70 leading-relaxed" data-i18n="topup_token_note">
+        <p class="text-[10px] text-[#64748B] pt-2 border-t border-slate-200/70 leading-relaxed" data-i18n="topup_token_note">
           1 токен TAPS = $1 чистого рекламного бюджета в аукционе Meta. В стоимость токена уже включены сервисный и инфраструктурный сбор платформы, международный рекламный шлюз, банковский эквайринг и защита от колебаний курса.
         </p>
       </div>
 
-      <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-800 leading-relaxed" id="topup-manual-notice">
-        Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">65 750 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
+      <div class="p-3.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-[11px] text-slate-800 leading-relaxed" id="topup-manual-notice">
+        Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-bold tabular-nums">65 750 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
       </div>
 
-      <div class="space-y-2 pt-0.5">
+      <div class="space-y-2.5 pt-0.5">
         <a href="https://pay.kaspi.kz/pay/sblxzk95" target="_blank" rel="noopener noreferrer"
            onclick="openKaspiPay(event)"
-           class="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 transition font-medium text-xs text-white flex items-center justify-center gap-1.5 text-center">
+           class="w-full min-h-[48px] py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 active:scale-[0.97] transition-all duration-150 ease-out font-semibold text-xs text-white flex items-center justify-center gap-1.5 text-center shadow-[0_6px_18px_-4px_rgba(24,119,242,0.38)]">
           <span data-i18n="btn_go_kaspi">Перейти к оплате в Kaspi Pay</span>
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <i data-lucide="external-link" class="w-3.5 h-3.5 stroke-[2.2] shrink-0"></i>
         </a>
 
-        <p class="text-[10px] text-[#6B7280] text-center leading-relaxed" data-i18n="topup_legal_note">
+        <p class="text-[10px] text-[#64748B] text-center leading-relaxed" data-i18n="topup_legal_note">
           Нажимая оплатить, вы соглашаетесь с <a href="legal.html?doc=tokens" class="text-[#1877F2] underline">Правилами использования токенов и невозврата</a>
         </p>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="sendReceipt('tg')"
-                  class="py-2.5 px-3 rounded-xl bg-[#10B981] hover:opacity-95 transition font-medium text-xs text-white text-center" data-i18n="btn_receipt_tg">
+                  class="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#10B981] hover:opacity-95 active:scale-[0.97] transition-all duration-150 ease-out font-semibold text-xs text-white text-center shadow-2xs" data-i18n="btn_receipt_tg">
             Чек в Telegram
           </button>
           <button type="button" onclick="sendReceipt('wa')"
-                  class="py-2.5 px-3 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 transition font-medium text-xs text-[#0A0A0B] text-center" data-i18n="btn_receipt_wa">
+                  class="min-h-[44px] py-2.5 px-3 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] hover:bg-slate-100 active:scale-[0.97] transition-all duration-150 ease-out font-semibold text-xs text-[#0F172A] text-center" data-i18n="btn_receipt_wa">
             Чек в WhatsApp
           </button>
         </div>
       </div>
 
-      <div id="topup-feedback" class="hidden p-3 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-[11px] text-emerald-900 leading-relaxed"></div>
+      <div id="topup-feedback" class="hidden p-3.5 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-[11px] text-emerald-900 leading-relaxed"></div>
     </div>
   </div>
 </div>

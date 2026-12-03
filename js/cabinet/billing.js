@@ -1,4 +1,4 @@
-import { getTelegramUser, openExternalLink } from '../core/telegram.js';
+import { getTelegramUser, openExternalLink, triggerHaptic } from '../core/telegram.js';
 import { getTokenPriceKzt, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { validateBillingAmount } from '../utils/validators.js';
@@ -42,7 +42,7 @@ export function renderBillingHistory(list) {
 
   const dict = I18N_CAB[cabinetState.currentLang];
   if (!Array.isArray(list) || list.length === 0) {
-    container.innerHTML = `<div class="py-4 text-center text-xs text-[#6B7280]">${dict.bill_hist_empty}</div>`;
+    container.innerHTML = `<div class="py-4 text-center text-xs text-[#64748B]">${dict.bill_hist_empty}</div>`;
     return;
   }
 
@@ -51,10 +51,10 @@ export function renderBillingHistory(list) {
       (inv) => `
       <div class="py-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="font-medium text-[#0A0A0B] truncate">${escapeHtml(inv.company || 'Счёт ИП / ТОО')}</div>
-          <div class="text-[11px] text-[#6B7280]">${escapeHtml(inv.date || inv.created_at || '')}${inv.status ? ' • ' + escapeHtml(inv.status) : ''}</div>
+          <div class="font-semibold text-[#0F172A] truncate">${escapeHtml(inv.company || 'Счёт ИП / ТОО')}</div>
+          <div class="text-[11px] text-[#64748B]">${escapeHtml(inv.date || inv.created_at || '')}${inv.status ? ' • ' + escapeHtml(inv.status) : ''}</div>
         </div>
-        <span class="font-semibold text-[#1877F2] shrink-0">${Number(inv.amount || 0).toLocaleString('ru-RU')} ₸</span>
+        <span class="font-bold tabular-nums text-[#1877F2] shrink-0">${Number(inv.amount || 0).toLocaleString('ru-RU')} ₸</span>
       </div>
     `
     )
@@ -95,6 +95,7 @@ export function initBilling() {
     const lang = cabinetState.currentLang;
     const amount = Number(document.getElementById('b-amount').value);
     if (!validateBillingAmount(amount, lang)) return;
+    triggerHaptic('medium');
 
     const estTokens = Math.floor(amount / getTokenPriceKzt());
     const user = getTelegramUser();

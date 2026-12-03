@@ -1,10 +1,12 @@
-<!-- Модальное окно просмотра документов -->
-<div id="reg-modal" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[80vh] flex flex-col">
+<!-- Модальное окно просмотра документов (Bottom Sheet) -->
+<div id="reg-modal" onclick="if(event.target===this) closeDoc()"
+     class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="fintech-sheet bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 pb-7 sm:pb-5 shadow-2xl border border-slate-900/[0.06] max-h-[85vh] flex flex-col">
+    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 sm:hidden shrink-0"></div>
     <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-      <h3 id="reg-modal-title" class="text-sm font-semibold text-[#0A0A0B]">Документ</h3>
-      <button type="button" onclick="closeDoc()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center shrink-0">✕</button>
+      <h3 id="reg-modal-title" class="text-sm font-semibold tracking-[-0.02em] text-[#0F172A]">Документ</h3>
+      <button type="button" onclick="triggerHaptic('light'); closeDoc()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] hover:bg-slate-200/70 text-[#64748B] text-xs flex items-center justify-center active:scale-[0.97] transition-all duration-150 ease-out shrink-0">✕</button>
     </div>
-    <div id="reg-modal-body" class="text-xs text-[#6B7280] leading-relaxed overflow-y-auto space-y-2 pr-1"></div>
+    <div id="reg-modal-body" class="text-xs text-[#64748B] leading-relaxed overflow-y-auto space-y-2 pr-1"></div>
   </div>
 </div>

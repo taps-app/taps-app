@@ -1,4 +1,4 @@
-import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
+import { getInitData, getTelegramUser, openExternalLink, triggerHaptic } from '../core/telegram.js';
 import { formatKzPhone } from '../utils/formatters.js';
 import { validateDailyBudget } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
@@ -71,16 +71,16 @@ function renderGeoOptions(filterText = '') {
       if (filtered.length === 0) return '';
       return `
         <div>
-          <div class="text-[10px] font-medium uppercase tracking-wider text-[#6B7280] mb-1">${group.title}</div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">${group.title}</div>
           <div class="space-y-1">
             ${filtered
               .map(
                 (item) => `
-              <label class="flex items-center gap-2.5 py-1 px-1.5 rounded-lg hover:bg-[#F2F4F7] cursor-pointer text-xs">
+              <label class="flex items-center gap-2.5 py-1.5 px-2 rounded-xl hover:bg-[#F8FAFC] cursor-pointer text-xs transition-colors">
                 <input type="checkbox" value="${item}" ${cabinetState.selectedGeo.has(item) ? 'checked' : ''}
                        onchange="toggleGeoItem('${item}', this.checked)"
                        class="w-4 h-4 rounded border-slate-300 text-[#1877F2] focus:ring-[#1877F2] shrink-0">
-                <span class="text-[#0A0A0B] font-normal">${item}</span>
+                <span class="text-[#0F172A] font-medium">${item}</span>
               </label>
             `
               )
@@ -88,7 +88,7 @@ function renderGeoOptions(filterText = '') {
           </div>
         </div>
       `;
-    }).join('') || '<div class="text-xs text-[#6B7280] text-center py-3">—</div>';
+    }).join('') || '<div class="text-xs text-[#64748B] text-center py-3">—</div>';
 }
 
 function updateGeoSummary() {
@@ -152,6 +152,7 @@ export function initLaunch() {
   };
 
   window.setDestMode = function (mode) {
+    triggerHaptic('light');
     cabinetState.destMode = mode;
     const btnWa = document.getElementById('dest-btn-wa');
     const btnSite = document.getElementById('dest-btn-site');
@@ -159,19 +160,20 @@ export function initLaunch() {
     const boxSite = document.getElementById('dest-box-site');
 
     if (mode === 'wa') {
-      btnWa.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
-      btnSite.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+      btnWa.className = 'py-2.5 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-sm active:scale-[0.97] transition-all duration-150';
+      btnSite.className = 'py-2.5 px-2 rounded-lg text-xs font-medium text-[#64748B] hover:text-[#0F172A] active:scale-[0.97] transition-all duration-150';
       boxWa.classList.remove('hidden');
       boxSite.classList.add('hidden');
     } else {
-      btnSite.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-2xs transition';
-      btnWa.className = 'py-2 px-2 rounded-lg text-xs font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+      btnSite.className = 'py-2.5 px-2 rounded-lg text-xs font-semibold bg-white text-[#1877F2] shadow-sm active:scale-[0.97] transition-all duration-150';
+      btnWa.className = 'py-2.5 px-2 rounded-lg text-xs font-medium text-[#64748B] hover:text-[#0F172A] active:scale-[0.97] transition-all duration-150';
       boxSite.classList.remove('hidden');
       boxWa.classList.add('hidden');
     }
   };
 
   window.toggleGeoDropdown = function (forceState) {
+    triggerHaptic('light');
     const panel = document.getElementById('geo-dropdown-panel');
     const chevron = document.getElementById('geo-chevron');
     const willOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
@@ -190,6 +192,7 @@ export function initLaunch() {
   };
 
   window.toggleGeoItem = function (item, checked) {
+    triggerHaptic('light');
     if (checked) {
       if (item === 'Весь Казахстан') cabinetState.selectedGeo.clear();
       else cabinetState.selectedGeo.delete('Весь Казахстан');
@@ -316,11 +319,13 @@ export function initLaunch() {
       });
       renderCampaigns(cabinetState.liveCampaigns);
 
+      triggerHaptic('success');
+
       // Подробное информативное сообщение для клиента (Пункт Б)
       showStatus(
         lang === 'kz'
-          ? '✅ Өтінім сәтті қабылданды!\n\n• Менеджер деректерді тексеріп жатыр (іске қосу 24–48 сағат ішінде орындалады).\n• Қажет болса, біз сізге Telegram-дағы жеке хабарламаға жазамыз.\n• Егер сіз сілтемеде немесе бюджетте қате жіберсеңіз, қолдау қызметіне хабарласыңыз.'
-          : '✅ Заявка успешно принята!\n\n• Менеджер проверяет данные (запуск выполняется в течение 24–48 часов).\n• Мы свяжемся с вами в личных сообщениях Telegram при необходимости.\n• Если вы ошиблись со ссылкой или бюджетом, пожалуйста, обратитесь в поддержку.',
+          ? 'Өтінім сәтті қабылданды!\n\n• Менеджер деректерді тексеріп жатыр (іске қосу 24–48 сағат ішінде орындалады).\n• Қажет болса, біз сізге Telegram-дағы жеке хабарламаға жазамыз.\n• Егер сіз сілтемеде немесе бюджетте қате жіберсеңіз, қолдау қызметіне хабарласыңыз.'
+          : 'Заявка успешно принята!\n\n• Менеджер проверяет данные (запуск выполняется в течение 24–48 часов).\n• Мы свяжемся с вами в личных сообщениях Telegram при необходимости.\n• Если вы ошиблись со ссылкой или бюджетом, пожалуйста, обратитесь в поддержку.',
         false
       );
 

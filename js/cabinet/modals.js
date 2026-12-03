@@ -1,5 +1,5 @@
 import { getTokenPriceKzt, PAYMENT_URL, TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
-import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
+import { getInitData, getTelegramUser, openExternalLink, triggerHaptic } from '../core/telegram.js';
 import { validateTopupAmounts } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
 import { getSavedTelegramId } from '../services/auth.js';
@@ -54,6 +54,7 @@ export function initModals() {
   window.openCabDoc = function (key) {
     const doc = I18N_CAB[cabinetState.currentLang].docs[key];
     if (!doc) return;
+    triggerHaptic('light');
     document.getElementById('cab-doc-title').innerText = doc.title;
     document.getElementById('cab-doc-body').innerHTML = doc.body;
     document.getElementById('cab-doc-modal').classList.remove('hidden');
@@ -64,10 +65,12 @@ export function initModals() {
   };
 
   window.toggleAdcodeGuide = function (open) {
+    if (open) triggerHaptic('light');
     document.getElementById('adcode-modal').classList.toggle('hidden', !open);
   };
 
   window.openDeleteAccountModal = function () {
+    triggerHaptic('light');
     document.getElementById('delete-account-modal').classList.remove('hidden');
   };
 
@@ -76,6 +79,7 @@ export function initModals() {
   };
 
   window.openTopupModal = function (subPreset, balPreset) {
+    triggerHaptic('light');
     if (typeof subPreset === 'number') document.getElementById('topup-sub-select').value = String(subPreset);
     if (typeof balPreset === 'number') document.getElementById('topup-amount-input').value = balPreset;
     window.updateTopupCalc();
@@ -88,6 +92,7 @@ export function initModals() {
   };
 
   window.setTopupPreset = function (val) {
+    triggerHaptic('light');
     document.getElementById('topup-amount-input').value = val;
     window.updateTopupCalc();
   };
@@ -109,6 +114,7 @@ export function initModals() {
 
   window.copyTopupTotal = function () {
     const { totalKzt } = getTopupTotals();
+    triggerHaptic('light');
     const btn = document.getElementById('copy-total-btn');
     if (navigator.clipboard) navigator.clipboard.writeText(String(totalKzt)).catch(() => {});
     btn.innerText = cabinetState.currentLang === 'kz' ? 'Дайын ✓' : 'Готово ✓';
@@ -123,6 +129,7 @@ export function initModals() {
       e.preventDefault();
       return;
     }
+    triggerHaptic('medium');
     e.preventDefault();
     openExternalLink(PAYMENT_URL);
   };
@@ -131,6 +138,7 @@ export function initModals() {
     const lang = cabinetState.currentLang;
     const { subCost, subLabel, tariff, tokenCount, tokenPriceKzt, tokensKzt, totalKzt } = getTopupTotals();
     if (!validateTopupAmounts(tokenCount, totalKzt, lang)) return;
+    triggerHaptic('medium');
 
     const breakdown =
       subCost > 0

@@ -1,27 +1,25 @@
 <!-- Верхняя панель -->
-<header class="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/70 px-4 py-3">
+<header class="sticky top-0 z-30 bg-[#F6F8FB]/85 backdrop-blur-md border-b border-slate-900/[0.06] px-4 py-3">
   <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex items-center gap-3 min-w-0">
       <button type="button" onclick="toggleDrawer(true)" aria-label="Открыть меню"
-              class="w-9 h-9 rounded-xl bg-[#F2F4F7] hover:bg-slate-200/70 text-[#0A0A0B] flex flex-col items-center justify-center gap-1.5 shrink-0 transition">
-        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
-        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
-        <span class="w-4 h-0.5 bg-[#0A0A0B] rounded-full"></span>
+              class="w-10 h-10 rounded-xl bg-white border border-slate-900/[0.06] shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] hover:bg-slate-50 text-[#0F172A] flex items-center justify-center shrink-0 active:scale-[0.97] transition-all duration-150 ease-out">
+        <i data-lucide="menu" class="w-5 h-5 stroke-[1.9]"></i>
       </button>
       <div class="min-w-0">
-        <div id="cab-user-name" class="font-semibold text-sm text-[#0A0A0B] truncate">Клиент</div>
+        <div id="cab-user-name" class="font-semibold text-[14px] tracking-[-0.015em] text-[#0F172A] truncate">Клиент</div>
         <!-- Вывод ADS ID наверх под имя -->
-        <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-mono font-medium truncate">ADS ID: ...</div>
+        <div id="cab-header-subtitle" class="text-[11px] text-[#1877F2] font-mono tabular-nums font-medium truncate">ADS ID: ...</div>
       </div>
     </div>
 
-    <div class="inline-flex items-center bg-[#F2F4F7] rounded-full p-0.5 shrink-0">
+    <div class="inline-flex items-center bg-white border border-slate-900/[0.06] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.04)] rounded-full p-0.5 shrink-0">
       <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition">
+              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]">
         RU
       </button>
       <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition">
+              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]">
         KZ
       </button>
     </div>

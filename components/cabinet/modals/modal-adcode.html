@@ -1,17 +1,20 @@
 <!-- МОДАЛЬНОЕ ОКНО 3: ИНСТРУКЦИЯ ПО КОДУ ПУБЛИКАЦИИ -->
-<div id="adcode-modal" onclick="if(event.target===this) toggleAdcodeGuide(false)" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3 max-h-[90vh] overflow-y-auto">
+<div id="adcode-modal" onclick="if(event.target===this) toggleAdcodeGuide(false)" class="hidden fixed inset-0 bg-[#0F172A]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="fintech-sheet bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_-12px_40px_-8px_rgba(15,23,42,0.18)] border border-slate-900/[0.06] space-y-4 max-h-[90vh] overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto sm:hidden"></div>
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="text-sm font-semibold text-[#0A0A0B]" data-i18n="adcode_title">Как получить код публикации в Instagram</h3>
-      <button type="button" onclick="toggleAdcodeGuide(false)" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center">✕</button>
+      <h3 class="text-[15px] tracking-[-0.015em] font-semibold text-[#0F172A]" data-i18n="adcode_title">Как получить код публикации в Instagram</h3>
+      <button type="button" onclick="toggleAdcodeGuide(false)" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[#64748B] hover:text-[#0F172A] flex items-center justify-center shrink-0 active:scale-[0.97] transition-all duration-150">
+        <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+      </button>
     </div>
-    <ol class="list-decimal list-inside space-y-2 text-xs text-[#6B7280] leading-relaxed" id="adcode-steps-list">
+    <ol class="list-decimal list-inside space-y-2.5 text-xs text-[#64748B] leading-relaxed" id="adcode-steps-list">
       <li>Откройте нужный пост или Reels в вашем профессиональном аккаунте Instagram.</li>
-      <li>Нажмите на три точки (<span class="font-medium text-[#0A0A0B]">•••</span>) в правом верхнем углу публикации.</li>
-      <li>Выберите пункт <span class="font-medium text-[#0A0A0B]">«Партнёрский контент»</span>.</li>
-      <li>Включите <span class="font-medium text-[#0A0A0B]">«Разрешить партнёру продвигать публикацию»</span>, нажмите <span class="font-medium text-[#0A0A0B]">«Получить код»</span> и скопируйте его сюда.</li>
+      <li>Нажмите на три точки (<span class="font-semibold text-[#0F172A]">•••</span>) в правом верхнем углу публикации.</li>
+      <li>Выберите пункт <span class="font-semibold text-[#0F172A]">«Партнёрский контент»</span>.</li>
+      <li>Включите <span class="font-semibold text-[#0F172A]">«Разрешить партнёру продвигать публикацию»</span>, нажмите <span class="font-semibold text-[#0F172A]">«Получить код»</span> и скопируйте его сюда.</li>
     </ol>
-    <button type="button" onclick="toggleAdcodeGuide(false)" class="w-full py-2.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] mt-1" data-i18n="btn_got_it">
+    <button type="button" onclick="toggleAdcodeGuide(false)" class="w-full min-h-[46px] py-3 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] hover:bg-slate-100 text-xs font-semibold text-[#0F172A] mt-1 active:scale-[0.97] transition-all duration-150" data-i18n="btn_got_it">
       Понятно
     </button>
   </div>

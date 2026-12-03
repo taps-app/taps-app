@@ -1,4 +1,4 @@
-import { getTelegramUser, openExternalLink } from '../core/telegram.js';
+import { getTelegramUser, openExternalLink, triggerHaptic } from '../core/telegram.js';
 import { TELEGRAM_SUPPORT_URL } from '../core/config.js';
 import { cabinetState } from './state.js';
 
@@ -7,6 +7,7 @@ import { cabinetState } from './state.js';
  */
 export function initCreatives() {
   window.sendCreativeOrder = function () {
+    triggerHaptic('medium');
     const noteEl = document.getElementById('creo-order-note');
     const note = noteEl ? noteEl.value.trim() : '';
     const user = getTelegramUser();

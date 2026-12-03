@@ -86,7 +86,7 @@ export function renderTopupHistory(list) {
   const dict = I18N_CAB[cabinetState.currentLang];
 
   if (!Array.isArray(list) || list.length === 0) {
-    container.innerHTML = `<div class="py-4 text-center text-xs text-[#6B7280]">${dict.hist_empty}</div>`;
+    container.innerHTML = `<div class="py-4 text-center text-xs text-[#64748B]">${dict.hist_empty}</div>`;
     return;
   }
 
@@ -115,10 +115,10 @@ export function renderTopupHistory(list) {
       return `
       <div class="py-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="font-medium text-[#0A0A0B] truncate">${escapeHtml(title)}</div>
-          <div class="text-[11px] text-[#6B7280] break-words">${escapeHtml(dateStr)}${statusStr ? (dateStr ? ' • ' : '') + escapeHtml(statusStr) : ''}</div>
+          <div class="font-semibold text-[#0F172A] truncate">${escapeHtml(title)}</div>
+          <div class="text-[11px] text-[#64748B] break-words">${escapeHtml(dateStr)}${statusStr ? (dateStr ? ' • ' : '') + escapeHtml(statusStr) : ''}</div>
         </div>
-        <span class="font-semibold ${amountClass} shrink-0">${sign}${absAmount.toLocaleString('ru-RU')} ₸</span>
+        <span class="font-bold tabular-nums ${amountClass} shrink-0">${sign}${absAmount.toLocaleString('ru-RU')} ₸</span>
       </div>
     `;
     })

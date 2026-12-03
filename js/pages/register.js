@@ -1,6 +1,6 @@
 import { loadComponents } from '../core/component-loader.js';
 import { getTokenPriceKzt, MIN_DAILY_TOKEN_BUDGET, MIN_TOKEN_TOPUP } from '../core/config.js';
-import { getInitData, getTelegramUser, initTelegramWebApp } from '../core/telegram.js';
+import { getInitData, getTelegramUser, initTelegramWebApp, refreshLucideIcons, triggerHaptic } from '../core/telegram.js';
 import { postAppsScript } from '../services/api.js';
 import { formatConsentTimestamp, markUserRegistered, saveLegalConsent } from '../services/auth.js';
 import { persistLegalConsentToSupabase } from '../services/supabase.js';
@@ -89,12 +89,12 @@ function registerGlobals() {
     if (btnRu && btnKz) {
       btnRu.className =
         currentLang === 'ru'
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]';
       btnKz.className =
         currentLang === 'kz'
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white transition'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6B7280] hover:text-[#0A0A0B] transition';
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]';
     }
 
     const dict = I18N_REG[currentLang];
@@ -111,11 +111,13 @@ function registerGlobals() {
 
     const submitLbl = document.getElementById('reg-submit-label');
     if (submitLbl) submitLbl.innerText = dict.submit_btn;
+    refreshLucideIcons();
   };
 
   window.openDoc = function (key) {
     const doc = I18N_REG[currentLang].docs[key];
     if (!doc) return;
+    triggerHaptic('light');
     document.getElementById('reg-modal-title').innerText = doc.title;
     document.getElementById('reg-modal-body').innerHTML = doc.body;
     document.getElementById('reg-modal').classList.remove('hidden');
@@ -127,12 +129,13 @@ function registerGlobals() {
 }
 
 async function bootRegisterPage() {
-  initTelegramWebApp('#F2F4F7', '#F2F4F7');
+  initTelegramWebApp('#F6F8FB', '#F6F8FB');
 
   try {
     await loadComponents();
     registerGlobals();
     window.setRegLang(currentLang);
+    refreshLucideIcons();
 
     const user = getTelegramUser();
     const nameInput = document.getElementById('reg-name');
@@ -157,7 +160,10 @@ async function bootRegisterPage() {
       }
     };
     if (consentCheckbox) {
-      consentCheckbox.addEventListener('change', syncConsentButtonState);
+      consentCheckbox.addEventListener('change', () => {
+        triggerHaptic('light');
+        syncConsentButtonState();
+      });
       syncConsentButtonState();
     }
 
@@ -170,6 +176,7 @@ async function bootRegisterPage() {
           alert(activeDict.alert_agree);
           return;
         }
+        triggerHaptic('success');
 
         const acceptedAtIso = new Date().toISOString();
         const acceptedAtLocal = formatConsentTimestamp(acceptedAtIso);

@@ -1,10 +1,13 @@
 <!-- МОДАЛЬНОЕ ОКНО 4: ПРОСМОТР ЮРИДИЧЕСКИХ ДОКУМЕНТОВ -->
-<div id="cab-doc-modal" onclick="if(event.target===this) closeCabDoc()" class="hidden fixed inset-0 bg-[#0A0A0B]/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-3 sm:p-4">
-  <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[80vh] flex flex-col">
+<div id="cab-doc-modal" onclick="if(event.target===this) closeCabDoc()" class="hidden fixed inset-0 bg-[#0F172A]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="fintech-sheet bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-[0_-12px_40px_-8px_rgba(15,23,42,0.18)] border border-slate-900/[0.06] max-h-[85vh] flex flex-col pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
+    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3 sm:hidden"></div>
     <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-      <h3 id="cab-doc-title" class="text-sm font-semibold text-[#0A0A0B]">Документ</h3>
-      <button type="button" onclick="closeCabDoc()" class="w-7 h-7 rounded-lg bg-[#F2F4F7] text-[#6B7280] text-xs flex items-center justify-center shrink-0">✕</button>
+      <h3 id="cab-doc-title" class="text-[15px] tracking-[-0.015em] font-semibold text-[#0F172A]">Документ</h3>
+      <button type="button" onclick="closeCabDoc()" class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-slate-900/[0.06] text-[#64748B] hover:text-[#0F172A] flex items-center justify-center shrink-0 active:scale-[0.97] transition-all duration-150">
+        <i data-lucide="x" class="w-4 h-4 stroke-[2]"></i>
+      </button>
     </div>
-    <div id="cab-doc-body" class="text-xs text-[#6B7280] leading-relaxed overflow-y-auto space-y-2 pr-1"></div>
+    <div id="cab-doc-body" class="text-xs text-[#64748B] leading-relaxed overflow-y-auto space-y-2.5 pr-1"></div>
   </div>
 </div>
