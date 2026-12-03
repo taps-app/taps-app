@@ -13,15 +13,18 @@
       </div>
     </div>
 
-    <div class="inline-flex items-center bg-white border border-slate-900/[0.06] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.04)] rounded-full p-0.5 shrink-0">
-      <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]">
-        RU
-      </button>
-      <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
-              class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]">
-        KZ
-      </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="owner-crm-slot" class="hidden"></div>
+      <div class="inline-flex items-center bg-white border border-slate-900/[0.06] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.04)] rounded-full p-0.5 shrink-0">
+        <button type="button" id="lang-btn-ru" onclick="setCabLang('ru')"
+                class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1877F2] text-white shadow-sm transition-all duration-150 active:scale-[0.97]">
+          RU
+        </button>
+        <button type="button" id="lang-btn-kz" onclick="setCabLang('kz')"
+                class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] transition-all duration-150 active:scale-[0.97]">
+          KZ
+        </button>
+      </div>
     </div>
   </div>
 </header>

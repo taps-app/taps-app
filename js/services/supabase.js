@@ -108,6 +108,19 @@ export async function updateClientFields(telegramId, fields) {
 }
 
 /**
+ * Inserts a manual balance credit/debit transaction row into Supabase `payments`.
+ */
+export async function insertPaymentTransaction(record) {
+  const sb = getSupabaseClient();
+  if (!sb || !record) return { data: null, error: null };
+  try {
+    return await sb.from('payments').insert(record);
+  } catch (err) {
+    return { data: null, error: err };
+  }
+}
+
+/**
  * Best-effort persistence of legal consent timestamp in Supabase `clients`
  * without breaking callers when RLS or optional columns differ.
  */

@@ -1,5 +1,6 @@
 import { loadComponents } from '../core/component-loader.js';
 import { getTokenPriceKzt } from '../core/config.js';
+import { refreshLucideIcons } from '../core/telegram.js';
 import { escapeHtml, extractAdsSuffix } from '../utils/formatters.js';
 import { showToast } from '../utils/toast.js';
 import { postAppsScript } from '../services/api.js';
@@ -7,6 +8,7 @@ import {
   fetchAllCrmRecords,
   fetchClientByTelegramId,
   getSession,
+  insertPaymentTransaction,
   signInWithEmail,
   signOutAdmin,
   updateCampaignById,
@@ -18,12 +20,24 @@ import {
 let allClients = [];
 let allPayments = [];
 let allCampaigns = [];
+let activeDrawerTelegramId = null;
 const pendingPaymentIds = new Set();
 
 function getClientBalance(client) {
   if (!client) return 0;
   const raw = client.balance !== undefined && client.balance !== null ? client.balance : client.balance_tokens;
   return Number(raw || 0);
+}
+
+function normalizeUsername(rawUsername) {
+  return String(rawUsername || '').trim().replace(/^@+/, '');
+}
+
+function getTelegramProfileUrl(client) {
+  const cleanUser = normalizeUsername(client && client.username);
+  if (cleanUser) return `https://t.me/${encodeURIComponent(cleanUser)}`;
+  if (client && client.telegram_id) return `tg://user?id=${encodeURIComponent(String(client.telegram_id))}`;
+  return '#';
 }
 
 function detectTariffFromAmount(subAmt, fallbackTariff = '') {
@@ -110,12 +124,24 @@ function resolveClientStatusMeta(client) {
   const hasSuffix = Boolean(extractAdsSuffix(client.ad_account_suffix || client.ads_id));
 
   if (rawStatus === 'rejected' || rawStatus === 'declined' || rawStatus.includes('отклон')) {
-    return { key: 'rejected', label: 'Отклонён', badgeClass: 'bg-red-50 text-red-600' };
+    return {
+      key: 'rejected',
+      label: 'Отклонён',
+      badgeClass: 'bg-red-50 text-red-700 border border-red-200'
+    };
   }
   if (rawStatus === 'active' || (hasSuffix && rawStatus !== 'unverified' && rawStatus !== 'pending')) {
-    return { key: 'active', label: 'Активен', badgeClass: 'bg-emerald-50 text-emerald-600' };
+    return {
+      key: 'active',
+      label: 'Активен',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+    };
   }
-  return { key: 'unverified', label: 'На проверке', badgeClass: 'bg-slate-100 text-slate-700' };
+  return {
+    key: 'unverified',
+    label: 'На проверке',
+    badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200'
+  };
 }
 
 function updateKpis() {
@@ -134,124 +160,122 @@ function updateKpis() {
 }
 
 function renderClients() {
-  const q = document.getElementById('client-search').value.trim().toLowerCase();
+  const searchEl = document.getElementById('client-search');
+  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
   const container = document.getElementById('clients-list');
+  if (!container) return;
+
   const filtered = allClients.filter(
     (c) =>
       !q ||
       (c.first_name || '').toLowerCase().includes(q) ||
       (c.username || '').toLowerCase().includes(q) ||
-      String(c.telegram_id).includes(q)
+      String(c.telegram_id).includes(q) ||
+      String(c.ad_account_suffix || c.ads_id || '').includes(q)
   );
 
   if (filtered.length === 0) {
     container.innerHTML =
-      '<div class="col-span-full bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280]">Клиенты не найдены</div>';
+      '<div class="crm-surface rounded-2xl p-10 text-center text-sm font-medium text-[#475569]">Клиенты не найдены</div>';
     return;
   }
 
-  container.innerHTML = filtered
+  const tokenPriceKzt = getTokenPriceKzt();
+
+  const rowsHtml = filtered
     .map((c) => {
+      const tid = escapeHtml(String(c.telegram_id));
       const cleanSuffix = extractAdsSuffix(c.ad_account_suffix || c.ads_id || '');
       const statusMeta = resolveClientStatusMeta(c);
       const subActive = Boolean(c.subscription_active);
-      const tariff = c.tariff || 'Start';
+      const tariff = escapeHtml(c.tariff || 'Start');
       const bal = getClientBalance(c);
+      const balKztApprox = bal * tokenPriceKzt;
+      const cleanUser = normalizeUsername(c.username);
+      const usernameHtml = cleanUser
+        ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+              class="text-xs font-semibold text-[#1877F2] hover:underline truncate inline-flex items-center gap-1">
+             @${escapeHtml(cleanUser)}
+           </a>`
+        : `<span class="text-xs font-medium text-[#64748B]">без @username</span>`;
+
       const legalAt = c.legal_accepted_at || c.accepted_terms_at || '';
       const legalAccepted = Boolean(c.legal_accepted || c.accepted_terms || legalAt);
-      const legalBadgeHtml = legalAccepted
-        ? `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-medium flex items-center justify-between gap-2">
-             <span>✅ Акцепт оферты и правил</span>
-             <span class="font-mono text-[10px]">${escapeHtml(legalAt ? formatPaymentDate(legalAt) : 'Подтверждён')}</span>
-           </div>`
-        : `<div class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-[#6B7280] text-[11px] flex items-center justify-between gap-2">
-             <span>Акцепт оферты</span>
-             <span class="text-[10px]">Не зафиксирован</span>
-           </div>`;
+      const legalPill = legalAccepted
+        ? `<span class="inline-block text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">Оферта ✓</span>`
+        : `<span class="inline-block text-[10px] font-semibold text-[#64748B] bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">Без акцепта</span>`;
 
       return `
-      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-3">
-        <div class="flex justify-between items-start gap-2">
-          <div class="min-w-0">
-            <div class="font-semibold text-sm truncate">${escapeHtml(c.first_name || 'Клиент')}</div>
-            <div class="text-xs text-[#1877F2] truncate">${escapeHtml(c.username || '—')} (ID: ${c.telegram_id})</div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-              subActive ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-700'
-            }">
-              ${subActive ? 'Подписка активна' : 'Без подписки'}
-            </span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${statusMeta.badgeClass}">
+        <tr onclick="openClientDrawer('${tid}')"
+            class="hover:bg-slate-50/90 cursor-pointer transition-colors group">
+          <td class="px-4 py-3.5 align-middle">
+            <div class="font-bold text-sm text-[#0F172A] leading-snug">${escapeHtml(c.first_name || 'Клиент')}</div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+              ${usernameHtml}
+              <span class="text-[11px] font-mono tabular-nums font-medium text-[#475569]">ID: ${tid}</span>
+              ${legalPill}
+            </div>
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap">
+            <div class="text-sm font-bold tabular-nums text-[#0F172A]">${bal.toLocaleString('ru-RU')} ток.</div>
+            <div class="text-[11px] font-medium tabular-nums text-[#475569]">$${bal.toLocaleString('ru-RU')} • ${balKztApprox.toLocaleString('ru-RU')} ₸</div>
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap">
+            <div class="flex flex-col items-start gap-1">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                subActive
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-slate-100 text-[#475569] border border-slate-200'
+              }">
+                ${subActive ? 'Активна' : 'Не активна'}
+              </span>
+              <span class="text-xs font-semibold text-[#0F172A] pl-0.5">Тариф: ${tariff}</span>
+            </div>
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${statusMeta.badgeClass}">
               ${statusMeta.label}
             </span>
-          </div>
-        </div>
-
-        <!-- Статус согласия с офертой -->
-        ${legalBadgeHtml}
-
-        <!-- Баланс и быстрое управление токенами -->
-        <div class="p-2.5 rounded-xl bg-[#F2F4F7] text-xs space-y-2">
-          <div class="flex justify-between items-center gap-2">
-            <span>Баланс: <strong>${bal.toLocaleString('ru-RU')} ток. ($${bal.toLocaleString('ru-RU')})</strong></span>
-            <span class="font-mono text-[#1877F2]">${cleanSuffix ? 'ADS ID: ' + escapeHtml(cleanSuffix) : 'ADS ID: —'}</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="number" id="bal-delta-${c.telegram_id}" min="1" step="1" placeholder="Кол-во ток. ($)"
-                   class="w-full px-2.5 py-1.5 rounded-lg bg-white text-xs text-[#0A0A0B] outline-none border border-slate-200/70 focus:border-[#1877F2]">
-            <button type="button" onclick="adjustClientBalance('${c.telegram_id}', 'add')"
-                    class="px-2.5 py-1.5 rounded-lg bg-[#1877F2] hover:opacity-95 text-white font-medium shrink-0">+</button>
-            <button type="button" onclick="adjustClientBalance('${c.telegram_id}', 'sub')"
-                    class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[#0A0A0B] font-medium shrink-0">−</button>
-          </div>
-        </div>
-
-        <!-- Управление подпиской и тарифом -->
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div>
-            <label class="block text-[10px] font-medium text-[#6B7280] mb-1">Подписка</label>
-            <select id="sub-select-${c.telegram_id}" onchange="saveClientCard('${c.telegram_id}')"
-                    class="w-full px-2.5 py-1.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
-              <option value="1" ${subActive ? 'selected' : ''}>Активна</option>
-              <option value="0" ${!subActive ? 'selected' : ''}>Не активна</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] font-medium text-[#6B7280] mb-1">Тариф</label>
-            <select id="tariff-select-${c.telegram_id}" onchange="saveClientCard('${c.telegram_id}')"
-                    class="w-full px-2.5 py-1.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
-              <option value="Start" ${tariff === 'Start' ? 'selected' : ''}>Start</option>
-              <option value="Optimal" ${tariff === 'Optimal' ? 'selected' : ''}>Optimal</option>
-              <option value="Scale" ${tariff === 'Scale' ? 'selected' : ''}>Scale</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Единое управление ADS ID и статусом аккаунта -->
-        <div class="space-y-2 pt-1 border-t border-slate-100 text-xs">
-          <label class="block font-medium text-[#6B7280]">Рекламный узел (6 цифр ADS ID) и статус:</label>
-          <div class="flex gap-2">
-            <input type="text" id="suffix-${c.telegram_id}" maxlength="6" value="${escapeHtml(cleanSuffix)}" placeholder="275765"
-                   class="w-full px-3 py-1.5 rounded-xl bg-[#F2F4F7] border border-transparent font-mono outline-none focus:bg-white focus:border-[#1877F2]">
-          </div>
-          <div class="flex items-center gap-2 pt-0.5">
-            <select id="status-select-${c.telegram_id}" onchange="saveClientCard('${c.telegram_id}')"
-                    class="flex-1 px-2.5 py-1.5 rounded-xl bg-[#F2F4F7] text-xs font-medium text-[#0A0A0B] outline-none">
-              <option value="unverified" ${statusMeta.key === 'unverified' ? 'selected' : ''}>На проверке</option>
-              <option value="active" ${statusMeta.key === 'active' ? 'selected' : ''}>Активен</option>
-              <option value="rejected" ${statusMeta.key === 'rejected' ? 'selected' : ''}>Отклонён</option>
-            </select>
-            <button type="button" id="save-btn-${c.telegram_id}" onclick="saveClientCard('${c.telegram_id}')"
-                    class="px-3.5 py-1.5 rounded-xl bg-[#1877F2] hover:opacity-95 disabled:opacity-60 text-white font-medium shrink-0 transition">
-              Сохранить
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap">
+            ${
+              cleanSuffix
+                ? `<span class="inline-block font-mono font-bold tabular-nums text-xs text-[#1877F2] bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">${escapeHtml(cleanSuffix)}</span>`
+                : `<span class="text-xs font-medium text-[#64748B]">—</span>`
+            }
+          </td>
+          <td class="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+            <button type="button" onclick="event.stopPropagation(); openClientDrawer('${tid}')"
+                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0F172A] group-hover:bg-[#1877F2] text-white text-xs font-semibold active:scale-[0.97] transition-all">
+              Управлять →
             </button>
-          </div>
-        </div>
-      </div>
-    `;
+          </td>
+        </tr>
+      `;
     })
     .join('');
+
+  container.innerHTML = `
+    <div class="crm-surface rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="crm-table min-w-[880px] w-full text-left border-collapse">
+          <thead>
+            <tr>
+              <th class="px-4 py-3">Клиент</th>
+              <th class="px-4 py-3">Баланс</th>
+              <th class="px-4 py-3">Подписка и Тариф</th>
+              <th class="px-4 py-3">Статус кабинета</th>
+              <th class="px-4 py-3">Рекламный узел</th>
+              <th class="px-4 py-3 text-right">Действие</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
 function renderPayments() {
@@ -259,23 +283,24 @@ function renderPayments() {
   if (!container) return;
 
   if (allPayments.length === 0) {
-    container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280]">Заявок нет</div>';
+    container.innerHTML = '<div class="crm-surface rounded-2xl p-10 text-center text-sm font-medium text-[#475569]">Заявок на пополнение нет</div>';
     return;
   }
 
-  container.innerHTML = allPayments
+  const rowsHtml = allPayments
     .map((p) => {
       const client = allClients.find((c) => String(c.telegram_id) === String(p.telegram_id));
       const clientName = client ? escapeHtml(client.first_name || 'Клиент') : 'Клиент';
+      const cleanUser = client ? normalizeUsername(client.username) : '';
       const status = String(p.status || 'Ожидает');
       const statusLower = status.toLowerCase();
       const isConfirmed = statusLower.includes('подтвержд');
       const isRejected = statusLower.includes('отклон');
       const badgeClass = isConfirmed
-        ? 'bg-emerald-50 text-emerald-600'
+        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
         : isRejected
-        ? 'bg-red-50 text-red-600'
-        : 'bg-amber-50 text-amber-700';
+        ? 'bg-red-50 text-red-700 border border-red-200'
+        : 'bg-amber-50 text-amber-800 border border-amber-200';
 
       const { subAmt, tokensToAdd } = parsePaymentParts(p);
       const breakdown =
@@ -286,36 +311,66 @@ function renderPayments() {
           : `Начисление: ${tokensToAdd.toLocaleString('ru-RU')} ток. ($${tokensToAdd.toLocaleString('ru-RU')})`;
       const dateStr = formatPaymentDate(p.created_at || p.date);
 
-      return `
-      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-2.5 text-xs">
-        <div class="flex justify-between items-start gap-2">
-          <div class="min-w-0">
-            <div class="font-semibold text-sm truncate">${clientName} <span class="text-xs font-normal text-[#6B7280]">(ID: ${p.telegram_id})</span></div>
-            <div class="text-[#1877F2] font-semibold mt-0.5">${Number(p.amount || 0).toLocaleString('ru-RU')} ₸</div>
-            <div class="text-[11px] text-[#6B7280] mt-0.5">${breakdown}</div>
-            ${dateStr ? `<div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(dateStr)}</div>` : ''}
-          </div>
-          <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${badgeClass}">${escapeHtml(status)}</span>
-        </div>
+      const actionsHtml =
+        !isConfirmed && !isRejected && p.id !== undefined
+          ? `<div class="flex items-center justify-end gap-1.5">
+               <button type="button" id="pay-confirm-btn-${p.id}" onclick="confirmPayment('${p.id}')"
+                       class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition">
+                 ✅ Подтвердить и начислить
+               </button>
+               <button type="button" id="pay-reject-btn-${p.id}" onclick="rejectPayment('${p.id}')"
+                       class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 disabled:opacity-60 text-red-700 text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition">
+                 ❌ Отклонить
+               </button>
+             </div>`
+          : `<span class="text-xs font-medium text-[#64748B]">Обработано</span>`;
 
-        ${
-          !isConfirmed && !isRejected && p.id !== undefined
-            ? `<div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-                <button type="button" id="pay-confirm-btn-${p.id}" onclick="confirmPayment('${p.id}')"
-                        class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-medium transition">
-                  Подтвердить и начислить ✓
-                </button>
-                <button type="button" id="pay-reject-btn-${p.id}" onclick="rejectPayment('${p.id}')"
-                        class="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-60 text-red-600 font-medium transition">
-                  Отклонить
-                </button>
-              </div>`
-            : ''
-        }
-      </div>
-    `;
+      return `
+        <tr class="hover:bg-slate-50/70 transition-colors">
+          <td class="px-4 py-3.5 align-middle">
+            <div class="font-bold text-sm text-[#0F172A]">${clientName}</div>
+            <div class="text-xs font-medium text-[#475569] mt-0.5 tabular-nums">
+              ${cleanUser ? `<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] hover:underline font-semibold">@${escapeHtml(cleanUser)}</a> • ` : ''}ID: ${escapeHtml(String(p.telegram_id || '—'))}
+            </div>
+          </td>
+          <td class="px-4 py-3.5 align-middle">
+            <div class="text-sm font-bold tabular-nums text-[#0F172A]">${Number(p.amount || 0).toLocaleString('ru-RU')} ₸</div>
+            <div class="text-xs font-medium text-[#475569] mt-0.5 max-w-xs">${breakdown}</div>
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap text-xs font-medium tabular-nums text-[#334155]">
+            ${escapeHtml(dateStr || '—')}
+          </td>
+          <td class="px-4 py-3.5 align-middle whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeClass}">${escapeHtml(status)}</span>
+          </td>
+          <td class="px-4 py-3.5 align-middle text-right whitespace-nowrap">
+            ${actionsHtml}
+          </td>
+        </tr>
+      `;
     })
     .join('');
+
+  container.innerHTML = `
+    <div class="crm-surface rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="crm-table min-w-[880px] w-full text-left border-collapse">
+          <thead>
+            <tr>
+              <th class="px-4 py-3">Клиент</th>
+              <th class="px-4 py-3">Сумма и состав</th>
+              <th class="px-4 py-3">Дата</th>
+              <th class="px-4 py-3">Статус</th>
+              <th class="px-4 py-3 text-right">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
 function renderCampaigns() {
@@ -323,61 +378,159 @@ function renderCampaigns() {
   if (!container) return;
 
   if (allCampaigns.length === 0) {
-    container.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-8 text-center text-xs text-[#6B7280]">РК нет</div>';
+    container.innerHTML = '<div class="crm-surface rounded-2xl p-10 text-center text-sm font-medium text-[#475569]">Заявок РК нет</div>';
     return;
   }
 
-  container.innerHTML = allCampaigns
-    .map(
-      (c) => `
-      <div class="bg-white rounded-3xl p-4 border border-slate-200/70 space-y-3 text-xs">
-        <div class="flex justify-between items-start gap-2">
-          <div>
-            <div class="font-semibold text-sm">${escapeHtml(c.first_name || 'Клиент')} <span class="text-[#1877F2] font-normal">${escapeHtml(c.username || '')}</span> (ID: ${c.telegram_id})</div>
-            <div class="text-[#6B7280]">Партнерский код: <code class="font-mono text-[#0A0A0B]">${escapeHtml(c.adcode || '—')}</code></div>
-          </div>
-          <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full ${
-            (c.status || '').includes('Запущен') || (c.status || '').includes('Активна')
-              ? 'bg-emerald-50 text-emerald-600'
-              : (c.status || '').includes('Приостановлен')
-              ? 'bg-amber-50 text-amber-700'
-              : (c.status || '').includes('Отклон')
-              ? 'bg-red-50 text-red-600'
-              : 'bg-slate-100 text-slate-700'
-          }">
-            ${escapeHtml(c.status || 'На модерации')}
-          </span>
-        </div>
+  const rowsHtml = allCampaigns
+    .map((c) => {
+      const statusText = String(c.status || 'На модерации');
+      const badgeClass =
+        statusText.includes('Запущен') || statusText.includes('Активна')
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : statusText.includes('Приостановлен')
+          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+          : statusText.includes('Отклон')
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : 'bg-slate-100 text-[#334155] border border-slate-200';
+      const cid = escapeHtml(String(c.id ?? ''));
+      const tid = escapeHtml(String(c.telegram_id ?? ''));
 
-        <div class="p-2.5 rounded-xl bg-[#F2F4F7] space-y-1">
-          <div>Ссылка: <a href="${escapeHtml(c.link || '#')}" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] underline truncate inline-block max-w-full">${escapeHtml(c.link || '—')}</a></div>
-          <div>ГЕО: ${escapeHtml(c.city || '—')} | Аудитория: Пол: ${escapeHtml(c.gender || 'Все')}, Возраст: ${escapeHtml(c.age || '—')}</div>
-          <div>Бюджет / Лимит: <strong>${escapeHtml(String(c.budget || '—'))}</strong></div>
-        </div>
-
-        <!-- Управление статусом конкретной кампании по id -->
-        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
-          <button type="button" onclick="updateCampaignStatus('${escapeHtml(c.id ?? '')}', '${c.telegram_id}', 'Запущено')"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11px] transition">
-            ▶ Запущено
-          </button>
-          <button type="button" onclick="updateCampaignStatus('${escapeHtml(c.id ?? '')}', '${c.telegram_id}', 'Приостановлено')"
-                  class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium text-[11px] transition">
-            ⏸ Пауза
-          </button>
-          <button type="button" onclick="updateCampaignStatus('${escapeHtml(c.id ?? '')}', '${c.telegram_id}', 'На модерации')"
-                  class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium text-[11px] transition">
-            ⏳ На модерации
-          </button>
-          <button type="button" onclick="updateCampaignStatus('${escapeHtml(c.id ?? '')}', '${c.telegram_id}', 'Отклонена')"
-                  class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-medium text-[11px] transition">
-            ❌ Отклонить
-          </button>
-        </div>
-      </div>
-    `
-    )
+      return `
+        <tr class="hover:bg-slate-50/70 transition-colors">
+          <td class="px-4 py-3.5 align-top">
+            <div class="font-bold text-sm text-[#0F172A]">${escapeHtml(c.first_name || 'Клиент')}</div>
+            <div class="text-xs font-medium text-[#475569] mt-0.5 tabular-nums">
+              ${c.username ? `<span class="text-[#1877F2] font-semibold">${escapeHtml(c.username)}</span> • ` : ''}ID: ${tid}
+            </div>
+            <div class="mt-1.5 inline-block text-[11px] font-mono font-bold text-[#0F172A] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+              AdCode: ${escapeHtml(c.adcode || '—')}
+            </div>
+          </td>
+          <td class="px-4 py-3.5 align-top text-xs text-[#334155] space-y-1 max-w-xs">
+            <div class="truncate">
+              <span class="font-semibold text-[#0F172A]">Ссылка:</span>
+              <a href="${escapeHtml(c.link || '#')}" target="_blank" rel="noopener noreferrer" class="text-[#1877F2] font-medium hover:underline">
+                ${escapeHtml(c.link || '—')}
+              </a>
+            </div>
+            <div><span class="font-semibold text-[#0F172A]">ГЕО:</span> ${escapeHtml(c.city || '—')}</div>
+            <div><span class="font-semibold text-[#0F172A]">Аудитория:</span> ${escapeHtml(c.gender || 'Все')}, ${escapeHtml(c.age || '—')}</div>
+          </td>
+          <td class="px-4 py-3.5 align-top whitespace-nowrap">
+            <div class="text-xs font-bold tabular-nums text-[#0F172A]">${escapeHtml(String(c.budget || '—'))}</div>
+          </td>
+          <td class="px-4 py-3.5 align-top whitespace-nowrap">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeClass}">
+              ${escapeHtml(statusText)}
+            </span>
+          </td>
+          <td class="px-4 py-3.5 align-top text-right">
+            <div class="flex flex-wrap justify-end gap-1.5 min-w-[230px]">
+              <button type="button" onclick="updateCampaignStatus('${cid}', '${tid}', 'Запущено')"
+                      class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] active:scale-[0.97] transition">
+                ▶ Запущено
+              </button>
+              <button type="button" onclick="updateCampaignStatus('${cid}', '${tid}', 'Приостановлено')"
+                      class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-[11px] active:scale-[0.97] transition">
+                ⏸ Пауза
+              </button>
+              <button type="button" onclick="updateCampaignStatus('${cid}', '${tid}', 'На модерации')"
+                      class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#0F172A] font-semibold text-[11px] active:scale-[0.97] transition">
+                ⏳ На модерации
+              </button>
+              <button type="button" onclick="updateCampaignStatus('${cid}', '${tid}', 'Отклонена')"
+                      class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-semibold text-[11px] active:scale-[0.97] transition">
+                ❌ Отклонить
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
     .join('');
+
+  container.innerHTML = `
+    <div class="crm-surface rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="crm-table min-w-[960px] w-full text-left border-collapse">
+          <thead>
+            <tr>
+              <th class="px-4 py-3">Клиент и AdCode</th>
+              <th class="px-4 py-3">Параметры РК</th>
+              <th class="px-4 py-3">Бюджет</th>
+              <th class="px-4 py-3">Статус</th>
+              <th class="px-4 py-3 text-right">Управление</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function populateClientDrawer(client) {
+  if (!client) return;
+  const tid = String(client.telegram_id);
+  const cleanSuffix = extractAdsSuffix(client.ad_account_suffix || client.ads_id || '');
+  const statusMeta = resolveClientStatusMeta(client);
+  const subActive = Boolean(client.subscription_active);
+  const tariff = client.tariff || 'Start';
+  const bal = getClientBalance(client);
+  const tokenPriceKzt = getTokenPriceKzt();
+  const cleanUser = normalizeUsername(client.username);
+
+  document.getElementById('drawer-client-name').innerText = client.first_name || 'Клиент';
+
+  const statusPill = document.getElementById('drawer-client-status-pill');
+  statusPill.innerText = statusMeta.label;
+  statusPill.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${statusMeta.badgeClass}`;
+
+  document.getElementById('drawer-client-username').innerText = cleanUser ? `@${cleanUser}` : 'без @username';
+  document.getElementById('drawer-client-tid').innerText = `ID: ${tid}`;
+
+  const legalAt = client.legal_accepted_at || client.accepted_terms_at || '';
+  const legalAccepted = Boolean(client.legal_accepted || client.accepted_terms || legalAt);
+  const legalEl = document.getElementById('drawer-client-legal');
+  if (legalEl) {
+    legalEl.innerText = legalAccepted
+      ? legalAt
+        ? `Принята (${formatPaymentDate(legalAt)})`
+        : 'Подтверждена'
+      : 'Не зафиксирована';
+    legalEl.className = legalAccepted
+      ? 'font-semibold tabular-nums text-emerald-700 text-right'
+      : 'font-semibold text-[#64748B] text-right';
+  }
+
+  const tgWriteBtn = document.getElementById('drawer-tg-write-btn');
+  if (tgWriteBtn) {
+    tgWriteBtn.href = getTelegramProfileUrl(client);
+  }
+
+  document.getElementById('drawer-current-balance').innerText =
+    `${bal.toLocaleString('ru-RU')} ток. ($${bal.toLocaleString('ru-RU')} • ≈ ${(bal * tokenPriceKzt).toLocaleString('ru-RU')} ₸)`;
+
+  const balInput = document.getElementById('drawer-bal-amount');
+  if (balInput) balInput.value = '';
+
+  const subSelect = document.getElementById('drawer-sub-select');
+  if (subSelect) subSelect.value = subActive ? '1' : '0';
+
+  const tariffSelect = document.getElementById('drawer-tariff-select');
+  if (tariffSelect) {
+    const hasOpt = Array.from(tariffSelect.options).some((opt) => opt.value === tariff);
+    tariffSelect.value = hasOpt ? tariff : 'Start';
+  }
+
+  const suffixInput = document.getElementById('drawer-suffix-input');
+  if (suffixInput) suffixInput.value = cleanSuffix;
+
+  const statusSelect = document.getElementById('drawer-status-select');
+  if (statusSelect) statusSelect.value = statusMeta.key;
 }
 
 async function syncClientToScript(payload) {
@@ -414,6 +567,11 @@ async function refreshAllData() {
     renderClients();
     renderPayments();
     renderCampaigns();
+    if (activeDrawerTelegramId) {
+      const activeClient = allClients.find((c) => String(c.telegram_id) === String(activeDrawerTelegramId));
+      if (activeClient) populateClientDrawer(activeClient);
+    }
+    refreshLucideIcons();
   } finally {
     if (refreshBtn) {
       refreshBtn.disabled = false;
@@ -433,6 +591,7 @@ async function checkAuthAndBoot() {
     document.getElementById('auth-screen').classList.remove('hidden');
     document.getElementById('crm-app').classList.add('hidden');
   }
+  refreshLucideIcons();
 }
 
 function registerControlGlobals() {
@@ -447,32 +606,137 @@ function registerControlGlobals() {
   window.switchTab = function (tab) {
     ['clients', 'payments', 'campaigns'].forEach((t) => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      document.getElementById('tab-btn-' + t).className =
-        t === tab
-          ? 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#1877F2] text-white'
-          : 'py-2.5 px-3 rounded-xl text-xs font-medium text-[#6B7280]';
+      const btn = document.getElementById('tab-btn-' + t);
+      const badge = document.getElementById('badge-' + t);
+      if (t === tab) {
+        btn.className =
+          'py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0F172A] text-white shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all';
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-white/20 text-white';
+        }
+      } else {
+        btn.className =
+          'py-2.5 px-3 rounded-xl text-xs font-semibold text-[#334155] hover:bg-slate-100 flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all';
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums bg-slate-200 text-[#0F172A]';
+        }
+      }
     });
   };
 
-  window.saveClientCard = async function (tid) {
-    const inputEl = document.getElementById(`suffix-${tid}`);
-    const selectEl = document.getElementById(`status-select-${tid}`);
-    const subEl = document.getElementById(`sub-select-${tid}`);
-    const tariffEl = document.getElementById(`tariff-select-${tid}`);
-    const saveBtn = document.getElementById(`save-btn-${tid}`);
+  window.openClientDrawer = function (tid) {
+    const client = allClients.find((c) => String(c.telegram_id) === String(tid));
+    if (!client) return;
+    activeDrawerTelegramId = String(client.telegram_id);
+    populateClientDrawer(client);
+    const backdrop = document.getElementById('client-drawer-backdrop');
+    if (backdrop) backdrop.classList.remove('hidden');
+    refreshLucideIcons();
+  };
 
-    const cleanSuffix = extractAdsSuffix(inputEl ? inputEl.value : '');
-    if (inputEl) inputEl.value = cleanSuffix;
-    const accountStatus = selectEl ? selectEl.value : cleanSuffix ? 'active' : 'unverified';
-    const extraFields = {};
-    if (subEl) extraFields.subscription_active = subEl.value === '1';
-    if (tariffEl) extraFields.tariff = tariffEl.value;
+  window.closeClientDrawer = function () {
+    activeDrawerTelegramId = null;
+    const backdrop = document.getElementById('client-drawer-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+  };
+
+  window.setDrawerBalancePreset = function (val) {
+    const input = document.getElementById('drawer-bal-amount');
+    if (input) input.value = String(val);
+  };
+
+  window.applyDrawerBalanceAdjustment = async function () {
+    if (!activeDrawerTelegramId) return;
+    const tid = activeDrawerTelegramId;
+    const inputEl = document.getElementById('drawer-bal-amount');
+    const applyBtn = document.getElementById('drawer-bal-apply-btn');
+    const delta = Number(inputEl ? inputEl.value : 0);
+
+    if (!Number.isFinite(delta) || delta === 0) {
+      showToast('Введите сумму начисления или списания (не 0)');
+      return;
+    }
+
+    const client = allClients.find((c) => String(c.telegram_id) === tid);
+    if (!client) return;
+
+    const currentBal = getClientBalance(client);
+    const nextBal = Math.max(0, currentBal + delta);
+    const actualDelta = nextBal - currentBal;
+
+    if (applyBtn) {
+      applyBtn.disabled = true;
+      applyBtn.innerText = 'Применение...';
+    }
+
+    try {
+      const { error } = await updateClientFields(tid, { balance: nextBal, balance_tokens: nextBal });
+      if (error) {
+        showToast('Ошибка: ' + error.message);
+        return;
+      }
+
+      const txLabel =
+        actualDelta >= 0
+          ? `Ручное начисление CRM (+${Math.abs(actualDelta).toLocaleString('ru-RU')} ток.)`
+          : `Ручное списание CRM (−${Math.abs(actualDelta).toLocaleString('ru-RU')} ток.)`;
+
+      const { error: txErr } = await insertPaymentTransaction({
+        telegram_id: tid,
+        amount: actualDelta,
+        type: actualDelta >= 0 ? 'credit' : 'debit',
+        breakdown: txLabel,
+        status: 'Подтверждён'
+      });
+      if (txErr) {
+        console.warn('Payments log warning:', txErr.message || txErr);
+      }
+
+      const syncRes = await syncClientToScript({
+        action: 'update_client_balance',
+        telegram_id: tid,
+        balance: nextBal,
+        balance_tokens: nextBal,
+        delta: actualDelta
+      });
+
+      showToast(
+        syncRes.unknownAction
+          ? `Баланс обновлён в Supabase: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
+          : `Баланс обновлён и зафиксирован: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
+      );
+      await refreshAllData();
+    } finally {
+      if (applyBtn) {
+        applyBtn.disabled = false;
+        applyBtn.innerText = 'Начислить / Списать баланс';
+      }
+    }
+  };
+
+  window.saveDrawerClientSettings = async function () {
+    if (!activeDrawerTelegramId) return;
+    const tid = activeDrawerTelegramId;
+    const suffixEl = document.getElementById('drawer-suffix-input');
+    const statusEl = document.getElementById('drawer-status-select');
+    const subEl = document.getElementById('drawer-sub-select');
+    const tariffEl = document.getElementById('drawer-tariff-select');
+    const saveBtn = document.getElementById('drawer-save-btn');
+
+    const cleanSuffix = extractAdsSuffix(suffixEl ? suffixEl.value : '');
+    if (suffixEl) suffixEl.value = cleanSuffix;
+    const accountStatus = statusEl ? statusEl.value : cleanSuffix ? 'active' : 'unverified';
+    const extraFields = {
+      subscription_active: subEl ? subEl.value === '1' : false,
+      tariff: tariffEl ? tariffEl.value : 'Start'
+    };
 
     if (saveBtn) {
       saveBtn.disabled = true;
-      saveBtn.innerText = 'Сохранение...';
+      saveBtn.innerHTML =
+        '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Сохранение...</span>';
+      refreshLucideIcons();
     }
-    if (selectEl) selectEl.disabled = true;
 
     try {
       const { error } = await updateClientAccountStatus(tid, accountStatus, cleanSuffix, extraFields);
@@ -490,48 +754,14 @@ function registerControlGlobals() {
         ...extraFields
       });
 
-      if (saveBtn) saveBtn.innerText = 'Сохранено ✓';
-      showToast('Сохранено ✓');
-      await new Promise((resolve) => setTimeout(resolve, 450));
+      showToast('Настройки клиента сохранены ✓');
       await refreshAllData();
     } finally {
-      if (saveBtn) saveBtn.disabled = false;
-      if (selectEl) selectEl.disabled = false;
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<span>Сохранить настройки клиента</span>';
+      }
     }
-  };
-
-  window.adjustClientBalance = async function (tid, mode) {
-    const inputEl = document.getElementById(`bal-delta-${tid}`);
-    const delta = Number(inputEl ? inputEl.value : 0);
-    if (!delta || delta <= 0) {
-      showToast('Введите сумму больше 0');
-      return;
-    }
-    const client = allClients.find((c) => String(c.telegram_id) === String(tid));
-    if (!client) return;
-
-    const currentBal = getClientBalance(client);
-    const nextBal = mode === 'add' ? currentBal + delta : Math.max(0, currentBal - delta);
-
-    const { error } = await updateClientFields(tid, { balance: nextBal, balance_tokens: nextBal });
-    if (error) {
-      showToast('Ошибка: ' + error.message);
-      return;
-    }
-
-    const syncRes = await syncClientToScript({
-      action: 'update_client_balance',
-      telegram_id: tid,
-      balance: nextBal,
-      balance_tokens: nextBal
-    });
-
-    showToast(
-      syncRes.unknownAction
-        ? `Баланс в Supabase обновлён: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
-        : `Баланс обновлён: ${nextBal.toLocaleString('ru-RU')} ток. ✓`
-    );
-    await refreshAllData();
   };
 
   window.confirmPayment = async function (paymentId) {
@@ -681,6 +911,7 @@ async function bootControlPage() {
   try {
     await loadComponents();
     registerControlGlobals();
+    refreshLucideIcons();
 
     const loginForm = document.getElementById('admin-login-form');
     if (loginForm) {

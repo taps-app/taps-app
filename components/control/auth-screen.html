@@ -1,8 +1,8 @@
 <!-- ЭКРАН АВТОРИЗАЦИИ -->
-<div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
-  <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-slate-200/80 shadow-sm space-y-5">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-[12px] bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-xs shrink-0">
+<div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-[#F4F6F9]">
+  <div class="crm-surface rounded-2xl max-w-sm w-full p-6 space-y-5">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] flex items-center justify-center shadow-sm shrink-0">
         <svg class="w-6 h-6" viewBox="0 0 100 100" fill="none">
           <path d="M 78.7 46.0 A 29 29 0 1 1 56.0 21.6" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
           <circle cx="50" cy="50" r="11" fill="#FFFFFF"/>
@@ -10,25 +10,25 @@
         </svg>
       </div>
       <div>
-        <div class="font-semibold text-xl tracking-[-0.035em] text-[#0A0A0B] leading-none">taps CRM</div>
-        <div class="text-[11px] font-medium text-[#6B7280] mt-1">Вход для администратора</div>
+        <div class="font-bold text-xl tracking-[-0.03em] text-[#0F172A] leading-none">taps CRM</div>
+        <div class="text-xs font-medium text-[#475569] mt-1">Вход для администратора</div>
       </div>
     </div>
 
-    <form id="admin-login-form" class="space-y-3.5">
+    <form id="admin-login-form" class="space-y-4">
       <div>
-        <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Email</label>
+        <label class="block text-xs font-semibold text-[#0F172A] mb-1.5">Email</label>
         <input type="email" id="login-email" required placeholder="biponay0625@gmail.com"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] outline-none">
+               class="crm-input w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B]">
       </div>
       <div>
-        <label class="block text-xs font-medium text-[#0A0A0B] mb-1">Пароль</label>
+        <label class="block text-xs font-semibold text-[#0F172A] mb-1.5">Пароль</label>
         <input type="password" id="login-password" required placeholder="••••••••"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] border border-transparent text-sm text-[#0A0A0B] focus:bg-white focus:border-[#1877F2] outline-none">
+               class="crm-input w-full px-3.5 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B]">
       </div>
-      <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600"></div>
+      <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700"></div>
       <button type="submit" id="login-submit-btn"
-              class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-b from-[#2B8BFF] to-[#1877F2] hover:opacity-95 transition font-semibold text-xs text-white shadow-xs">
+              class="w-full min-h-[46px] py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 active:scale-[0.98] transition-all font-semibold text-xs text-white shadow-sm">
         Войти в панель управления →
       </button>
     </form>

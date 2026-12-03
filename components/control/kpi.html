@@ -1,18 +1,41 @@
-<section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70">
-    <div class="text-[11px] font-medium text-[#6B7280]">Всего клиентов</div>
-    <div id="kpi-clients" class="text-xl font-semibold text-[#0A0A0B] mt-0.5">0</div>
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+  <div class="crm-surface rounded-2xl p-4 flex items-center justify-between gap-2">
+    <div>
+      <div class="text-xs font-semibold text-[#475569]">Всего клиентов</div>
+      <div id="kpi-clients" class="text-2xl font-bold text-[#0F172A] tabular-nums tracking-[-0.02em] mt-1">0</div>
+    </div>
+    <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-[#0F172A] flex items-center justify-center shrink-0">
+      <i data-lucide="users" class="w-5 h-5 stroke-[1.9]"></i>
+    </div>
   </div>
-  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70">
-    <div class="text-[11px] font-medium text-[#6B7280]">Активных подписок</div>
-    <div id="kpi-subs" class="text-xl font-semibold text-[#10B981] mt-0.5">0</div>
+
+  <div class="crm-surface rounded-2xl p-4 flex items-center justify-between gap-2">
+    <div>
+      <div class="text-xs font-semibold text-[#475569]">Активных подписок</div>
+      <div id="kpi-subs" class="text-2xl font-bold text-emerald-700 tabular-nums tracking-[-0.02em] mt-1">0</div>
+    </div>
+    <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+      <i data-lucide="check-circle-2" class="w-5 h-5 stroke-[1.9]"></i>
+    </div>
   </div>
-  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70">
-    <div class="text-[11px] font-medium text-[#6B7280]">Ожидают оплаты</div>
-    <div id="kpi-pending-pay" class="text-xl font-semibold text-amber-600 mt-0.5">0</div>
+
+  <div class="crm-surface rounded-2xl p-4 flex items-center justify-between gap-2">
+    <div>
+      <div class="text-xs font-semibold text-[#475569]">Ожидают оплаты</div>
+      <div id="kpi-pending-pay" class="text-2xl font-bold text-amber-700 tabular-nums tracking-[-0.02em] mt-1">0</div>
+    </div>
+    <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+      <i data-lucide="clock" class="w-5 h-5 stroke-[1.9]"></i>
+    </div>
   </div>
-  <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70">
-    <div class="text-[11px] font-medium text-[#6B7280]">РК на модерации</div>
-    <div id="kpi-pending-rk" class="text-xl font-semibold text-[#1877F2] mt-0.5">0</div>
+
+  <div class="crm-surface rounded-2xl p-4 flex items-center justify-between gap-2">
+    <div>
+      <div class="text-xs font-semibold text-[#475569]">РК на модерации</div>
+      <div id="kpi-pending-rk" class="text-2xl font-bold text-[#1877F2] tabular-nums tracking-[-0.02em] mt-1">0</div>
+    </div>
+    <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#1877F2] flex items-center justify-center shrink-0">
+      <i data-lucide="zap" class="w-5 h-5 stroke-[1.9]"></i>
+    </div>
   </div>
 </section>

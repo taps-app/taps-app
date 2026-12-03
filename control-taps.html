@@ -6,23 +6,26 @@
   <title>taps — Панель управления (CRM)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base/global.css">
+  <link rel="stylesheet" href="css/base/animations.css">
   <link rel="stylesheet" href="css/pages/control.css">
 </head>
-<body class="antialiased min-h-screen flex flex-col pb-12">
+<body class="antialiased min-h-screen flex flex-col pb-12 text-[#0F172A]">
 
   <div data-component="components/control/auth-screen.html"></div>
 
   <div id="crm-app" class="hidden flex-1 flex flex-col">
     <div data-component="components/control/header.html"></div>
 
-    <main class="max-w-5xl w-full mx-auto px-4 pt-4 space-y-4">
+    <main class="max-w-6xl w-full mx-auto px-4 pt-5 space-y-5">
       <div data-component="components/control/kpi.html"></div>
       <div data-component="components/control/tabs.html"></div>
     </main>
   </div>
 
+  <div data-component="components/control/client-drawer.html"></div>
   <div data-component="components/control/toast.html"></div>
 
   <script type="module" src="js/pages/control.js"></script>

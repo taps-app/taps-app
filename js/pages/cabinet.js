@@ -31,6 +31,42 @@ import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 let isRefreshing = false;
 let lastRefreshAt = 0;
 
+function renderOwnerAdminControl() {
+  const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+    ? window.Telegram.WebApp.initDataUnsafe.user
+    : null;
+  const isOwner = Boolean(
+    tgUser &&
+      (String(tgUser.id) === '1463087181' ||
+        String(tgUser.username || '').toLowerCase() === 'dattabanee')
+  );
+
+  const headerSlot = document.getElementById('owner-crm-slot');
+  const drawerSlot = document.getElementById('owner-crm-drawer-slot');
+
+  if (isOwner) {
+    if (headerSlot) {
+      headerSlot.className = 'inline-flex';
+      headerSlot.innerHTML =
+        '<a href="control-taps.html" id="owner-crm-header-btn" class="px-2.5 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-[11px] font-semibold whitespace-nowrap active:scale-[0.97] transition-all shadow-2xs">CRM Админка ↗</a>';
+    }
+    if (drawerSlot) {
+      drawerSlot.className = 'block';
+      drawerSlot.innerHTML =
+        '<a href="control-taps.html" id="owner-crm-drawer-btn" class="w-full py-2.5 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-xs font-semibold text-white flex items-center justify-center gap-2 active:scale-[0.97] transition-all">CRM Админка ↗</a>';
+    }
+  } else {
+    if (headerSlot) {
+      headerSlot.className = 'hidden';
+      headerSlot.innerHTML = '';
+    }
+    if (drawerSlot) {
+      drawerSlot.className = 'hidden';
+      drawerSlot.innerHTML = '';
+    }
+  }
+}
+
 function resolveBalanceValue(source = {}) {
   if (source.balance !== undefined && source.balance !== null && Number(source.balance) > 0) {
     return Number(source.balance);
@@ -234,6 +270,7 @@ async function bootCabinetPage() {
     localStorage.removeItem('taps_topups_' + uidKey);
 
     window.setCabLang(cabinetState.currentLang);
+    renderOwnerAdminControl();
     refreshLucideIcons();
     enableAutoAnimate([
       '#cab-campaigns-list',
