@@ -19,14 +19,14 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step2">2. Рекламный баланс (токены TAPS, от 10 шт.)</label>
-        <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1" value="30"
+        <label class="block text-xs font-medium text-[#0A0A0B] mb-1" data-i18n="topup_step2">2. Рекламный баланс (токены TAPS, от 70 шт.)</label>
+        <input type="number" id="topup-amount-input" oninput="updateTopupCalc()" min="0" step="1" value="70"
                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F4F7] text-sm font-semibold text-[#0A0A0B] outline-none focus:bg-white focus:border-[#1877F2] border border-transparent">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mt-2">
-          <button type="button" onclick="setTopupPreset(10)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">10 ток. ($10)</button>
-          <button type="button" onclick="setTopupPreset(30)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">30 ток. ($30)</button>
-          <button type="button" onclick="setTopupPreset(50)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">50 ток. ($50)</button>
+          <button type="button" onclick="setTopupPreset(70)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">70 ток. ($70)</button>
           <button type="button" onclick="setTopupPreset(100)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">100 ток. ($100)</button>
+          <button type="button" onclick="setTopupPreset(150)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">150 ток. ($150)</button>
+          <button type="button" onclick="setTopupPreset(300)" class="px-2 py-1.5 rounded-lg bg-[#F2F4F7] text-[11px] font-medium text-[#0A0A0B] hover:bg-slate-200 whitespace-nowrap text-center">300 ток. ($300)</button>
         </div>
       </div>
 
@@ -37,16 +37,16 @@
         </div>
         <div class="flex justify-between items-start gap-2">
           <span class="text-[#6B7280] shrink-0" data-i18n="calc_bal_lbl">Выбрано:</span>
-          <span id="calc-bal-display" class="font-medium text-[#0A0A0B] text-right">30 токенов TAPS (= $30 рекламного бюджета)</span>
+          <span id="calc-bal-display" class="font-medium text-[#0A0A0B] text-right">70 токенов TAPS (= $70 рекламного бюджета)</span>
         </div>
         <div class="flex justify-between gap-2 text-[11px] text-[#6B7280]">
           <span data-i18n="calc_bal_kzt_lbl">Стоимость токенов в ₸:</span>
-          <span id="calc-bal-kzt-display" class="font-medium text-[#0A0A0B]">19 950 ₸</span>
+          <span id="calc-bal-kzt-display" class="font-medium text-[#0A0A0B]">50 750 ₸</span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-slate-200/80">
           <span class="font-semibold text-[#0A0A0B]" data-i18n="calc_tot_lbl">Итого к оплате:</span>
           <div class="flex items-center gap-2">
-            <span id="calc-total-display" class="text-base font-semibold text-[#1877F2]">34 950 ₸</span>
+            <span id="calc-total-display" class="text-base font-semibold text-[#1877F2]">65 750 ₸</span>
             <button type="button" id="copy-total-btn" onclick="copyTopupTotal()"
                     class="text-[11px] font-medium text-[#6B7280] bg-white border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100" data-i18n="btn_copy">
               Копия
@@ -54,12 +54,12 @@
           </div>
         </div>
         <p class="text-[10px] text-[#6B7280] pt-1.5 border-t border-slate-200/70 leading-relaxed" data-i18n="topup_token_note">
-          В стоимость 1 токена ($1 бюджета в Meta) уже включены официальный рекламный шлюз, налоги, эквайринг и защита от колебаний курса.
+          В стоимость 1 токена ($1 бюджета в Meta) уже включены 16% НДС Meta, комиссии Kaspi, налоги и защита от колебаний курса.
         </p>
       </div>
 
       <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-800 leading-relaxed" id="topup-manual-notice">
-        Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">34 950 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
+        Перейдите по ссылке Kaspi Pay и введите итоговую сумму <span id="calc-manual-hint" class="font-semibold">65 750 ₸</span> вручную. После оплаты обязательно отправьте чек нам на WhatsApp либо в Telegram.
       </div>
 
       <div class="space-y-2 pt-0.5">

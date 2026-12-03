@@ -1,5 +1,5 @@
 import { getTelegramUser, openExternalLink } from '../core/telegram.js';
-import { TOKEN_PRICE_KZT, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { getTokenPriceKzt, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { validateBillingAmount } from '../utils/validators.js';
 import { getSavedTelegramId } from '../services/auth.js';
@@ -69,11 +69,12 @@ export function updateBillingTokenPreview() {
   const previewEl = document.getElementById('b-tokens-preview');
   if (!previewEl) return;
   const amount = Math.max(0, Number(amtEl && amtEl.value ? amtEl.value : 200000));
-  const estTokens = Math.floor(amount / TOKEN_PRICE_KZT);
+  const tokenPriceKzt = getTokenPriceKzt();
+  const estTokens = Math.floor(amount / tokenPriceKzt);
   const isKz = cabinetState.currentLang === 'kz';
   previewEl.innerText = isKz
-    ? `≈ ${estTokens.toLocaleString('ru-RU')} TAPS токен ($${estTokens.toLocaleString('ru-RU')} бюджет • ${TOKEN_PRICE_KZT} ₸/токен)`
-    : `≈ ${estTokens.toLocaleString('ru-RU')} токенов TAPS ($${estTokens.toLocaleString('ru-RU')} бюджета • ${TOKEN_PRICE_KZT} ₸/токен)`;
+    ? `≈ ${estTokens.toLocaleString('ru-RU')} TAPS токен ($${estTokens.toLocaleString('ru-RU')} бюджет • ${tokenPriceKzt} ₸/токен)`
+    : `≈ ${estTokens.toLocaleString('ru-RU')} токенов TAPS ($${estTokens.toLocaleString('ru-RU')} бюджета • ${tokenPriceKzt} ₸/токен)`;
 }
 
 /**
@@ -95,7 +96,7 @@ export function initBilling() {
     const amount = Number(document.getElementById('b-amount').value);
     if (!validateBillingAmount(amount, lang)) return;
 
-    const estTokens = Math.floor(amount / TOKEN_PRICE_KZT);
+    const estTokens = Math.floor(amount / getTokenPriceKzt());
     const user = getTelegramUser();
     const company = document.getElementById('b-company').value.trim();
     const bin = document.getElementById('b-bin').value.trim();

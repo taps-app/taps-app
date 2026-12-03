@@ -1,4 +1,4 @@
-import { MIN_TOKEN_TOPUP, TOKEN_PRICE_KZT } from '../core/config.js';
+import { getTokenPriceKzt, MIN_TOKEN_TOPUP } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
@@ -51,7 +51,7 @@ export function renderFinanceSummary(data = {}) {
 
   const rateEl = document.getElementById('fin-rate-val');
   if (rateEl) {
-    rateEl.innerText = data.token_rate || `1 токен TAPS = $1 (${TOKEN_PRICE_KZT} ₸)`;
+    rateEl.innerText = data.token_rate || `1 токен TAPS = $1 (${getTokenPriceKzt()} ₸)`;
   }
 }
 

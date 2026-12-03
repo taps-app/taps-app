@@ -16,8 +16,21 @@ export const WHATSAPP_SUPPORT_PHONE = '77783908519';
 
 // Модель токенизации: 1 токен TAPS = $1 чистого рекламного бюджета в Meta Ads
 export const USD_RATE = 500; // Базовый курс USD (₸)
-export const USD_BUFFER_KZT = 50; // Защитный буфер от колебаний курса USD (₸)
-export const TOKEN_PRICE_KZT = 665; // Итоговая цена 1 токена в ₸ (включает шлюз Meta, налоги, эквайринг и валютный буфер)
-export const MIN_TOKEN_TOPUP = 10; // Минимальное пополнение баланса (10 токенов = $10)
+export const META_VAT_RATE = 0.16; // 16% НДС Meta
+export const USD_BUFFER_KZT = 50; // Буфер и базовая маржа с каждого доллара (₸)
+export const INFLOW_RESERVE_RATE = 0.13; // 8% Kaspi Red + 1% Kaspi Pay + 4% налог ИП
+
+/**
+ * Dynamically calculates selling price of 1 TAPS token ($1 ad spend) in KZT
+ * rounded up to the nearest 5 KZT. Returns 725 KZT at USD_RATE = 500.
+ * @param {number} [usdRate=USD_RATE]
+ * @returns {number}
+ */
+export function getTokenPriceKzt(usdRate = USD_RATE) {
+  return Math.ceil(((usdRate * (1 + META_VAT_RATE)) + USD_BUFFER_KZT) / (1 - INFLOW_RESERVE_RATE) / 5) * 5;
+}
+
+export const TOKEN_PRICE_KZT = getTokenPriceKzt();
+export const MIN_TOKEN_TOPUP = 70; // Минимальное пополнение 70 токенов = 7 дней по $10/день (прибыль от 7 000 ₸)
 export const MIN_DAILY_TOKEN_BUDGET = 10; // Минимальный дневной лимит РК (10 токенов/день = $10/день)
 export const BATTERY_MAX_TOKENS = 200; // 100% шкалы контроля бюджета (200 токенов = $200)

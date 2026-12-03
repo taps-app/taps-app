@@ -1,5 +1,5 @@
 import { loadComponents } from '../core/component-loader.js';
-import { TOKEN_PRICE_KZT } from '../core/config.js';
+import { getTokenPriceKzt } from '../core/config.js';
 import { escapeHtml, extractAdsSuffix } from '../utils/formatters.js';
 import { showToast } from '../utils/toast.js';
 import { postAppsScript } from '../services/api.js';
@@ -79,7 +79,8 @@ function parsePaymentParts(payment) {
   }
 
   const kztForTokens = Math.max(0, totalAmt - subAmt);
-  const convertedTokens = kztForTokens > 0 ? Math.floor(kztForTokens / TOKEN_PRICE_KZT) : 0;
+  const tokenPriceKzt = getTokenPriceKzt();
+  const convertedTokens = kztForTokens > 0 ? Math.floor(kztForTokens / tokenPriceKzt) : 0;
 
   return {
     subAmt,

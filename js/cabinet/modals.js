@@ -1,4 +1,4 @@
-import { PAYMENT_URL, TELEGRAM_SUPPORT_URL, TOKEN_PRICE_KZT, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { getTokenPriceKzt, PAYMENT_URL, TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { validateTopupAmounts } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
@@ -31,9 +31,10 @@ export function getTopupTotals() {
   const subLabel =
     (isKz ? selectedOpt.getAttribute('data-label-kz') : selectedOpt.getAttribute('data-label')) || defaultLabel;
   const tokenCount = Math.max(0, Math.floor(Number(document.getElementById('topup-amount-input').value) || 0));
-  const tokensKzt = tokenCount * TOKEN_PRICE_KZT;
+  const tokenPriceKzt = getTokenPriceKzt();
+  const tokensKzt = tokenCount * tokenPriceKzt;
   const totalKzt = subCost + tokensKzt;
-  return { subCost, subLabel, tariff, tokenCount, tokensKzt, totalKzt, total: totalKzt };
+  return { subCost, subLabel, tariff, tokenCount, tokenPriceKzt, tokensKzt, totalKzt, total: totalKzt };
 }
 
 export function updateTopupNoticeLanguage(lang) {
@@ -92,7 +93,7 @@ export function initModals() {
   };
 
   window.updateTopupCalc = function () {
-    const { subCost, tokenCount, tokensKzt, totalKzt } = getTopupTotals();
+    const { subCost, tokenCount, tokenPriceKzt, tokensKzt, totalKzt } = getTopupTotals();
     const lang = cabinetState.currentLang;
     document.getElementById('calc-sub-display').innerText = `${subCost.toLocaleString('ru-RU')} ₸`;
     document.getElementById('calc-bal-display').innerText =
@@ -100,7 +101,7 @@ export function initModals() {
         ? `${tokenCount.toLocaleString('ru-RU')} TAPS токен (= $${tokenCount.toLocaleString('ru-RU')} жарнама бюджеті)`
         : `${tokenCount.toLocaleString('ru-RU')} токенов TAPS (= $${tokenCount.toLocaleString('ru-RU')} рекламного бюджета)`;
     const balKztEl = document.getElementById('calc-bal-kzt-display');
-    if (balKztEl) balKztEl.innerText = `${tokensKzt.toLocaleString('ru-RU')} ₸ (${tokenCount} × ${TOKEN_PRICE_KZT} ₸)`;
+    if (balKztEl) balKztEl.innerText = `${tokensKzt.toLocaleString('ru-RU')} ₸ (${tokenCount} × ${tokenPriceKzt} ₸)`;
     document.getElementById('calc-total-display').innerText = `${totalKzt.toLocaleString('ru-RU')} ₸`;
     const hintEl = document.getElementById('calc-manual-hint');
     if (hintEl) hintEl.innerText = `${totalKzt.toLocaleString('ru-RU')} ₸`;
@@ -128,7 +129,7 @@ export function initModals() {
 
   window.sendReceipt = function (channel) {
     const lang = cabinetState.currentLang;
-    const { subCost, subLabel, tariff, tokenCount, tokensKzt, totalKzt } = getTopupTotals();
+    const { subCost, subLabel, tariff, tokenCount, tokenPriceKzt, tokensKzt, totalKzt } = getTopupTotals();
     if (!validateTopupAmounts(tokenCount, totalKzt, lang)) return;
 
     const breakdown =
@@ -150,7 +151,7 @@ export function initModals() {
         subscription_amount: subCost,
         balance_amount: tokenCount,
         tokens: tokenCount,
-        token_price_kzt: TOKEN_PRICE_KZT,
+        token_price_kzt: tokenPriceKzt,
         tariff,
         breakdown
       }).catch(() => {});
