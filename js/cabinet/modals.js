@@ -1,4 +1,4 @@
-import { PAYMENT_URL, TELEGRAM_SUPPORT_URL, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { PAYMENT_URL, TELEGRAM_SUPPORT_URL, TOKEN_PRICE_KZT, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { getInitData, getTelegramUser, openExternalLink } from '../core/telegram.js';
 import { validateTopupAmounts } from '../utils/validators.js';
 import { postCabinetAction } from '../services/api.js';
@@ -30,8 +30,10 @@ export function getTopupTotals() {
   const selectedOpt = subSelect.options[subSelect.selectedIndex];
   const subLabel =
     (isKz ? selectedOpt.getAttribute('data-label-kz') : selectedOpt.getAttribute('data-label')) || defaultLabel;
-  const balAmount = Math.max(0, Number(document.getElementById('topup-amount-input').value) || 0);
-  return { subCost, subLabel, tariff, balAmount, total: subCost + balAmount };
+  const tokenCount = Math.max(0, Math.floor(Number(document.getElementById('topup-amount-input').value) || 0));
+  const tokensKzt = tokenCount * TOKEN_PRICE_KZT;
+  const totalKzt = subCost + tokensKzt;
+  return { subCost, subLabel, tariff, tokenCount, tokensKzt, totalKzt, total: totalKzt };
 }
 
 export function updateTopupNoticeLanguage(lang) {
@@ -90,19 +92,24 @@ export function initModals() {
   };
 
   window.updateTopupCalc = function () {
-    const { subCost, balAmount, total } = getTopupTotals();
+    const { subCost, tokenCount, tokensKzt, totalKzt } = getTopupTotals();
     const lang = cabinetState.currentLang;
     document.getElementById('calc-sub-display').innerText = `${subCost.toLocaleString('ru-RU')} ₸`;
-    document.getElementById('calc-bal-display').innerText = `${balAmount.toLocaleString('ru-RU')} ${lang === 'kz' ? 'токен' : 'токенов'}`;
-    document.getElementById('calc-total-display').innerText = `${total.toLocaleString('ru-RU')} ₸`;
+    document.getElementById('calc-bal-display').innerText =
+      lang === 'kz'
+        ? `${tokenCount.toLocaleString('ru-RU')} TAPS токен (= $${tokenCount.toLocaleString('ru-RU')} жарнама бюджеті)`
+        : `${tokenCount.toLocaleString('ru-RU')} токенов TAPS (= $${tokenCount.toLocaleString('ru-RU')} рекламного бюджета)`;
+    const balKztEl = document.getElementById('calc-bal-kzt-display');
+    if (balKztEl) balKztEl.innerText = `${tokensKzt.toLocaleString('ru-RU')} ₸ (${tokenCount} × ${TOKEN_PRICE_KZT} ₸)`;
+    document.getElementById('calc-total-display').innerText = `${totalKzt.toLocaleString('ru-RU')} ₸`;
     const hintEl = document.getElementById('calc-manual-hint');
-    if (hintEl) hintEl.innerText = `${total.toLocaleString('ru-RU')} ₸`;
+    if (hintEl) hintEl.innerText = `${totalKzt.toLocaleString('ru-RU')} ₸`;
   };
 
   window.copyTopupTotal = function () {
-    const { total } = getTopupTotals();
+    const { totalKzt } = getTopupTotals();
     const btn = document.getElementById('copy-total-btn');
-    if (navigator.clipboard) navigator.clipboard.writeText(String(total)).catch(() => {});
+    if (navigator.clipboard) navigator.clipboard.writeText(String(totalKzt)).catch(() => {});
     btn.innerText = cabinetState.currentLang === 'kz' ? 'Дайын ✓' : 'Готово ✓';
     setTimeout(() => {
       btn.innerText = I18N_CAB[cabinetState.currentLang].btn_copy;
@@ -110,8 +117,8 @@ export function initModals() {
   };
 
   window.openKaspiPay = function (e) {
-    const { balAmount, total } = getTopupTotals();
-    if (!validateTopupAmounts(balAmount, total, cabinetState.currentLang)) {
+    const { tokenCount, totalKzt } = getTopupTotals();
+    if (!validateTopupAmounts(tokenCount, totalKzt, cabinetState.currentLang)) {
       e.preventDefault();
       return;
     }
@@ -121,13 +128,13 @@ export function initModals() {
 
   window.sendReceipt = function (channel) {
     const lang = cabinetState.currentLang;
-    const { subCost, subLabel, tariff, balAmount, total } = getTopupTotals();
-    if (!validateTopupAmounts(balAmount, total, lang)) return;
+    const { subCost, subLabel, tariff, tokenCount, tokensKzt, totalKzt } = getTopupTotals();
+    if (!validateTopupAmounts(tokenCount, totalKzt, lang)) return;
 
     const breakdown =
       subCost > 0
-        ? `${subLabel} (${subCost.toLocaleString('ru-RU')} ₸) + Баланс ${balAmount.toLocaleString('ru-RU')} ток.`
-        : `Пополнение баланса ${balAmount.toLocaleString('ru-RU')} ток.`;
+        ? `${subLabel} (${subCost.toLocaleString('ru-RU')} ₸) + ${tokenCount} токенов TAPS ($${tokenCount} бюджета • ${tokensKzt.toLocaleString('ru-RU')} ₸)`
+        : `Пополнение: ${tokenCount} токенов TAPS ($${tokenCount} бюджета • ${tokensKzt.toLocaleString('ru-RU')} ₸)`;
 
     const user = getTelegramUser();
     const uid = (user && user.id) || getSavedTelegramId() || 'не указан';
@@ -139,9 +146,11 @@ export function initModals() {
         action: 'topup_request',
         initData,
         telegram_id: uid,
-        amount: total,
+        amount: totalKzt,
         subscription_amount: subCost,
-        balance_amount: balAmount,
+        balance_amount: tokenCount,
+        tokens: tokenCount,
+        token_price_kzt: TOKEN_PRICE_KZT,
         tariff,
         breakdown
       }).catch(() => {});
@@ -153,13 +162,15 @@ export function initModals() {
             `Сәлеметсіз бе! Kaspi Pay арқылы төлем жасадым (TAPS by The Ali Agency), растау үшін чекті жіберемін:\n` +
               `• Клиент: ${userName} (ID: ${uid})\n` +
               `• Құрамы: ${breakdown}\n` +
-              `• Барлығы төленді: ${total.toLocaleString('ru-RU')} ₸`
+              `• Балансқа токендер: ${tokenCount} ток. ($${tokenCount} бюджет)\n` +
+              `• Барлығы төленді: ${totalKzt.toLocaleString('ru-RU')} ₸`
           )
         : encodeURIComponent(
             `Здравствуйте! Оплатил(а) через Kaspi Pay (TAPS by The Ali Agency), прикрепляю чек для подтверждения:\n` +
               `• Клиент: ${userName} (ID: ${uid})\n` +
               `• Состав: ${breakdown}\n` +
-              `• Итого оплачено: ${total.toLocaleString('ru-RU')} ₸`
+              `• На баланс: ${tokenCount} токенов TAPS ($${tokenCount} бюджета)\n` +
+              `• Итого оплачено: ${totalKzt.toLocaleString('ru-RU')} ₸`
           );
 
     const targetUrl =

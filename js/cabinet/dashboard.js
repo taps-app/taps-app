@@ -1,3 +1,4 @@
+import { BATTERY_MAX_TOKENS } from '../core/config.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
 import { applyBackendProfile } from './profile.js';
@@ -98,7 +99,7 @@ export function applyCabinetAccountData(data = {}) {
     explicitPct !== null && Number.isFinite(explicitPct)
       ? Math.min(100, Math.max(0, explicitPct))
       : balNum > 0
-      ? Math.min(100, Math.max(3, (balNum / 100000) * 100))
+      ? Math.min(100, Math.max(5, (balNum / BATTERY_MAX_TOKENS) * 100))
       : 0;
 
   const fillEl = document.getElementById('battery-fill');
@@ -181,10 +182,10 @@ export function applyCabinetAccountData(data = {}) {
   const balEl = document.getElementById('cab-balance');
   const finBalEl = document.getElementById('fin-kpi-bal');
   if (balEl) {
-    balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${cabinetState.currentLang === 'kz' ? 'токен' : 'токенов'}`;
+    balEl.innerText = `${balNum.toLocaleString('ru-RU')} ${cabinetState.currentLang === 'kz' ? 'токен' : 'токенов'} ($${balNum.toLocaleString('ru-RU')})`;
   }
   if (finBalEl) {
-    finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток.`;
+    finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток. ($${balNum.toLocaleString('ru-RU')})`;
   }
 
   const explicitSub =

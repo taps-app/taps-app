@@ -256,7 +256,7 @@ export function initLaunch() {
     const adcodeVal = document.getElementById('f-adcode').value.trim();
     const ageFrom = document.getElementById('f-age-from').value;
     const ageTo = document.getElementById('f-age-to').value;
-    const budgetText = `${budgetVal.toLocaleString('ru-RU')} ${lang === 'kz' ? 'токен/күн' : 'токенов/день'}`;
+    const budgetText = `${budgetVal.toLocaleString('ru-RU')} ${lang === 'kz' ? 'токен/күн' : 'токенов/день'} ($${budgetVal})`;
     const cityText = citiesArr.join(', ');
 
     const btn = document.getElementById('cab-submit-btn');

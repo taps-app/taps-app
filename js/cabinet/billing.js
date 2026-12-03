@@ -1,5 +1,5 @@
 import { getTelegramUser, openExternalLink } from '../core/telegram.js';
-import { WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
+import { TOKEN_PRICE_KZT, WHATSAPP_SUPPORT_PHONE } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { validateBillingAmount } from '../utils/validators.js';
 import { getSavedTelegramId } from '../services/auth.js';
@@ -62,11 +62,32 @@ export function renderBillingHistory(list) {
 }
 
 /**
+ * Updates live TAPS token ($1) preview for B2B billing input.
+ */
+export function updateBillingTokenPreview() {
+  const amtEl = document.getElementById('b-amount');
+  const previewEl = document.getElementById('b-tokens-preview');
+  if (!previewEl) return;
+  const amount = Math.max(0, Number(amtEl && amtEl.value ? amtEl.value : 200000));
+  const estTokens = Math.floor(amount / TOKEN_PRICE_KZT);
+  const isKz = cabinetState.currentLang === 'kz';
+  previewEl.innerText = isKz
+    ? `≈ ${estTokens.toLocaleString('ru-RU')} TAPS токен ($${estTokens.toLocaleString('ru-RU')} бюджет • ${TOKEN_PRICE_KZT} ₸/токен)`
+    : `≈ ${estTokens.toLocaleString('ru-RU')} токенов TAPS ($${estTokens.toLocaleString('ru-RU')} бюджета • ${TOKEN_PRICE_KZT} ₸/токен)`;
+}
+
+/**
  * Initializes the B2B invoice & closing documents (АВР/ЭСФ) form.
  */
 export function initBilling() {
   const billingForm = document.getElementById('billing-form');
   if (!billingForm) return;
+
+  const amountEl = document.getElementById('b-amount');
+  if (amountEl) {
+    amountEl.addEventListener('input', updateBillingTokenPreview);
+  }
+  updateBillingTokenPreview();
 
   billingForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -74,6 +95,7 @@ export function initBilling() {
     const amount = Number(document.getElementById('b-amount').value);
     if (!validateBillingAmount(amount, lang)) return;
 
+    const estTokens = Math.floor(amount / TOKEN_PRICE_KZT);
     const user = getTelegramUser();
     const company = document.getElementById('b-company').value.trim();
     const bin = document.getElementById('b-bin').value.trim();
@@ -89,7 +111,7 @@ export function initBilling() {
               `• БСН/ЖСН: ${bin}\n` +
               `• Заңды мекенжай: ${address}\n` +
               `• Телефон: ${phone}\n` +
-              `• Баланс толықтыру: ${amount.toLocaleString('ru-RU')} ₸ (+ жазылым)\n` +
+              `• Баланс толықтыру: ${amount.toLocaleString('ru-RU')} ₸ (≈ ${estTokens} TAPS токен / $${estTokens} бюджет)\n` +
               `• Telegram ID: ${tgId}`
           )
         : encodeURIComponent(
@@ -98,7 +120,7 @@ export function initBilling() {
               `• БИН/ИИН: ${bin}\n` +
               `• Юр. адрес: ${address}\n` +
               `• Телефон: ${phone}\n` +
-              `• Пополнение баланса: ${amount.toLocaleString('ru-RU')} ₸ (+ подписка)\n` +
+              `• Пополнение баланса: ${amount.toLocaleString('ru-RU')} ₸ (≈ ${estTokens} токенов TAPS / $${estTokens} бюджета)\n` +
               `• Telegram ID: ${tgId}`
           );
 

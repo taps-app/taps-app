@@ -17,7 +17,7 @@ import { buildWaLink, initLaunch, updateGeoSummary } from '../cabinet/launch.js'
 import { initCampaigns, renderCampaigns } from '../cabinet/campaigns.js';
 import { initCreatives } from '../cabinet/creatives.js';
 import { extractTransactions, renderFinanceSummary, renderTopupHistory } from '../cabinet/finance.js';
-import { initBilling, renderBillingHistory, renderBillingSection } from '../cabinet/billing.js';
+import { initBilling, renderBillingHistory, renderBillingSection, updateBillingTokenPreview } from '../cabinet/billing.js';
 import { applyTelegramProfile, initProfileActions, renderLegalConsentStatus } from '../cabinet/profile.js';
 import { initModals, updateTopupNoticeLanguage } from '../cabinet/modals.js';
 
@@ -202,6 +202,7 @@ async function bootCabinetPage() {
       onAfterLangChange(lang) {
         updateTopupNoticeLanguage(lang);
         if (typeof window.updateTopupCalc === 'function') window.updateTopupCalc();
+        updateBillingTokenPreview();
         updateSubscriptionUI(cabinetState.isSubActiveState);
         buildWaLink();
         updateGeoSummary();

@@ -1,4 +1,5 @@
 import { loadComponents } from '../core/component-loader.js';
+import { TOKEN_PRICE_KZT } from '../core/config.js';
 import { escapeHtml, extractAdsSuffix } from '../utils/formatters.js';
 import { showToast } from '../utils/toast.js';
 import { postAppsScript } from '../services/api.js';
@@ -34,45 +35,57 @@ function detectTariffFromAmount(subAmt, fallbackTariff = '') {
 }
 
 /**
- * Resolves subscription fee, token top-up amount, and tariff from either
- * structured payment columns or textual `breakdown` / `description`.
+ * Resolves subscription fee (KZT), purchased TAPS token count (1 token = $1),
+ * and tariff from structured payment columns, textual breakdown, or paid KZT sum.
  */
 function parsePaymentParts(payment) {
   const totalAmt = Math.max(0, Number(payment.amount || 0));
   let subAmt = Math.max(0, Number(payment.subscription_amount || 0));
-  let balAmt = Math.max(0, Number(payment.balance_amount || 0));
+  let explicitTokens = Math.max(0, Number(payment.tokens ?? payment.tokens_count ?? payment.balance_amount ?? 0));
   let tariff = String(payment.tariff || '').trim();
+  const text = `${payment.breakdown || ''} ${payment.description || ''} ${tariff}`.toLowerCase();
 
-  if (subAmt > 0 || balAmt > 0) {
-    if (balAmt === 0 && subAmt === 0 && totalAmt > 0) {
-      balAmt = totalAmt;
+  if (subAmt === 0) {
+    if (text.includes('scale') || text.includes('69 000') || text.includes('69000')) {
+      subAmt = 69000;
+      tariff = tariff || 'Scale';
+    } else if (text.includes('optimal') || text.includes('39 000') || text.includes('39000')) {
+      subAmt = 39000;
+      tariff = tariff || 'Optimal';
+    } else if (text.includes('start') || text.includes('15 000') || text.includes('15000')) {
+      subAmt = 15000;
+      tariff = tariff || 'Start';
     }
+  }
+
+  if (explicitTokens > 0) {
     return {
       subAmt,
-      tokensToAdd: balAmt,
+      tokensToAdd: explicitTokens,
       tariff: detectTariffFromAmount(subAmt, tariff)
     };
   }
 
-  const text = `${payment.breakdown || ''} ${payment.description || ''} ${tariff}`.toLowerCase();
-  if (text.includes('scale') || text.includes('69 000') || text.includes('69000')) {
-    subAmt = 69000;
-    tariff = tariff || 'Scale';
-  } else if (text.includes('optimal') || text.includes('39 000') || text.includes('39000')) {
-    subAmt = 39000;
-    tariff = tariff || 'Optimal';
-  } else if (text.includes('start') || text.includes('15 000') || text.includes('15000')) {
-    subAmt = 15000;
-    tariff = tariff || 'Start';
+  const tokenMatch = text.match(/(\d[\d\s]*)\s*(?:токенов|токен|ток\.)/);
+  if (tokenMatch) {
+    const parsed = Number(tokenMatch[1].replace(/\s+/g, ''));
+    if (parsed > 0) {
+      return {
+        subAmt,
+        tokensToAdd: parsed,
+        tariff: detectTariffFromAmount(subAmt, tariff)
+      };
+    }
   }
 
-  if (subAmt > 0 && totalAmt >= subAmt) {
-    balAmt = totalAmt - subAmt;
-  } else if (subAmt === 0) {
-    balAmt = totalAmt;
-  }
+  const kztForTokens = Math.max(0, totalAmt - subAmt);
+  const convertedTokens = kztForTokens > 0 ? Math.floor(kztForTokens / TOKEN_PRICE_KZT) : 0;
 
-  return { subAmt, tokensToAdd: balAmt, tariff: detectTariffFromAmount(subAmt, tariff) };
+  return {
+    subAmt,
+    tokensToAdd: convertedTokens,
+    tariff: detectTariffFromAmount(subAmt, tariff)
+  };
 }
 
 function formatPaymentDate(rawDate) {
@@ -179,12 +192,12 @@ function renderClients() {
 
         <!-- Баланс и быстрое управление токенами -->
         <div class="p-2.5 rounded-xl bg-[#F2F4F7] text-xs space-y-2">
-          <div class="flex justify-between items-center">
-            <span>Баланс: <strong>${bal.toLocaleString('ru-RU')} ток.</strong></span>
+          <div class="flex justify-between items-center gap-2">
+            <span>Баланс: <strong>${bal.toLocaleString('ru-RU')} ток. ($${bal.toLocaleString('ru-RU')})</strong></span>
             <span class="font-mono text-[#1877F2]">${cleanSuffix ? 'ADS ID: ' + escapeHtml(cleanSuffix) : 'ADS ID: —'}</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <input type="number" id="bal-delta-${c.telegram_id}" min="1000" step="1000" placeholder="Сумма ток."
+            <input type="number" id="bal-delta-${c.telegram_id}" min="1" step="1" placeholder="Кол-во ток. ($)"
                    class="w-full px-2.5 py-1.5 rounded-lg bg-white text-xs text-[#0A0A0B] outline-none border border-slate-200/70 focus:border-[#1877F2]">
             <button type="button" onclick="adjustClientBalance('${c.telegram_id}', 'add')"
                     class="px-2.5 py-1.5 rounded-lg bg-[#1877F2] hover:opacity-95 text-white font-medium shrink-0">+</button>
@@ -266,10 +279,10 @@ function renderPayments() {
       const { subAmt, tokensToAdd } = parsePaymentParts(p);
       const breakdown =
         subAmt > 0
-          ? `Подписка: ${subAmt.toLocaleString('ru-RU')} ₸ • Баланс: ${tokensToAdd.toLocaleString('ru-RU')} ток.`
+          ? `Подписка: ${subAmt.toLocaleString('ru-RU')} ₸ • Начисление: ${tokensToAdd.toLocaleString('ru-RU')} ток. ($${tokensToAdd.toLocaleString('ru-RU')})`
           : p.breakdown
           ? escapeHtml(p.breakdown)
-          : `Пополнение баланса: ${tokensToAdd.toLocaleString('ru-RU')} ток.`;
+          : `Начисление: ${tokensToAdd.toLocaleString('ru-RU')} ток. ($${tokensToAdd.toLocaleString('ru-RU')})`;
       const dateStr = formatPaymentDate(p.created_at || p.date);
 
       return `

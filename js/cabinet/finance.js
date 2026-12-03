@@ -1,3 +1,4 @@
+import { MIN_TOKEN_TOPUP, TOKEN_PRICE_KZT } from '../core/config.js';
 import { escapeHtml } from '../utils/formatters.js';
 import { cabinetState } from './state.js';
 import { I18N_CAB } from './i18n.js';
@@ -17,7 +18,7 @@ export function renderFinanceSummary(data = {}) {
 
   const finBalEl = document.getElementById('fin-kpi-bal');
   if (finBalEl) {
-    finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ${lang === 'kz' ? 'ток.' : 'ток.'}`;
+    finBalEl.innerText = `${balNum.toLocaleString('ru-RU')} ток. ($${balNum.toLocaleString('ru-RU')})`;
   }
 
   const tariffEl = document.getElementById('fin-tariff-val');
@@ -41,16 +42,16 @@ export function renderFinanceSummary(data = {}) {
 
   const minEl = document.getElementById('fin-min-val');
   if (minEl) {
-    const minTopup = Number(data.min_topup || 35000);
+    const minTopup = Number(data.min_topup || MIN_TOKEN_TOPUP);
     minEl.innerText =
       lang === 'kz'
-        ? `${minTopup.toLocaleString('ru-RU')} токеннен`
-        : `от ${minTopup.toLocaleString('ru-RU')} токенов`;
+        ? `${minTopup.toLocaleString('ru-RU')} токеннен ($${minTopup})`
+        : `от ${minTopup.toLocaleString('ru-RU')} токенов ($${minTopup})`;
   }
 
   const rateEl = document.getElementById('fin-rate-val');
   if (rateEl) {
-    rateEl.innerText = data.token_rate || '1 TAPS токен = 1 ₸';
+    rateEl.innerText = data.token_rate || `1 токен TAPS = $1 (${TOKEN_PRICE_KZT} ₸)`;
   }
 }
 
