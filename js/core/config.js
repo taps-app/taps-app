@@ -16,7 +16,7 @@ export const WHATSAPP_SUPPORT_PHONE = '77783908519';
 
 // Модель токенизации: 1 токен TAPS = $1 чистого рекламного бюджета в Meta Ads
 export const USD_RATE = 500; // Базовый курс USD (₸)
-export const META_VAT_RATE = 0.16; // 16% НДС Meta
+export const META_VAT_RATE = 0.16; // Внутренний коэффициент рекламного шлюза и инфраструктуры (16%)
 export const USD_BUFFER_KZT = 50; // Буфер и базовая маржа с каждого доллара (₸)
 export const INFLOW_RESERVE_RATE = 0.13; // 8% Kaspi Red + 1% Kaspi Pay + 4% налог ИП
 
